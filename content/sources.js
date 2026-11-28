@@ -53,5 +53,14 @@ module.exports = {
   gongArr: ['Gong press release: ARR tops $500M (May 12, 2026; seen in search results only)', 'https://www.gong.io/press/gong-growth-accelerates-past-55-yoy-arr-tops-500m', 'Relayed'],
   outreachSn: ['Outreach press release: integration with ServiceNow (Business Wire, May 6, 2026; seen in search results only)', 'https://www.businesswire.com/news/home/20260506329963/en/', 'Relayed'],
   sfDealDesk: ['Salesforce: What Is a Deal Desk? (Victoria Loumiet, Mar 3, 2025)', 'https://www.salesforce.com/blog/sales/deal-desk/', 'Read'],
-  fPlan: ['Forrester: Don\'t Skimp On Annual Sales Planning (Phil Harrell, Sep 23, 2021)', 'https://www.forrester.com/blogs/dont-skimp-on-annual-sales-planning', 'Read']
+  fPlan: ['Forrester: Don\'t Skimp On Annual Sales Planning (Phil Harrell, Sep 23, 2021)', 'https://www.forrester.com/blogs/dont-skimp-on-annual-sales-planning', 'Read'],
+  // Phase 3a (opened Nov 28, 2026)
+  hsOnboarding: ['HubSpot: Customer onboarding (Althea Storm; updated Aug 13, 2026)', 'https://blog.hubspot.com/service/customer-onboarding', 'Read'],
+  gsHealth: ['Gainsight: Customer health score guide (published Mar 16, 2022; modified Aug 22, 2025)', 'https://www.gainsight.com/guides/customer-health-scores/', 'Read'],
+  gsRatio: ['Gainsight: What Is the Right CSM to Customer Ratio? (Nick Mehta and Shantan Reddy, Jul 29, 2022)', 'https://www.gainsight.com/blog/gainsight-horizon-ai-labs-what-is-the-right-csm-to-customer-ratio/', 'Read'],
+  gsRenewal: ['Gainsight: Renewals and Expansions, a Primer (undated; Allison Pickens)', 'https://www.gainsight.com/customer-success-best-practices/renewals-expansion-a-primer/', 'Read'],
+  gsQbr: ['Gainsight: The Essential Guide to Quarterly Business Reviews (modified Aug 22, 2025)', 'https://www.gainsight.com/essential-guide/quarterly-business-reviews/', 'Read'],
+  cmCohort: ['ChartMogul Help: Cohort analysis (updated Nov 20, 2026)', 'https://help.chartmogul.com/hc/en-us/articles/213789989', 'Read'],
+  ttCco: ['TechTarget: What is a chief customer officer (CCO)? (Ben Lutkevich, Jan 25, 2023)', 'https://www.techtarget.com/searchcustomerexperience/definition/chief-customer-officer-CCO', 'Read'],
+  hsCsModel: ['HubSpot: Customer success models (seen in search results only)', 'https://blog.hubspot.com/service/customer-success-model', 'Relayed']
 };

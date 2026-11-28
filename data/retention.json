@@ -1,0 +1,14 @@
+{
+ "company": "Halyard Analytics",
+ "note": "Fictional. The installed base at the start of the plan, three segments. All rates are quarterly. The coverage curves are this simulation's assumptions; a CSM's capacity per segment is set near Gainsight's published averages of 22, 49 and 144 accounts per CSM for high, mid and low touch.",
+ "quarters": 8,
+ "csmCostQ": 40000,
+ "programCostQ": 50000,
+ "newPenalty": { "without": 0.04, "with": 0.01 },
+ "newAgeQuarters": 4,
+ "segments": [
+  { "id": "ent", "label": "Enterprise", "accounts": 40, "arr": 4800000, "capacity": 20, "maxCsm": 3, "techChurn": 0.04, "coveredChurn": 0.01, "techExp": 0.01, "coveredExp": 0.04, "newArrQ": 240000 },
+  { "id": "mid", "label": "Mid-market", "accounts": 200, "arr": 4800000, "capacity": 50, "maxCsm": 6, "techChurn": 0.045, "coveredChurn": 0.02, "techExp": 0.01, "coveredExp": 0.025, "newArrQ": 360000 },
+  { "id": "smb", "label": "Small business", "accounts": 1200, "arr": 4800000, "capacity": 150, "maxCsm": 10, "techChurn": 0.06, "coveredChurn": 0.045, "techExp": 0.005, "coveredExp": 0.01, "newArrQ": 480000 }
+ ]
+}

@@ -168,6 +168,28 @@ def values():
         out["d7." + k] = v
     out.update({"d8.plan": 8000000, "d8.reps": 10, "d8.quota": 1000000, "d8.booked": 8200000, "d8.atQuota": 4, "d8.quotaSum": 10 * 1000000,
                 "d8.over": (10 * 1000000 - 8000000) / 8000000, "d8.planAtt": 8200000 / 8000000, "d8.quotaAtt": 8200000 / 10000000, "d8.share": 4 / 10})
+    # Phase 3a, written separately.
+    scores = {"u": (80, 0.40), "sp": (60, 0.25), "se": (50, 0.20), "ex": (40, 0.15)}
+    for k, (v, wt) in scores.items():
+        out["cs." + k] = v
+        out["cs.w" + k] = wt
+    out["cs.health"] = sum(v * wt for v, wt in scores.values())
+    out.update({"cs.custStart": 400, "cs.custLost": 30, "cs.logo": 30 / 400, "cs.arrStart": 2000000, "cs.arrLost": 100000, "cs.rev": 100000 / 2000000,
+                "cs.cohort": 100, "cs.cohort3": 82, "cs.ret3": 0.82, "cs.left3": (100 - 82) / 100, "cs.lostN": 100 - 82, "cs.smbAcc": 1200, "cs.lowAvg": 144, "cs.smbCsm": 1200 / 144,
+                "cs.entAcc": 40, "cs.highAvg": 22, "cs.entCsm": 40 / 22, "cs.upVar": 40000, "cs.upRate": 0.10, "cs.upQuota": 40000 / 0.10,
+                "cs.renew": 100000, "cs.uplift": 0.07, "cs.renewNew": 100000 * 1.07})
+    days = sorted([30, 45, 60, 25])
+    out.update({"cs.t1": 30, "cs.t2": 45, "cs.t3": 60, "cs.t4": 25, "cs.ttvAvg": sum(days) / len(days), "cs.ttvMed": (days[1] + days[2]) / 2})
+    kept = 1.0
+    for _ in range(12):
+        kept *= 0.95
+    out.update({"cs.mo": 0.05, "cs.yr": 1 - kept, "cs.naive": 0.60, "cs.kept": kept})
+    import math
+    out.update({"cs.smbNeed": math.ceil(1200 / 144), "cs.smbFloor": math.floor(1200 / 144), "cs.smbWrong": math.ceil(1200 / 22), "cs.entNeed": math.ceil(40 / 22),
+                "cs.arrCsm": 1400000, "cs.arrTop": 4200000, "cs.book": 4800000, "cs.bookMed": math.ceil(4.8 / 1.4), "cs.bookTop": math.ceil(4.8 / 4.2),
+                "cs.bookFloor": math.floor(4.8 / 1.4), "cs.bookSlip": math.ceil(4.8 / 0.14), "cs.midAvg": 49})
+    out.update({"cs.ttvSum": sum(days), "cs.simple": sum(v for v, _ in scores.values()) / len(scores), "cs.upMul": 40000 * 0.10,
+                "cs.upAdd": 40000 + 400000, "cs.upliftF": 1.07, "cs.renDown": 100000 * 0.93, "cs.renTenth": 100000 * 1.007, "cs.renTen": 100000 * 1.7})
     return out
 
 

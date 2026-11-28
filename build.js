@@ -36,7 +36,7 @@ for (const ln of L.lanes) {
   for (const t of [ln.name, ln.short, ln.blurb]) if (bareAcronym(t)) errors.push('lane ' + ln.id + ': bare colliding acronym in "' + t + '"');
 }
 if (laneIds.join() !== ORDER) errors.push('lanes are ' + ORDER + ' in that order (got ' + laneIds.join() + ')');
-if (L.lanes.filter(l => l.active).map(l => l.id).join() !== 'sales,revops,chief-revenue-officer') errors.push('Phase 2b: Sales leadership, RevOps and Chief Revenue Officer lanes are open');
+if (L.lanes.filter(l => l.active).map(l => l.id).join() !== 'sales,revops,customer-success,chief-revenue-officer') errors.push('Phase 3a: Sales leadership, RevOps, Customer success and Chief Revenue Officer lanes are open');
 const levelIds = (L.levels || []).map(l => l.id);
 if (levelIds.join() !== 'director,vp,c-level') errors.push('levels are director, vp, c-level');
 const badLevels = v => !Array.isArray(v) || !v.length || v.some(x => levelIds.indexOf(x) === -1);
@@ -48,7 +48,7 @@ for (const lane in L.sections) {
     claim(id, 'section'); sectionIds.push(id);
     if (!s.title || !s.kind || !(s.phase >= 1)) errors.push('section ' + id + ': title, kind and phase required');
     if (s.kind === 'Deck' && !fs.existsSync(path.join(here, 'content', s.deck + '.js'))) errors.push('section ' + id + ': deck ' + s.deck + ' has no content file');
-    if (s.kind === 'Simulation' && ['#run-rtn-1', '#run-rtn-2', '#run-rtn-3', '#run-rtn-4'].indexOf(s.route) === -1) errors.push('section ' + id + ': a simulation needs a known route');
+    if (s.kind === 'Simulation' && ['#run-rtn-1', '#run-rtn-2', '#run-rtn-3', '#run-rtn-4', '#run-rtn-5'].indexOf(s.route) === -1) errors.push('section ' + id + ': a simulation needs a known route');
     if (s.kind === 'Drills' && s.route !== '#drills-' + lane) errors.push('section ' + id + ': drills route is #drills-' + lane);
     if (bareAcronym(s.title)) errors.push('section ' + id + ': bare colliding acronym');
   }
@@ -75,7 +75,12 @@ const OUTLINE = { fc1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, rc1: { counts:
   ld1: { counts: [3, 3, 2, 2], cards: 8 },
   lf1: { counts: [3, 3, 2, 2, 2], cards: 10 }, lr1: { counts: [3, 3, 2, 2], cards: 8 }, dm1: { counts: [3, 3, 2, 2, 2], cards: 10 },
   mt1: { counts: [3, 3, 2, 2], cards: 8 }, ts1: { counts: [3, 3, 2, 2, 2], cards: 10 }, ap1: { counts: [3, 3, 2, 2], cards: 8 },
-  dd1: { counts: [3, 3, 2, 2, 2], cards: 10 } };
+  dd1: { counts: [3, 3, 2, 2, 2], cards: 10 },
+  // Phase 3a outline approved Nov 28 ("Continue as recommended", 16:25 ET): ob1 5/12/10, hs1 5/12/10, rn1 5/12/10,
+  // ch1 5/12/10, qb1 4/10/8, cv1 5/12/10, cc1 4/10/8.
+  ob1: { counts: [3, 3, 2, 2, 2], cards: 10 }, hs1: { counts: [3, 3, 2, 2, 2], cards: 10 }, rn1: { counts: [3, 3, 2, 2, 2], cards: 10 },
+  ch1: { counts: [3, 3, 2, 2, 2], cards: 10 }, qb1: { counts: [3, 3, 2, 2], cards: 8 }, cv1: { counts: [3, 3, 2, 2, 2], cards: 10 },
+  cc1: { counts: [3, 3, 2, 2], cards: 8 } };
 const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 const outLink = k => { if (!OUT[k]) { errors.push('unknown outside link ' + k); return null; } return OUT[k]; };
 const deckIds = [].concat(...Object.values(L.sections).map(a => a.filter(s => s.kind === 'Deck').map(s => s.deck)));
@@ -328,19 +333,46 @@ const attribution = (() => {
   return Object.assign(out, { why, data: ATD, ref: [{ k: 'best', score: R.best.score }, { k: 'lastAll', score: R.lastAll.score }], max: R.best.max });
 })();
 
+// ---- Retention over eight quarters (RTN-5): engine math/retention.js, checked against math/retention.py above.
+const RE = require('./math/retention.js'), RED = require('./data/retention.json'), REC = require('./content/retention.js');
+claim(REC.id, 'game');
+const retention = (() => {
+  const w = 'retention', R = mc.retention, [E, M, S] = RED.segments;
+  const B = R.best, bp = B.plan, full = R.full, sc = r => RE.score(r, R.v0, R.vb).toFixed(1);
+  const with_ = (o) => RE.play(RED, Object.assign({}, bp, o));
+  const midFull = Math.ceil(M.accounts / M.capacity), mid4 = with_({ [M.id]: midFull }), smb1 = with_({ [S.id]: 1 }), noProg = with_({ program: false });
+  if (!(bp[E.id] === Math.ceil(E.accounts / E.capacity) && bp[M.id] === midFull - 1 && bp[S.id] === 0 && bp.program)) errors.push(w + ': the best plan should cover enterprise fully, mid-market one short of full, no small-business CSMs, and run the program');
+  if (!(full.endArr > B.endArr && R.full.score < 50 && R.everyone.score < 0 && R.everyone.endArr >= B.endArr)) errors.push(w + ': covering everyone should end with more ARR and score far lower; the maximum plan below 0');
+  if (!(mid4.endArr - B.endArr < mid4.cost - B.cost)) errors.push(w + ': the 4th mid-market CSM should cost more than it adds');
+  if (!(smb1.endArr - B.endArr < smb1.cost - B.cost)) errors.push(w + ': one small-business CSM should cost more than it adds');
+  if (!(RE.score(noProg, R.v0, R.vb) < 95)) errors.push(w + ': dropping the program should cost several points');
+  if (!(B.grr1 > R.none.grr1 && B.nrr1 > R.none.nrr1)) errors.push(w + ': the best plan should beat doing nothing on GRR and NRR');
+  if (!(R.entOnly.score > 50)) errors.push(w + ': enterprise alone should score above 50');
+  const p1 = x => pct0(x, 1), seg = s => s.label.toLowerCase() + ' ' + s.accounts + ' accounts and ' + usd0(s.arr);
+  const V = { company: RED.company, startArr: usd0(RED.segments.reduce((a, s) => a + s.arr, 0)), segText: RED.segments.map(seg).join(', ').replace(/, ([^,]*)$/, ', and $1'),
+    newText: RED.segments.map(s => usd0(s.newArrQ) + ' in ' + s.label.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' and $1'), progCost: usd0(RED.programCostQ), csmCost: usd0(RED.csmCostQ),
+    capText: RED.segments.map(s => s.capacity + ' ' + s.label.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' or $1'), penWithout: pct0(RED.newPenalty.without), penWith: pct0(RED.newPenalty.with),
+    bestEnt: bp[E.id], bestMid: bp[M.id], midFull, bestEnd: usd0(B.endArr), bestCost: usd0(B.cost), fullEnd: usd0(full.endArr), fullCost: usd0(full.cost), fullScore: full.score.toFixed(1), everyoneScore: R.everyone.score.toFixed(1),
+    mid4Arr: usd0(mid4.endArr - B.endArr), mid4Cost: usd0(mid4.cost - B.cost), smbOneCov: pct0(Math.min(1, S.capacity / S.accounts), 1), smb1Arr: usd0(smb1.endArr - B.endArr), smb1Cost: usd0(smb1.cost - B.cost),
+    progTotal: usd0(RED.programCostQ * RED.quarters), noProg: sc(noProg), bestGrr: p1(B.grr1), noneGrr: p1(R.none.grr1), bestNrr: p1(B.nrr1), noneNrr: p1(R.none.nrr1), entScore: R.entOnly.score.toFixed(1) };
+  const { out } = simText(REC, V, w);
+  const text = p => RED.segments.map(s => s.label + ' ' + p[s.id]).join(', ') + (p.program ? ', with the program' : ', no program');
+  return Object.assign(out, { data: RED, v0: R.v0, vb: R.vb, ref: ['best', 'entOnly', 'full', 'none', 'everyone'].map(k => ({ k, plan: R[k].plan, text: text(R[k].plan), endArr: R[k].endArr, cost: R[k].cost, score: R[k].score })) });
+})();
+
 // Engines: no Craft packets, kit runs or role-plays yet (Phase 4).
 const craft = loadCraft([], { dir: path.join(here, 'build', 'craft'), idPrefix: PREFIX.craft, takenIds: new Set() });
 errors.push(...craft.errors);
-const sims = validateSims({ runs: [], roleplays: [], runPrefix: PREFIX.run, rpPrefix: PREFIX.rp, takenIds: new Set(craft.ids.concat([FC.id, CPC.id, CMC.id, ATC.id])) });
+const sims = validateSims({ runs: [], roleplays: [], runPrefix: PREFIX.run, rpPrefix: PREFIX.rp, takenIds: new Set(craft.ids.concat([FC.id, CPC.id, CMC.id, ATC.id, REC.id])) });
 errors.push(...sims.errors);
-for (const id of [].concat(craft.ids, sims.ids, [FC.id, CPC.id, CMC.id, ATC.id])) if (TAKEN.some(p => new RegExp('^' + p + '-\\d').test(id))) errors.push(id + ': starts with a prefix another app uses');
+for (const id of [].concat(craft.ids, sims.ids, [FC.id, CPC.id, CMC.id, ATC.id, REC.id])) if (TAKEN.some(p => new RegExp('^' + p + '-\\d').test(id))) errors.push(id + ': starts with a prefix another app uses');
 
 // Published link ids: the build refuses to drop any.
 const PUB = path.join(here, 'published-ids.json');
 const pub = JSON.parse(fs.readFileSync(PUB, 'utf8'));
 const now = { lanes: laneIds, sections: sectionIds, craft: craft.ids, sims: sims.ids,
   lessons: [].concat(...DECKS.map(d => d.lessons.map(l => l.id))), questions: [].concat(...DECKS.map(d => d.questions.map(q => q.id))),
-  cards: [].concat(...DECKS.map(d => d.cards.map(c => c.id))), decks: DECKS.map(d => d.id), games: [FC.id, CPC.id, CMC.id, ATC.id], drills: drills.map(x => x.id) };
+  cards: [].concat(...DECKS.map(d => d.cards.map(c => c.id))), decks: DECKS.map(d => d.id), games: [FC.id, CPC.id, CMC.id, ATC.id, REC.id], drills: drills.map(x => x.id) };
 for (const k of Object.keys(pub)) if (k !== 'note' && !(k in now)) errors.push('published-ids.json has an unknown kind ' + k);
 for (const k of Object.keys(now)) for (const id of (pub[k] || [])) if (now[k].indexOf(id) === -1) errors.push('published ' + k + ' id ' + id + ' is missing; links depend on it');
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
@@ -353,17 +385,17 @@ if (process.argv.includes('--record')) {
 
 const read = f => fs.readFileSync(path.join(here, f), 'utf8');
 const kitVersion = read('vendor/study-kit/VERSION').split('\n')[0].trim();
-const bank = { levels: L.levels, lanes: L.lanes, sections: L.sections, planned: L.planned, exam: L.exam, craft: craft.packets, runs: sims.runs, roleplays: sims.roleplays, kitVersion, prefix: PREFIX, decks: DECKS, forecast, capacity, comp, attribution, drills };
+const bank = { levels: L.levels, lanes: L.lanes, sections: L.sections, planned: L.planned, exam: L.exam, craft: craft.packets, runs: sims.runs, roleplays: sims.roleplays, kitVersion, prefix: PREFIX, decks: DECKS, forecast, capacity, comp, attribution, drills, retention };
 const LS = String.fromCharCode(0x2028), PS = String.fromCharCode(0x2029);
 const json = JSON.stringify(bank).replace(/<\//g, '<\\/').split(LS).join('\\u2028').split(PS).join('\\u2029');
 const tpl = read('index.src.html');
-for (const t of ['__BANK__', '__STUDY_KIT__', '__SHELL_CSS__', '__KIT_CSS__', '__FC_ENGINE__', '__CP_ENGINE__', '__CM_ENGINE__', '__AT_ENGINE__']) if (tpl.split(t).length !== 2) { console.error('template must contain one ' + t); process.exit(1); }
+for (const t of ['__BANK__', '__STUDY_KIT__', '__SHELL_CSS__', '__KIT_CSS__', '__FC_ENGINE__', '__CP_ENGINE__', '__CM_ENGINE__', '__AT_ENGINE__', '__RE_ENGINE__']) if (tpl.split(t).length !== 2) { console.error('template must contain one ' + t); process.exit(1); }
 const kit = read('vendor/study-kit/study-kit.js').replace(/<\//g, '<\\/');
 const out = tpl.replace('__SHELL_CSS__', () => read('vendor/study-kit/shell.css')).replace('__KIT_CSS__', () => read('vendor/study-kit/study-kit.css'))
-  .replace('__STUDY_KIT__', () => kit).replace('__FC_ENGINE__', () => read('math/forecast.js').replace(/<\//g, '<\\/')).replace('__CP_ENGINE__', () => read('math/capacity.js').replace(/<\//g, '<\\/')).replace('__CM_ENGINE__', () => read('math/comp.js').replace(/<\//g, '<\\/')).replace('__AT_ENGINE__', () => read('math/attribution.js').replace(/<\//g, '<\\/')).replace('__BANK__', () => json);
+  .replace('__STUDY_KIT__', () => kit).replace('__FC_ENGINE__', () => read('math/forecast.js').replace(/<\//g, '<\\/')).replace('__CP_ENGINE__', () => read('math/capacity.js').replace(/<\//g, '<\\/')).replace('__CM_ENGINE__', () => read('math/comp.js').replace(/<\//g, '<\\/')).replace('__AT_ENGINE__', () => read('math/attribution.js').replace(/<\//g, '<\\/')).replace('__RE_ENGINE__', () => read('math/retention.js').replace(/<\//g, '<\\/')).replace('__BANK__', () => json);
 fs.mkdirSync(path.join(here, 'build'), { recursive: true });
 fs.writeFileSync(path.join(here, 'build', 'index.html'), out);
 console.log('study-kit', kitVersion, '· lanes', laneIds.length, '(open: ' + L.lanes.filter(l => l.active).map(l => l.id).join(', ') + ') · sections', sectionIds.length,
   '· decks', DECKS.map(d => d.id + ' ' + d.lessons.length + '/' + d.questions.length + '/' + d.cards.length + ' keys ' + d.keyPositions + ' longest ' + d.keyLongest).join(', '),
   '· forecast scores', forecast.ref.map(r => r.k + ' ' + r.score.toFixed(1)).join(' '), '· capacity', capacity.ref.map(r => r.k + ' ' + r.hires.join('') + ' ' + r.score.toFixed(1)).join(' '),
-  '· comp', comp.ref.map(r => r.k + ' ' + (100 * r.cos).toFixed(2) + '% ' + r.score.toFixed(1)).join(' '), '· attribution', attribution.ref.map(r => r.k + ' ' + r.score).join(' '), '· values checked', mc.n, '· bytes', Buffer.byteLength(out));
+  '· comp', comp.ref.map(r => r.k + ' ' + (100 * r.cos).toFixed(2) + '% ' + r.score.toFixed(1)).join(' '), '· attribution', attribution.ref.map(r => r.k + ' ' + r.score).join(' '), '· retention', retention.ref.map(r => r.k + ' ' + r.score.toFixed(1)).join(' '), '· values checked', mc.n, '· bytes', Buffer.byteLength(out));

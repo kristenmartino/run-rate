@@ -7,11 +7,12 @@
 //   comp plan: all 324 plans (cost of sales, pay for performance, budget test, score) and the best plan within budget.
 //   attribution puzzle: credit per model and channel, tops and margins; 600 seeded random answer sets and both references
 //   scored in both engines (Phase 2b).
+//   retention sim: all 616 plans, quarter by quarter, value, year-1 GRR and NRR, scores and the best plan (Phase 3a).
 'use strict';
 const { execFileSync } = require('child_process');
 const path = require('path');
-const NJ = require('./numbers.js'), F = require('./forecast.js'), CP = require('./capacity.js'), CM = require('./comp.js'), AT = require('./attribution.js');
-const DATA = require('../data/forecast.json'), CPD = require('../data/capacity.json'), CMD = require('../data/comp.json'), ATD = require('../data/attribution.json');
+const NJ = require('./numbers.js'), F = require('./forecast.js'), CP = require('./capacity.js'), CM = require('./comp.js'), AT = require('./attribution.js'), RE = require('./retention.js');
+const DATA = require('../data/forecast.json'), CPD = require('../data/capacity.json'), CMD = require('../data/comp.json'), ATD = require('../data/attribution.json'), RED = require('../data/retention.json');
 
 function py(file, input, args) { return JSON.parse(execFileSync('python3', ['-I', path.join(__dirname, file)].concat(args || []), { input: input || '', maxBuffer: 1 << 28, timeout: 600000 }).toString()); }
 
@@ -102,7 +103,18 @@ function check(usedFormats) {
     const sum = chs.reduce((t, c) => t + a.credit[c], 0); n++; if (Math.abs(sum - AC.total) > 1e-6) errs.push('attribution ' + m + ': credit does not add up to revenue'); }
   aAns.forEach((a, i) => { n++; const s = AT.score(ATD, AC, a).score; if (s !== AR.scores[i]) errs.push('attribution answer set ' + i + ': JS ' + s + ' vs Python ' + AR.scores[i]); });
   if (aRefs.best.score !== aRefs.best.max) errs.push('attribution: the all-right answer set does not score the maximum');
-  return { errs, n, forecast: { refs, randomFull: full, slice: R.slice }, capacity: cRefs, comp: mRefs, attribution: { credit: AC, refs: aRefs } };
+  // ---- retention sim (RTN-5): every plan in both engines
+  const rv = RE.validate(RED); if (rv.length) errs.push('retention data: ' + rv.join('; '));
+  const rPlans = RE.all(RED), rRefs = RE.refs(RED), RR = py('retention.py', JSON.stringify(rPlans));
+  if (RR.n !== rPlans.length) errs.push('retention: Python searched ' + RR.n + ' plans, JS ' + rPlans.length);
+  rPlans.forEach((p, i) => { const a = RE.play(RED, p), b = RR.plans[i]; n += 13;
+    a.quarters.forEach((q, t) => { if (Math.abs(q.arr - b.quarters[t]) > 1e-4) errs.push('retention plan ' + JSON.stringify(p) + ' quarter ' + (t + 1) + ': JS ' + q.arr + ' vs Python ' + b.quarters[t]); });
+    for (const k of ['endArr', 'cost', 'value']) if (Math.abs(a[k] - b[k]) > 1e-4) errs.push('retention plan ' + JSON.stringify(p) + ' ' + k + ' differs');
+    for (const k of ['grr1', 'nrr1']) if (Math.abs(a[k] - b[k]) > 1e-12) errs.push('retention plan ' + JSON.stringify(p) + ' ' + k + ' differs');
+    if (Math.abs(RE.score(a, rRefs.v0, rRefs.vb) - b.score) > 1e-9) errs.push('retention plan ' + JSON.stringify(p) + ' score differs'); });
+  n++; if (JSON.stringify(rRefs.best.plan) !== JSON.stringify(RR.best)) errs.push('retention: best plan differs: JS ' + JSON.stringify(rRefs.best.plan) + ' vs Python ' + JSON.stringify(RR.best));
+  if (rRefs.beat || rRefs.ties !== 1) errs.push('retention: the best plan should be unique (' + rRefs.ties + ' at the top, ' + rRefs.beat + ' above 100)');
+  return { errs, n, forecast: { refs, randomFull: full, slice: R.slice }, capacity: cRefs, comp: mRefs, attribution: { credit: AC, refs: aRefs }, retention: rRefs };
 }
 module.exports = { check };
 if (require.main === module) { const r = check(); console.log(r.errs.length ? r.errs.join('\n') : 'ok, ' + r.n + ' values'); }

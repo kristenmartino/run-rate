@@ -37,5 +37,17 @@ module.exports = {
   'dr-b-128': ['Dry Run: Story prompt B-128, changing a commercial leader\'s mind', DR + '#st-b-128'],
   'dr-b-124': ['Dry Run: Story prompt B-124, recommending what sales or finance did not want to hear', DR + '#st-b-124'],
   'gc-o2c': ['Going Concern: Order-to-cash deck (quote and contract, billing, receivables, collections, renewals)', GC + '#deck-o2c'],
-  'gc-pricing': ['Going Concern: Pricing deck (approaches, value metrics, tiers, price tests)', GC + '#deck-pricing']
+  'gc-pricing': ['Going Concern: Pricing deck (approaches, value metrics, tiers, price tests)', GC + '#deck-pricing'],
+  // Phase 3a (checked Nov 28, 2026): Dry Run card ids in decks/decks.json and items in stats/stats.json (dbe6654), routes
+  // #dk-(lc|sav|en)-NN and #sx-sm-NN in app/index.html.
+  'dr-lc-03': ['Dry Run: The six MRR movement types (LC-03)', DR + '#dk-lc-03'],
+  'dr-lc-04': ['Dry Run: Cancellations, contraction or churn? (LC-04)', DR + '#dk-lc-04'],
+  'dr-lc-05': ['Dry Run: Net MRR retention (LC-05)', DR + '#dk-lc-05'],
+  'dr-lc-06': ['Dry Run: Gross MRR retention (LC-06)', DR + '#dk-lc-06'],
+  'dr-lc-07': ['Dry Run: Customer churn rate and retention rate (LC-07)', DR + '#dk-lc-07'],
+  'dr-lc-08': ['Dry Run: Net MRR churn and net negative churn (LC-08)', DR + '#dk-lc-08'],
+  'dr-sav-10': ['Dry Run: The executive sponsor (SAV-10)', DR + '#dk-sav-10'],
+  'dr-en-01': ['Dry Run: Activation rate (EN-01)', DR + '#dk-en-01'],
+  'dr-sm-05': ['Dry Run: Logo churn against revenue churn (SM-05)', DR + '#sx-sm-05'],
+  'dr-sm-14': ['Dry Run: Monthly churn compounded over a year (SM-14)', DR + '#sx-sm-14']
 };
