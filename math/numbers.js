@@ -43,7 +43,68 @@ function compute() {
   b.allAdd = b.start + b.add + b.churn;
   b.noChurn = b.start + b.add;
   b.netOnly = b.add - b.churn;
-  return { r, w, t, a, g, b };
+  // ---- Phase 2a
+  // tq1-1: capacity = reps × quota × attainment (Read, Salesforce). Annual figures.
+  const c = { reps: 12, quota: 900000, att: 0.70, target: 8000000 };
+  c.quotaSum = c.reps * c.quota;
+  c.cap = c.reps * c.quota * c.att;
+  c.gap = c.target - c.cap;
+  c.noAtt = c.quotaSum - c.target;                    // how far quota alone overstates the plan against the target
+  c.perRep = c.quota * c.att;
+  c.addReps = Math.ceil(c.gap / c.perRep);           // fully ramped reps needed to close the gap (a full year each)
+  // tq1-2: ramped-rep equivalents in one quarter. Hires count by their ramp share this quarter.
+  const rr = { ramped: 10, newHires: 4, newPct: 0, secondQ: 3, secondPct: 0.4, thirdQ: 2, thirdPct: 0.8, leavers: 1 };
+  rr.rre = rr.ramped + rr.newHires * rr.newPct + rr.secondQ * rr.secondPct + rr.thirdQ * rr.thirdPct;
+  rr.heads = rr.ramped + rr.newHires + rr.secondQ + rr.thirdQ;
+  rr.afterLeave = rr.rre - rr.leavers;
+  // tq1-3: quota-to-OTE ratio for one role.
+  const qo = { quota: 900000, ote: 180000 };
+  qo.ratio = qo.quota / qo.ote;
+  qo.inv = qo.ote / qo.quota;
+  qo.bgQuota = 960000; qo.bgOte = 200000;              // Bridge Group 2026 medians (Read)
+  qo.bgDiv = qo.bgQuota / qo.bgOte;                    // dividing the two medians; the report itself gives 4.6x
+  // tq1-5: over-assignment: quota assigned so expected attainment still covers the target.
+  const o = { target: 8000000, expAtt: 0.80, reps: 10 };
+  o.quotaNeeded = o.target / o.expAtt;
+  o.factor = o.quotaNeeded / o.target;
+  o.perRep = o.quotaNeeded / o.reps;
+  o.even = o.target / o.reps;
+  // ic1: one rep's plan. OTE, 60/40 mix, quota; rate = target incentive ÷ quota.
+  const ic = { ote: 180000, varShare: 0.40, quota: 900000, accel: 2, att: 1.20, capMult: 2, bigAtt: 2.50, deal: 50000, split: 0.60, splitDeal: 300000 };
+  ic.base = ic.ote * (1 - ic.varShare);
+  ic.target = ic.ote * ic.varShare;
+  ic.rate = ic.target / ic.quota;
+  ic.over = ic.quota * (ic.att - 1);
+  ic.overPay = ic.over * ic.rate * ic.accel;
+  ic.pay120 = ic.base + ic.target + ic.overPay;
+  ic.inc120 = ic.target + ic.overPay;
+  ic.inc120flat = ic.target + ic.over * ic.rate;
+  ic.pay120flat = ic.base + ic.target + ic.over * ic.rate;
+  ic.bigInc = ic.target + ic.quota * (ic.bigAtt - 1) * ic.rate * ic.accel;
+  ic.capAmt = ic.capMult * ic.target;
+  ic.bigCapped = Math.min(ic.bigInc, ic.capAmt);
+  ic.capCut = ic.bigInc - ic.bigCapped;
+  ic.claw = ic.deal * ic.rate;
+  ic.splitA = ic.splitDeal * ic.split;
+  ic.splitB = ic.splitDeal - ic.splitA;
+  ic.doubleCredit = ic.splitDeal * 2;
+  // dr: a recoverable draw over three months (Read, Salesforce: an advance repaid from later commission).
+  const dr = { draw: 3000, m1: 1200, m2: 2500, m3: 5100 };
+  dr.owed1 = dr.draw - dr.m1;
+  dr.owed2 = dr.owed1 + (dr.draw - dr.m2);
+  dr.repay3 = Math.min(dr.owed2, dr.m3 - dr.draw);   // commission earned above the draw repays the balance
+  dr.left3 = dr.owed2 - dr.repay3;
+  dr.take3 = dr.m3 - dr.repay3;
+  dr.nonRec1 = Math.max(dr.draw, dr.m1);              // a non-recoverable draw tops month 1 up and is never repaid
+  dr.nonRec3 = dr.m3;
+  // ss1: cost to serve one account a year, by coverage model (invented, for the lesson).
+  const ss = { fieldCost: 300000, fieldAccts: 40, insideCost: 150000, insideAccts: 150, acv: 12500 };
+  ss.field = ss.fieldCost / ss.fieldAccts;
+  ss.inside = ss.insideCost / ss.insideAccts;
+  ss.ratio = ss.field / ss.inside;
+  ss.fieldShare = ss.field / ss.acv;
+  ss.insideShare = ss.inside / ss.acv;
+  return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss };
 }
 function flat(o, pre, out) {
   out = out || {};

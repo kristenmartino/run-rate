@@ -48,7 +48,7 @@ for (const lane in L.sections) {
     claim(id, 'section'); sectionIds.push(id);
     if (!s.title || !s.kind || !(s.phase >= 1)) errors.push('section ' + id + ': title, kind and phase required');
     if (s.kind === 'Deck' && !fs.existsSync(path.join(here, 'content', s.deck + '.js'))) errors.push('section ' + id + ': deck ' + s.deck + ' has no content file');
-    if (s.kind === 'Simulation' && !/^#[a-z0-9-]+$/.test(s.route || '')) errors.push('section ' + id + ': a simulation needs a route');
+    if (s.kind === 'Simulation' && ['#run-rtn-1', '#run-rtn-2', '#run-rtn-3'].indexOf(s.route) === -1) errors.push('section ' + id + ': a simulation needs a known route');
     if (bareAcronym(s.title)) errors.push('section ' + id + ': bare colliding acronym');
   }
 }
@@ -65,7 +65,12 @@ for (const ln of L.lanes.filter(l => l.active)) if (!(L.sections[ln.id] || []).l
 const FL = NUM.flat(NUM.compute()), used = new Map();
 const fill = (s, w) => { try { String(s).replace(/\{\{([a-z0-9.]+)(?:\|([^}]+))?\}\}/gi, (m, k, f) => { used.set(k + '|' + (f || '0'), [k, f || '0']); if (!f && typeof FL[k] === 'number' && !Number.isInteger(FL[k])) errors.push(w + ': {{' + k + '}} is ' + FL[k] + ' but has no format, so it prints rounded to a whole number'); return ''; }); return NUM.fill(s, FL); } catch (e) { errors.push(w + ': ' + e.message); return s; } };
 const BLOOM = ['Remember', 'Understand', 'Apply', 'Analyze', 'Evaluate', 'Create'];
-const OUTLINE = { fc1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, rc1: { counts: [3, 3, 2, 2, 2], cards: 10 } };
+// Phase 2a outline approved Nov 28 (Phase 2 decisions 1 and 2): qf1 6/15/12, sm1 5/12/10, ss1 5/12/10, tq1 6/15/12,
+// ic1 5/12/10, dv1 5/12/10, ld1 4/10/8.
+const OUTLINE = { fc1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, rc1: { counts: [3, 3, 2, 2, 2], cards: 10 },
+  qf1: { counts: [3, 3, 2, 3, 2, 2], cards: 12 }, sm1: { counts: [3, 3, 2, 2, 2], cards: 10 }, ss1: { counts: [3, 3, 2, 2, 2], cards: 10 },
+  tq1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, ic1: { counts: [3, 3, 2, 2, 2], cards: 10 }, dv1: { counts: [3, 3, 2, 2, 2], cards: 10 },
+  ld1: { counts: [3, 3, 2, 2], cards: 8 } };
 const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 const outLink = k => { if (!OUT[k]) { errors.push('unknown outside link ' + k); return null; } return OUT[k]; };
 const deckIds = [].concat(...Object.values(L.sections).map(a => a.filter(s => s.kind === 'Deck').map(s => s.deck)));
@@ -179,19 +184,98 @@ const forecast = (() => {
   return out;
 })();
 
+// ---- Shared helpers for the Phase 2a sims
+const usd0 = d => '$' + Math.round(d).toLocaleString('en-US');
+const pct0 = (x, k) => (100 * x).toFixed(k || 0) + '%';
+const lessonIdSet = new Set([].concat(...DECKS.map(d => d.lessons.map(l => l.id))));
+const simText = (C, V, w, keep) => {
+  const f = (t, ww) => t.replace(/\{([A-Za-z0-9]+)\}/g, (m, k) => { if (keep && keep.indexOf(k) !== -1) return m; if (!(k in V)) { errors.push(w + ' ' + ww + ': unknown {' + k + '}'); return m; } return String(V[k]); });
+  C.lesson.forEach((p, i) => { if (!/\((Read|Relayed|Inferred|Computed)/.test(p)) errors.push(w + ' lesson ' + (i + 1) + ': needs a tier tag'); });
+  for (const [id] of C.links) if (!lessonIdSet.has(id)) errors.push(w + ': unknown lesson ' + id);
+  if (badLevels(C.levels)) errors.push(w + ': bad levels');
+  for (const k of C.sources) if (!SRC[k]) errors.push(w + ': unknown source ' + k);
+  const out = { id: C.id, title: C.title, status: C.status, levels: C.levels, blurb: f(C.blurb, 'blurb'), briefing: C.briefing.map((p, i) => f(p, 'briefing ' + i)), lesson: C.lesson.map((p, i) => f(p, 'lesson ' + i)),
+    links: C.links, outside: C.outside.map(outLink).filter(Boolean), sources: C.sources.map(k => SRC[k]) };
+  for (const t of [out.blurb].concat(out.briefing, out.lesson)) { if (/\{[A-Za-z0-9]+\}|NaN|undefined/.test(t)) errors.push(w + ': unfilled text: ' + t.slice(0, 60)); if (bareAcronym(t)) errors.push(w + ': bare colliding acronym in: ' + t.slice(0, 60)); }
+  return { out, f };
+};
+
+// ---- The capacity plan (RTN-2): engine math/capacity.js, checked against math/capacity.py above.
+const CP = require('./math/capacity.js'), CPD = require('./data/capacity.json'), CPC = require('./content/capacity.js');
+claim(CPC.id, 'game');
+const capacity = (() => {
+  const R = mc.capacity, w = 'capacity';
+  const qName = ['first', 'second', 'third', 'fourth'];
+  const leaveQ = CPD.leave.map((n, q) => n ? [n, qName[q]] : null).filter(Boolean);
+  if (!leaveQ.every(x => x[0] === 1) || leaveQ.length !== 2) errors.push(w + ': the briefing text expects one leaver in each of two quarters');
+  const leavers = ['One leaves at the end of the ' + leaveQ[0][1] + ' quarter and one at the end of the ' + leaveQ[1][1]];
+  const hireText = h => h.map((n, q) => n ? n + ' in the ' + qName[q] + ' quarter' : null).filter(Boolean).join(' and ');
+  if (!(R.none.meets === false && R.naive.meets === false && R.best.meets && R.q1only.meets)) errors.push(w + ': no hires and the naive plan should miss; the best and Q1-only plans should meet');
+  if (!(R.naive.hires.slice(1).every(x => x === 0) && R.naiveN * CPD.quarters * 100 * R.perPct >= CPD.target - R.none.total)) errors.push(w + ': the naive plan hires only in Q1 and fills the gap on paper');
+  if (!(R.best.hires[3] === 0 && R.q1only.cost > R.best.cost && R.best.hires.slice(1).some(x => x > 0))) errors.push(w + ': the best plan hires nobody in Q4, mixes quarters and costs less than Q1-only');
+  if (CP.all(CPD).filter(p => p.meets && p.cost === R.best.cost).length !== 1) errors.push(w + ': the best plan should be unique');
+  if (CPD.rampPct[0] !== 0) errors.push(w + ': a hire produces nothing in the first quarter (lesson 2 and 4)');
+  const V = { company: CPD.company, target: usd0(CPD.target), start: CPD.start, leaveText: leavers.join(', and '), quotaQ: usd0(CPD.quotaQ), att: CPD.attainmentPct + '%',
+    perRep: usd0(100 * R.perPct), rampText: CPD.rampPct.slice(0, -1).map(x => x + '%').join(', ') + ' and ' + CPD.rampPct[CPD.rampPct.length - 1] + '%', costQ: usd0(CPD.costQ), maxHires: CPD.maxHires,
+    noneTotal: usd0(R.none.total), leaveN: CPD.leave.reduce((a, b) => a + b, 0) === 2 ? 'two' : String(CPD.leave.reduce((a, b) => a + b, 0)), perYear: usd0(CPD.quarters * 100 * R.perPct),
+    naiveN: R.naiveN, naiveTotal: usd0(R.naive.total), naiveShort: usd0(R.naive.shortfall), r1: CPD.rampPct[1] + '%', r2: CPD.rampPct[2] + '%',
+    bestText: hireText(R.best.hires), bestTotal: usd0(R.best.total), bestCost: usd0(R.best.cost), q1N: R.q1only.hires[0], q1Extra: usd0(R.q1only.cost - R.best.cost),
+    quotaSum: usd0(CPD.start * CPD.quotaQ), capQ1: usd0(R.none.cap[0]) };
+  if (R.none.cap[0] !== CPD.start * 100 * R.perPct) errors.push(w + ': first-quarter capacity with no hires should be the starting reps at full output');
+  const { out } = simText(CPC, V, w);
+  return Object.assign(out, { data: CPD, perPct: R.perPct, cheapest: R.best.cost,
+    ref: ['best', 'q1only', 'naive', 'none'].map(k => ({ k, hires: R[k].hires, total: R[k].total, cost: R[k].cost, score: R[k].score })) });
+})();
+
+// ---- The comp plan (RTN-3): engine math/comp.js, checked against math/comp.py above.
+const CM = require('./math/comp.js'), CMD = require('./data/comp.json'), CMC = require('./content/comp.js');
+claim(CMC.id, 'game');
+const comp = (() => {
+  const R = mc.comp, w = 'comp', B = CMD.budgetPct / 100;
+  const lab = (k, id) => CMD.options[k].find(o => o.id === id).label;
+  const planText = p => 'a ' + lab('mix', p.mix) + ' mix, ' + (p.acc === '1' ? 'no accelerator' : 'a ' + lab('acc', p.acc) + ' accelerator') + ', ' +
+    ({ full: 'full rate', half: 'half rate', none: 'nothing' })[p.low] + ' on bookings below half of quota, ' + (p.cap === 'none' ? 'no cap' : 'a cap at ' + lab('cap', p.cap)) + ' and ' +
+    ({ '0': 'no clawback', '90': 'a 90-day clawback', '365': 'a 12-month clawback' })[p.claw];
+  const best = R.best, plain = R.plain, capped = R.capped, ada = 0, dev = 3;
+  const cappedNames = capped.reps.filter(x => x.capped).map(x => x.name);
+  const p90 = CM.play(CMD, Object.assign({}, best.plan, { claw: '90' }));
+  const clawed90 = p90.reps.filter(x => x.clawback > 0).map(x => x.name);
+  const lowFull = CM.incentive(CMD, CMD.quota * CMD.reps[dev].att / 100, best.V, 1.5, 1, null);
+  if (!(best.within && best.plan.cap === 'none' && best.plan.claw === '365' && best.plan.low === 'none')) errors.push(w + ': the best plan should be within budget with no cap, a 12-month clawback and nothing below half of quota');
+  if (!(plain.cos > B && plain.cos - B < 0.002)) errors.push(w + ': the plain plan should be just over budget');
+  if (!(capped.cos > B && cappedNames.length >= 1 && cappedNames.length <= 2)) errors.push(w + ': the capped plan should be over budget with one or two reps at the cap');
+  if (!(best.reps[ada].incentive === 0 && CMD.reps[ada].att < 50)) errors.push(w + ': Ada earns base only in the best plan');
+  if (!(best.reps[dev].incentive < lowFull - 1)) errors.push(w + ': Dev earns less in the best plan than under a flat rate');
+  if (!(clawed90.length === 1 && clawed90[0] === CMD.reps[CMD.cancels[0].rep].name && CMD.cancels[0].days <= 90 && CMD.cancels[1].days > 90)) errors.push(w + ': a 90-day clawback should catch only the first cancelled deal');
+  if (!(best.ppr > plain.ppr)) errors.push(w + ': the best plan pays for performance better than the plain plan');
+  const cx = CMD.cancels.map(c => CMD.reps[c.rep].name + '\'s ' + usd0(c.amount) + ' deal after ' + c.days + ' days');
+  const att = CMD.reps.map(r => r.att);
+  const V = { company: CMD.company, nReps: CMD.reps.length, quota: usd0(CMD.quota), attLow: Math.min(...att) + '%', attHigh: Math.max(...att) + '%', cancelText: cx.join(' and '), ote: usd0(CMD.ote), budget: CMD.budgetPct + '%',
+    bestText: planText(best.plan), bestCos: pct0(best.cos, 2), bestPpr: best.ppr.toFixed(2), plainText: planText(plain.plan), plainCos: pct0(plain.cos, 2), plainPpr: plain.ppr.toFixed(2),
+    adaAtt: CMD.reps[ada].att + '%', adaPlain: usd0(plain.reps[ada].pay), cappedText: planText(capped.plan), cappedCos: pct0(capped.cos, 2), cappedNames: cappedNames.join(' and '), cappedCount: ['no', 'one', 'two'][cappedNames.length],
+    devAtt: CMD.reps[dev].att + '%', devLow: pct0(best.reps[dev].incentive / best.V), devFlat: pct0(lowFull / best.V),
+    clawYear: usd0(best.reps.reduce((a, x) => a + x.clawback, 0)), cancel1Days: CMD.cancels[0].days, cancel2Days: CMD.cancels[1].days };
+  const { out, f } = simText(CMC, V, w, ['capped', 'topName', 'topPay']);
+  const RUNTIME = ['capped', 'topName', 'topPay'];
+  const flags = {}; for (const k in CMC.flags) { flags[k] = f(CMC.flags[k], 'flag ' + k).replace(/\{([A-Za-z0-9]+)\}/g, (m, kk) => RUNTIME.indexOf(kk) !== -1 ? m : (errors.push(w + ' flag ' + k + ': unknown {' + kk + '}'), m));
+    if (!/\((Read|Relayed|Inferred|Computed)/.test(flags[k])) errors.push(w + ' flag ' + k + ': needs a tier tag'); if (bareAcronym(flags[k])) errors.push(w + ' flag ' + k + ': bare colliding acronym'); }
+  for (const r of CMD.reps) if (bareAcronym(r.name)) errors.push(w + ': bare colliding acronym in a rep name');
+  return Object.assign(out, { flags, data: CMD, bestPpr: best.ppr, ref: ['best', 'plain', 'capped', 'rich'].map(k => ({ k, plan: R[k].plan, text: planText(R[k].plan), cos: R[k].cos, ppr: R[k].ppr, score: R[k].score })) });
+})();
+
 // Engines: no Craft packets, kit runs or role-plays yet (Phase 4).
 const craft = loadCraft([], { dir: path.join(here, 'build', 'craft'), idPrefix: PREFIX.craft, takenIds: new Set() });
 errors.push(...craft.errors);
-const sims = validateSims({ runs: [], roleplays: [], runPrefix: PREFIX.run, rpPrefix: PREFIX.rp, takenIds: new Set(craft.ids.concat([FC.id])) });
+const sims = validateSims({ runs: [], roleplays: [], runPrefix: PREFIX.run, rpPrefix: PREFIX.rp, takenIds: new Set(craft.ids.concat([FC.id, CPC.id, CMC.id])) });
 errors.push(...sims.errors);
-for (const id of [].concat(craft.ids, sims.ids, [FC.id])) if (TAKEN.some(p => new RegExp('^' + p + '-\\d').test(id))) errors.push(id + ': starts with a prefix another app uses');
+for (const id of [].concat(craft.ids, sims.ids, [FC.id, CPC.id, CMC.id])) if (TAKEN.some(p => new RegExp('^' + p + '-\\d').test(id))) errors.push(id + ': starts with a prefix another app uses');
 
 // Published link ids: the build refuses to drop any.
 const PUB = path.join(here, 'published-ids.json');
 const pub = JSON.parse(fs.readFileSync(PUB, 'utf8'));
 const now = { lanes: laneIds, sections: sectionIds, craft: craft.ids, sims: sims.ids,
   lessons: [].concat(...DECKS.map(d => d.lessons.map(l => l.id))), questions: [].concat(...DECKS.map(d => d.questions.map(q => q.id))),
-  cards: [].concat(...DECKS.map(d => d.cards.map(c => c.id))), decks: DECKS.map(d => d.id), games: [FC.id] };
+  cards: [].concat(...DECKS.map(d => d.cards.map(c => c.id))), decks: DECKS.map(d => d.id), games: [FC.id, CPC.id, CMC.id] };
 for (const k of Object.keys(pub)) if (k !== 'note' && !(k in now)) errors.push('published-ids.json has an unknown kind ' + k);
 for (const k of Object.keys(now)) for (const id of (pub[k] || [])) if (now[k].indexOf(id) === -1) errors.push('published ' + k + ' id ' + id + ' is missing; links depend on it');
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
@@ -204,16 +288,17 @@ if (process.argv.includes('--record')) {
 
 const read = f => fs.readFileSync(path.join(here, f), 'utf8');
 const kitVersion = read('vendor/study-kit/VERSION').split('\n')[0].trim();
-const bank = { levels: L.levels, lanes: L.lanes, sections: L.sections, planned: L.planned, exam: L.exam, craft: craft.packets, runs: sims.runs, roleplays: sims.roleplays, kitVersion, prefix: PREFIX, decks: DECKS, forecast };
+const bank = { levels: L.levels, lanes: L.lanes, sections: L.sections, planned: L.planned, exam: L.exam, craft: craft.packets, runs: sims.runs, roleplays: sims.roleplays, kitVersion, prefix: PREFIX, decks: DECKS, forecast, capacity, comp };
 const LS = String.fromCharCode(0x2028), PS = String.fromCharCode(0x2029);
 const json = JSON.stringify(bank).replace(/<\//g, '<\\/').split(LS).join('\\u2028').split(PS).join('\\u2029');
 const tpl = read('index.src.html');
-for (const t of ['__BANK__', '__STUDY_KIT__', '__SHELL_CSS__', '__KIT_CSS__', '__FC_ENGINE__']) if (tpl.split(t).length !== 2) { console.error('template must contain one ' + t); process.exit(1); }
+for (const t of ['__BANK__', '__STUDY_KIT__', '__SHELL_CSS__', '__KIT_CSS__', '__FC_ENGINE__', '__CP_ENGINE__', '__CM_ENGINE__']) if (tpl.split(t).length !== 2) { console.error('template must contain one ' + t); process.exit(1); }
 const kit = read('vendor/study-kit/study-kit.js').replace(/<\//g, '<\\/');
 const out = tpl.replace('__SHELL_CSS__', () => read('vendor/study-kit/shell.css')).replace('__KIT_CSS__', () => read('vendor/study-kit/study-kit.css'))
-  .replace('__STUDY_KIT__', () => kit).replace('__FC_ENGINE__', () => read('math/forecast.js').replace(/<\//g, '<\\/')).replace('__BANK__', () => json);
+  .replace('__STUDY_KIT__', () => kit).replace('__FC_ENGINE__', () => read('math/forecast.js').replace(/<\//g, '<\\/')).replace('__CP_ENGINE__', () => read('math/capacity.js').replace(/<\//g, '<\\/')).replace('__CM_ENGINE__', () => read('math/comp.js').replace(/<\//g, '<\\/')).replace('__BANK__', () => json);
 fs.mkdirSync(path.join(here, 'build'), { recursive: true });
 fs.writeFileSync(path.join(here, 'build', 'index.html'), out);
 console.log('study-kit', kitVersion, '· lanes', laneIds.length, '(open: ' + L.lanes.filter(l => l.active).map(l => l.id).join(', ') + ') · sections', sectionIds.length,
   '· decks', DECKS.map(d => d.id + ' ' + d.lessons.length + '/' + d.questions.length + '/' + d.cards.length + ' keys ' + d.keyPositions + ' longest ' + d.keyLongest).join(', '),
-  '· forecast scores', forecast.ref.map(r => r.k + ' ' + r.score.toFixed(1)).join(' '), '· values checked', mc.n, '· bytes', Buffer.byteLength(out));
+  '· forecast scores', forecast.ref.map(r => r.k + ' ' + r.score.toFixed(1)).join(' '), '· capacity', capacity.ref.map(r => r.k + ' ' + r.hires.join('') + ' ' + r.score.toFixed(1)).join(' '),
+  '· comp', comp.ref.map(r => r.k + ' ' + (100 * r.cos).toFixed(2) + '% ' + r.score.toFixed(1)).join(' '), '· values checked', mc.n, '· bytes', Buffer.byteLength(out));

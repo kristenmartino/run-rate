@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const { overflow, shell, WIDTHS, SCHEMES } = require('./vendor/study-kit/widths.js');
-const FE = require('./math/forecast.js');
+const FE = require('./math/forecast.js'), CE = require('./math/capacity.js'), ME = require('./math/comp.js');
 const OUT = require('./content/outside.js');
 
 const SCRATCH = process.env.SCRATCH || require('os').tmpdir();
@@ -20,6 +20,7 @@ fs.writeFileSync(file, shell(body));
 const URL = 'file://' + file;
 const BANK = JSON.parse(/const BANK = (.*?);<\/script>/s.exec(html)[1]);
 const FD = BANK.forecast.data, REF = k => BANK.forecast.ref.find(x => x.k === k);
+const CPB = BANK.capacity, CMB = BANK.comp, FC1 = BANK.decks.find(d => d.id === 'fc1');
 const NO_NATIVE = () => { for (const k of ['alert', 'confirm', 'prompt']) window[k] = () => { throw new Error('native ' + k + ' called'); }; };
 const BARE = t => /\b(CDO|CRO|CPO|CCO)\b/.test(String(t).replace(/\((CDO|CRO|CPO|CCO)\)/g, ''));
 
@@ -79,11 +80,16 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await page.evaluate(() => window.__rr.host.confirm('Abandon this run?', 'Your calls so far are discarded.', 'Abandon', () => {})); await page.waitForSelector('.cfm'); await fit(page, tag + ' confirm dialog'); await page.keyboard.press('Escape');
     for (let t = 0; t < FD.calls.length; t++) { await page.waitForSelector('.deal'); await act(page, 'fc-reps'); await act(page, 'fc-lock'); }
     await page.waitForSelector('#fc-score'); await fit(page, tag + ' sim debrief');
+    await go(page, '#run-rtn-2', '[data-act="cp-step"]'); await fit(page, tag + ' capacity plan');
+    await act(page, 'cp-submit'); await page.waitForSelector('#cp-score'); await fit(page, tag + ' capacity debrief');
+    await go(page, '#run-rtn-3', '[data-act="cm-pick"]'); await fit(page, tag + ' comp plan');
+    for (const k of ME.KEYS) await page.locator('[data-act="cm-pick"][data-k="' + k + '"]').last().click();
+    await act(page, 'cm-submit'); await page.waitForSelector('#cm-score'); await fit(page, tag + ' comp debrief');
     await go(page, '#craft'); await page.waitForTimeout(100); await fit(page, tag + ' craft list');
     await go(page, '#sims'); await page.waitForTimeout(100); await fit(page, tag + ' sims list');
     await go(page, '', '.lanebtn'); await act(page, 'theme', scheme === 'dark' ? 'light' : 'dark');
     ok(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === (scheme === 'dark' ? 'light' : 'dark'), tag + ' theme switch sets data-theme');
-    for (const h of ['', '#lane-sales', '#deck-fc1', '#lesson-fc1-1', '#lesson-rc1-5', '#run-rtn-1']) { await go(page, h); await fit(page, tag + ' forced other theme ' + (h || 'home')); }
+    for (const h of ['', '#lane-sales', '#deck-fc1', '#lesson-fc1-1', '#lesson-rc1-5', '#run-rtn-1', '#deck-tq1', '#lesson-ic1-2', '#run-rtn-2', '#run-rtn-3']) { await go(page, h); await fit(page, tag + ' forced other theme ' + (h || 'home')); }
     await ctx.close();
   }
 
@@ -97,22 +103,28 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(lanes.filter(l => l.off).length === 3 && lanes.filter(l => l.off).every(l => /Later$/.test(l.t)), 'the other three lanes show Later');
     await go(page, '#lane-revops', '.lanebtn'); ok(await page.locator('.secrow').count() === 0, 'route to a Later lane falls back to the lane picker');
     await go(page, '#lane-sales', '.secrow');
-    ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'sales-forecasting,sales-forecast-call', 'sales sections and ids');
-    ok(await page.locator('.planrow').count() === BANK.planned.sales.length && !(await page.locator('.planrow .soon').allTextContents()).some(t => /Phase 1/.test(t)), 'planned topics are Phase 2 and later');
+    ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'sales-qualification,sales-methodology,sales-forecasting,sales-forecast-call,sales-strategy,sales-capacity,sales-capacity-plan,sales-comp,sales-comp-plan,sales-deal-reviews,sales-chief-sales-officer', 'sales sections and ids (Phase 1 and 2a)');
+    ok(await page.locator('.planrow').count() === 0 && !(BANK.planned.sales || []).length, 'the Sales leadership lane has no planned topics left');
+    for (const r of ['#run-rtn-1', '#run-rtn-2', '#run-rtn-3']) ok(await page.locator('a.itemrow[href="' + r + '"]').count() === 1, 'sales lane lists ' + r);
+    await go(page, '#lane-revops', '.lanebtn');
+    ok((await page.locator('.lanebtn[data-id="revops"]').getAttribute('disabled')) !== null, 'RevOps stays Later until Phase 2b');
+    await go(page, '#lane-sales', '.secrow');
     await go(page, '#lane-chief-revenue-officer', '.secrow');
     ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'chief-revenue-officer-cadence,chief-revenue-officer-forecast-call', 'Chief Revenue Officer sections and ids');
     ok(await page.locator('a.itemrow[href="#run-rtn-1"]').count() === 1, 'the forecast call is listed in the Chief Revenue Officer lane');
     // deck shapes
-    for (const [id, n] of [['fc1', [6, 15, 12]], ['rc1', [5, 12, 10]]]) { const d = BANK.decks.find(x => x.id === id); ok(d.lessons.length === n[0] && d.questions.length === n[1] && d.cards.length === n[2], 'deck ' + id + ' has the approved shape ' + n.join('/')); }
+    for (const [id, n] of [['fc1', [6, 15, 12]], ['rc1', [5, 12, 10]], ['qf1', [6, 15, 12]], ['sm1', [5, 12, 10]], ['ss1', [5, 12, 10]], ['tq1', [6, 15, 12]], ['ic1', [5, 12, 10]], ['dv1', [5, 12, 10]], ['ld1', [4, 10, 8]]]) { const d = BANK.decks.find(x => x.id === id); ok(d.lessons.length === n[0] && d.questions.length === n[1] && d.cards.length === n[2], 'deck ' + id + ' has the approved shape ' + n.join('/')); }
     // level filter: C-level only hides Director-only items and the sim (Director, VP)
     await go(page, '#deck-fc1', '.itemrow');
     await act(page, 'level', 'director'); await act(page, 'level', 'vp');
     const shown = await page.locator('a.itemrow').evaluateAll(a => a.map(x => x.getAttribute('href')));
-    const want = BANK.decks[0].lessons.filter(l => l.levels.indexOf('c-level') !== -1).map(l => '#lesson-' + l.id);
+    const want = FC1.lessons.filter(l => l.levels.indexOf('c-level') !== -1).map(l => '#lesson-' + l.id);
     ok(JSON.stringify(shown) === JSON.stringify(want), 'C-level only shows only C-level lessons: ' + shown.join(' '));
     ok(/more hidden by the level filter/.test(await page.locator('main').textContent()), 'hidden lessons are counted');
     await go(page, '#lane-sales', '.secrow');
     ok(await page.locator('a.itemrow[href="#run-rtn-1"]').count() === 0, 'C-level only hides the forecast call (Director, VP)');
+    ok(await page.locator('a.itemrow[href="#run-rtn-2"]').count() === 0 && await page.locator('a.itemrow[href="#run-rtn-3"]').count() === 0, 'C-level only hides the capacity and comp plans (Director, VP)');
+    ok(await page.locator('a.itemrow[href="#deck-ld1"]').count() === 1, 'C-level only still shows the Chief Sales Officer deck');
     await act(page, 'level', 'director'); await act(page, 'level', 'vp');
     ok(await page.locator('a.itemrow[href="#run-rtn-1"]').count() === 1, 'all levels show the forecast call again');
     // every keyed answer is marked Right, every lesson lists its sources and its outside links point at checked addresses
@@ -130,10 +142,11 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
         if (/Right/.test(await page.locator('#q-' + q.id.toLowerCase() + ' .verdict').textContent())) right++;
       }
     }
-    ok(total === 27 && right === 27, 'every keyed answer is marked Right (' + right + ' of ' + total + ')');
+    const nq = BANK.decks.reduce((a, d) => a + d.questions.length, 0);
+    ok(total === nq && right === nq && nq === 115, 'every keyed answer is marked Right (' + right + ' of ' + total + ', expected 115)');
     // a wrong pick shows its whyNot
     await go(page, '#lesson-fc1-1', '.opt'); await page.reload(); await page.waitForSelector('.opt');
-    const q1 = BANK.decks[0].questions[0], wrong = (q1.answer + 1) % 4;
+    const q1 = FC1.questions[0], wrong = (q1.answer + 1) % 4;
     await page.locator('[data-act="pick"][data-id="' + q1.id + '"][data-j="' + wrong + '"]').click();
     ok((await page.locator('#q-fc1-01').textContent()).indexOf(q1.whyNot[wrong]) !== -1, 'a wrong pick shows its why-not');
     // home screen text
@@ -174,6 +187,56 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await ctx.close();
   }
 
+  // ---- 3b. the capacity plan and the comp plan: runs through the page equal the engines
+  {
+    const { ctx, page } = await newPage();
+    const setHires = async h => { await go(page, '#lane-sales', '.secrow'); await go(page, '#run-rtn-2', '[data-act="cp-step"]');
+      for (let q = 0; q < 4; q++) { let n = +(await page.locator('#cp-h' + q).textContent());
+        while (n < h[q]) { await page.locator('[data-act="cp-step"][data-q="' + q + '"][data-d="1"]').click(); n++; }
+        while (n > h[q]) { await page.locator('[data-act="cp-step"][data-q="' + q + '"][data-d="-1"]').click(); n--; } } };
+    for (const ref of CPB.ref) {
+      await setHires(ref.hires);
+      const cost = CE.play(CPB.data, ref.hires).cost;
+      ok((await page.locator('#cp-live .v').nth(1).textContent()).trim() === '$' + cost.toLocaleString('en-US'), 'capacity: live cost for ' + ref.k + ' equals the engine');
+      await act(page, 'cp-submit'); await page.waitForSelector('#cp-score');
+      ok((await page.locator('#cp-score .v').first().textContent()).trim() === ref.score.toFixed(1), 'capacity: ' + ref.k + ' plan scores ' + ref.score.toFixed(1) + ' through the page');
+      const caps = await page.locator('#cp-quarters tbody tr').evaluateAll(r => r.map(x => x.children[3].textContent));
+      ok(JSON.stringify(caps) === JSON.stringify(CE.play(CPB.data, ref.hires).cap.map(v => '$' + v.toLocaleString('en-US'))), 'capacity: quarter table for ' + ref.k + ' equals the engine');
+    }
+    ok(await page.locator('#cp-compare tbody tr').count() === 5, 'capacity: debrief compares you with four reference plans');
+    const cpTxt = await page.locator('main').textContent();
+    ok(CPB.lesson.every(p => cpTxt.indexOf(p) !== -1) && !BARE(cpTxt), 'capacity: debrief shows every lesson paragraph, no bare acronym');
+    // the draft survives a reload; the + button stops at the maximum
+    await go(page, '#lane-sales', '.secrow'); await go(page, '#run-rtn-2', '[data-act="cp-step"]'); await page.locator('[data-act="cp-step"][data-q="2"][data-d="1"]').click(); await page.reload(); await page.waitForSelector('#cp-h2');
+    ok((await page.locator('#cp-h2').textContent()).trim() === '1', 'capacity: the draft plan survives a reload');
+    for (let i = 0; i < 8; i++) { const b = page.locator('[data-act="cp-step"][data-q="3"][data-d="1"]'); if (await b.isDisabled()) break; await b.click(); }
+    ok((await page.locator('#cp-h3').textContent()).trim() === String(CPB.data.maxHires), 'capacity: hires stop at the maximum');
+    // comp plan: refused until every choice is made; reference plans score as the engine says; flags follow the plan
+    await go(page, '#lane-sales', '.secrow'); await go(page, '#run-rtn-3', '[data-act="cm-pick"]');
+    await page.evaluate(() => window.__rr.cm.put('game', { ts: Date.now(), rv: 1, plan: {} })); await page.reload(); await page.waitForSelector('[data-act="cm-pick"]');
+    await act(page, 'cm-submit');
+    ok(/Make every choice first/.test(await page.locator('.toast').last().textContent()) && await page.locator('#cm-score').count() === 0, 'comp: an incomplete plan cannot be run');
+    for (const ref of CMB.ref) {
+      await go(page, '#lane-sales', '.secrow'); await go(page, '#run-rtn-3', '[data-act="cm-pick"]');
+      for (const k of ME.KEYS) await page.locator('[data-act="cm-pick"][data-k="' + k + '"][data-id="' + ref.plan[k] + '"]').click();
+      await act(page, 'cm-submit'); await page.waitForSelector('#cm-score');
+      ok((await page.locator('#cm-score .v').first().textContent()).trim() === ref.score.toFixed(1), 'comp: ' + ref.k + ' plan scores ' + ref.score.toFixed(1) + ' through the page');
+      ok((await page.locator('#cm-score .v').nth(1).textContent()).trim() === (100 * ref.cos).toFixed(2) + '%', 'comp: ' + ref.k + ' cost of sales equals the engine');
+      const r = ME.play(CMB.data, ref.plan);
+      const pays = await page.locator('#cm-pay tbody tr').evaluateAll(t => t.map(x => x.children[4].textContent));
+      ok(JSON.stringify(pays) === JSON.stringify(r.reps.map(x => '$' + Math.round(x.pay).toLocaleString('en-US'))), 'comp: ' + ref.k + ' pay by rep equals the engine');
+      const flags = await page.locator('#cm-flags .flag').count();
+      ok(flags === ME.flags(CMB.data, ref.plan, r).length, 'comp: ' + ref.k + ' shows ' + flags + ' flags, as the engine says');
+      if (ref.k === 'capped') ok(/Kit and Lou would have hit it/.test(await page.locator('#cm-flags').textContent()), 'comp: the capped plan names the reps at the cap');
+      if (ref.k === 'rich') ok(/pays Lou \$/.test(await page.locator('#cm-flags').textContent()), 'comp: the rich plan names the windfall rep');
+      if (ref.k === 'best') ok(/No flags for this plan/.test(await page.locator('#cm-flags').textContent()), 'comp: the best plan raises no flags');
+    }
+    ok(await page.locator('#cm-curve tbody tr').count() === 8 && await page.locator('#cm-compare tbody tr').count() === 5, 'comp: payout curve and comparison tables are complete');
+    const cmTxt = await page.locator('main').textContent();
+    ok(CMB.lesson.every(p => cmTxt.indexOf(p) !== -1) && !BARE(cmTxt), 'comp: debrief shows every lesson paragraph, no bare acronym');
+    await ctx.close();
+  }
+
   // ---- 4. idle-write check (study-kit's method): a database that returns keys sorted; no writes once idle
   {
     const STORE = {};
@@ -191,17 +254,20 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await act(page, 'level', 'director');
     await go(page, '#lesson-fc1-1', '.opt'); await page.locator('[data-act="pick"][data-id="FC1-01"][data-j="1"]').click();
     await go(page, '#cards-fc1', '.flash'); await act(page, 'card-flip'); await act(page, 'card-mark', 'got');
+    await go(page, '#run-rtn-2', '[data-act="cp-step"]'); await page.locator('[data-act="cp-step"][data-q="0"][data-d="1"]').click();
+    await go(page, '#run-rtn-3', '[data-act="cm-pick"]'); await page.locator('[data-act="cm-pick"][data-k="mix"][data-id="50"]').click();
     await go(page, '#run-rtn-1', '[data-act="fc-start"]'); await act(page, 'fc-start'); await page.waitForSelector('.deal'); await act(page, 'fc-reps'); await act(page, 'fc-lock'); await page.waitForSelector('.deal');
     await page.waitForTimeout(5000);
     const n = await page.evaluate(() => Object.assign({}, window.__sets));
     await page.waitForTimeout(3000);
     const n2 = await page.evaluate(() => Object.assign({}, window.__sets));
-    for (const doc of ['prefs', 'decks', 'fc']) ok((n['data/users/u_loop/' + doc] || 0) >= 1, 'idle-write: ' + doc + ' document written (' + JSON.stringify(n) + ')');
+    for (const doc of ['prefs', 'decks', 'fc', 'cp', 'cm']) ok((n['data/users/u_loop/' + doc] || 0) >= 1, 'idle-write: ' + doc + ' document written (' + JSON.stringify(n) + ')');
     ok(JSON.stringify(n2) === JSON.stringify(n), 'idle-write: no further writes once idle (' + JSON.stringify(n) + ' then ' + JSON.stringify(n2) + ')');
     ok(!n['data/users/u_loop/craft'] && !n['data/users/u_loop/sims'], 'idle-write: empty Craft and Simulations documents are never written');
     const docs = await page.evaluate(() => window.__docs);
     ok(docs['data/users/u_loop/decks'].decks['FC1-01'].last === 1 && docs['data/users/u_loop/decks'].decks['FC1C-01'].mark === 'got', 'idle-write: deck progress saved');
     ok(docs['data/users/u_loop/fc'].fc.game.calls.length === 1, 'idle-write: the run in progress is saved after call 1');
+    ok(docs['data/users/u_loop/cp'].cp.game.hires.join() === '1,0,0,0' && docs['data/users/u_loop/cm'].cm.game.plan.mix === '50', 'idle-write: the capacity and comp drafts are saved');
     // a second device: the stored copy loads, and loading it writes nothing
     await page.evaluate(() => localStorage.clear()); await page.goto(URL + '#run-rtn-1'); await page.reload(); await page.waitForSelector('.deal'); await page.waitForTimeout(3000);
     ok(/Call 2 of/.test(await page.locator('.playtop .meta').textContent()), 'second device: the run in progress comes from the account');
@@ -209,6 +275,8 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(JSON.stringify(n3) === '{}', 'second device: loading writes nothing (' + JSON.stringify(n3) + ')');
     await go(page, '#deck-fc1', '.itemrow'); await page.waitForTimeout(1500);
     ok(await page.locator('.tog[data-act="level"][data-id="director"]').getAttribute('aria-pressed') === 'false', 'second device: level filter comes from the account');
+    await go(page, '#run-rtn-2', '#cp-h0'); await page.waitForTimeout(1500);
+    ok((await page.locator('#cp-h0').textContent()).trim() === '1', 'second device: the capacity draft comes from the account');
     ok(JSON.stringify(await page.evaluate(() => Object.assign({}, window.__sets))) === '{}', 'second device: browsing writes nothing');
     await ctx.close();
   }

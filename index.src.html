@@ -57,6 +57,16 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
 .chk { white-space: nowrap; }
 .chk.y { color: var(--ok, inherit); } .chk.n { color: var(--warn); }
 .left { font-size: 13.5px; color: var(--muted); }
+/* Capacity and comp plans */
+.qrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.qrow:last-child { border-bottom: 0; }
+.step { display: flex; align-items: center; gap: 6px; }
+.step .btn { min-width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+.step .n { min-width: 2ch; text-align: center; font-family: var(--f-display); font-weight: 760; font-size: 20px; font-variant-numeric: tabular-nums; }
+.choices { display: grid; gap: 6px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.choices .tog { min-height: 44px; white-space: normal; text-align: center; }
+.flag { padding: 10px 12px; border-left: 4px solid var(--warn); background: var(--board); border-radius: 8px; font-size: 14.5px; line-height: 1.45; }
+
 </style>
 </head>
 <body>
@@ -64,14 +74,16 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
 <script>const BANK = __BANK__;</script>
 <script>__STUDY_KIT__</script>
 <script>__FC_ENGINE__</script>
+<script>__CP_ENGINE__</script>
+<script>__CM_ENGINE__</script>
 <script>
 (function () {
   'use strict';
-  const K = window.StudyKit, FE = window.ForecastEngine, app = document.getElementById('app');
+  const K = window.StudyKit, FE = window.ForecastEngine, CE = window.CapacityEngine, ME = window.CompEngine, app = document.getElementById('app');
   const APP = 'run-rate';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
   const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  const LANES = BANK.lanes, SECTIONS = BANK.sections, PLANNED = BANK.planned, DECKS = BANK.decks, FCB = BANK.forecast, FD = FCB.data;
+  const LANES = BANK.lanes, SECTIONS = BANK.sections, PLANNED = BANK.planned, DECKS = BANK.decks, FCB = BANK.forecast, FD = FCB.data, CPB = BANK.capacity, CPD = CPB.data, CMB = BANK.comp, CMD = CMB.data;
   const laneById = id => LANES.find(l => l.id === id);
   const deckById = id => DECKS.find(d => d.id === id);
   const QS = {}, LESSONS = {}, CARDS = {};
@@ -80,7 +92,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
   let SCREEN = 'home', VIEW = {}, SAMPLE = null;
 
   // ---- stores (study-kit's save helper): prefs, deck progress, the forecast call
-  const status = () => { for (const [id, s] of [['prefs-saved', prefs], ['deck-saved', decks], ['fc-saved', fc]]) { const el = document.getElementById(id); if (el && s) el.textContent = s.statusText(); } };
+  const status = () => { for (const [id, s] of [['prefs-saved', prefs], ['deck-saved', decks], ['fc-saved', fc], ['cp-saved', cp], ['cm-saved', cm]]) { const el = document.getElementById(id); if (el && s) el.textContent = s.statusText(); } };
   const keep = ok => x => { const o = {}; if (!x || typeof x !== 'object') return o; for (const k in x) if (ok(k) && x[k] && typeof x[k] === 'object' && typeof x[k].ts === 'number') o[k] = JSON.parse(JSON.stringify(x[k])); return o; };
   const prefs = K.save.createStore({ localKey: APP + ':prefs:v1', doc: 'prefs', field: 'prefs', normalize: keep(k => k === 'lane' || k === 'levels'),
     onRemote() { if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
@@ -89,7 +101,12 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
   // The forecast call: the run in progress ('game': categories chosen at each call so far), the last finished run and the best score.
   const fc = K.save.createStore({ localKey: APP + ':fc:v1', doc: 'fc', field: 'fc', normalize: keep(k => /^(game|last|best)$/.test(k)),
     onRemote() { if (SCREEN === 'fc' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
-  prefs.loadLocal(); decks.loadLocal(); fc.loadLocal();
+  // The capacity plan and the comp plan: the draft choices ('game'), the last submitted plan and the best score.
+  const cp = K.save.createStore({ localKey: APP + ':cp:v1', doc: 'cp', field: 'cp', normalize: keep(k => /^(game|last|best)$/.test(k)),
+    onRemote() { if (SCREEN === 'cp' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
+  const cm = K.save.createStore({ localKey: APP + ':cm:v1', doc: 'cm', field: 'cm', normalize: keep(k => /^(game|last|best)$/.test(k)),
+    onRemote() { if (SCREEN === 'cm' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
+  prefs.loadLocal(); decks.loadLocal(); fc.loadLocal(); cp.loadLocal(); cm.loadLocal();
 
   // ---- theme (this device only)
   const THEME_KEY = APP + ':theme';
@@ -173,10 +190,10 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       '<main class="wrap"><section class="card" style="display:grid;gap:10px"><h2 class="ttl" style="font-size:19px">' + esc(l.name) + '</h2><p class="note">' + esc(l.blurb) + '</p>' +
       (BANK.exam[l.id] ? '<p class="note"><b>The exam:</b> ' + esc(BANK.exam[l.id]) + '</p>' : '') + '</section>' + (l.leveled ? levelFilter() : '') +
       (secs.length ? '<section aria-labelledby="sc-h"><div class="section-h"><h2 id="sc-h">Sections</h2><span class="hint">Draft items are not yet reviewed</span></div><div class="card" style="padding-block:4px">' +
-        secs.map(s => { const d = s.kind === 'Deck' && deckById(s.deck), st = d && deckStats(d), simOn = s.kind === 'Simulation' && showFor(FCB);
+        secs.map(s => { const d = s.kind === 'Deck' && deckById(s.deck), st = d && deckStats(d), sim = s.kind === 'Simulation' && SIMS[s.route], simOn = sim && showFor(sim.B);
           return '<div class="secrow" id="' + esc(l.id + '-' + s.id) + '"><div class="top"><b>' + esc(s.title) + '</b><span class="k">' + esc(s.kind) + '</span></div><div class="items">' +
             (d ? itemRow('#deck-' + d.id, d.title + ' deck', vis(d.lessons).length + ' lessons at your levels · ' + st.right + ' of ' + st.n + ' right', 'Draft')
-              : simOn ? itemRow(s.route, FCB.title, fcMeta(), FCB.status, FCB.levels) : hiddenNote(1)) + '</div></div>'; }).join('') + '</div></section>' : '') +
+              : simOn ? itemRow(s.route, sim.B.title, sim.meta(), sim.B.status, sim.B.levels) : hiddenNote(1)) + '</div></div>'; }).join('') + '</div></section>' : '') +
       (plan.length ? '<section aria-labelledby="pl-h"><div class="section-h"><h2 id="pl-h">Planned</h2><span class="hint">Not built yet</span></div><div class="card" style="padding-block:4px">' +
         plan.map(p => '<div class="secrow planrow"><div class="top"><b>' + esc(p.title) + '</b><span class="soon">Phase ' + p.phase + '</span></div><span class="k">' + esc(p.kind) + '</span></div>').join('') + '</div></section>' : '') +
       foot() + '</main>';
@@ -320,13 +337,94 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       '<div class="row"><button class="btn btn-primary" data-act="fc-again">Play again</button><a class="btn" href="#lane-' + esc(fcBack()) + '">Back to the lane</a></div>' + foot() + '</main>';
   }
 
+  // ---- Shared bits for the Phase 2a sims
+  const simBack = route => { const p = prefs.get('lane'); return p && laneById(p.v) && (SECTIONS[p.v] || []).some(s => s.route === route) ? p.v : 'sales'; };
+  const statRow = (id, rows) => '<div class="stat" id="' + id + '">' + rows.map(x => '<div><span class="v">' + esc(x[1]) + '</span><span class="l">' + esc(x[0]) + '</span></div>').join('') + '</div>';
+  const pct = (x, k) => (100 * x).toFixed(k === undefined ? 2 : k) + '%';
+  const readNext = B => '<h3 class="k">Read next</h3><ul>' + B.links.map(l => LESSONS[l[0]] ? '<li><a href="#lesson-' + esc(l[0]) + '">' + esc(l[1]) + '</a></li>' : '').join('') + B.outside.map(x => '<li><a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a></li>').join('') + '</ul>' +
+    '<h3 class="k">Sources</h3><ul class="src">' + B.sources.map(x => '<li><a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a> <span class="lvchip">' + esc(x[2]) + '</span></li>').join('') + '</ul>';
+  const briefCard = B => '<section class="card prose" style="display:grid;gap:10px"><div class="row">' + draftChip(B) + '<span class="lvchip">Simulation</span>' + lvChips(B.levels) + '</div>' + B.briefing.map(p => '<p>' + esc(p) + '</p>').join('') + '</section>';
+
+  // ---- The capacity plan (RTN-2, app-side engine math/capacity.js; Phase 2a, approved Nov 28)
+  const CP_RV = 1, cpCur = v => v && v.rv === CP_RV ? v : undefined, QN = ['Q1', 'Q2', 'Q3', 'Q4'];
+  const cpDraft = () => { const g = cpCur(cp.get('game')); return g && Array.isArray(g.hires) && g.hires.length === 4 ? g.hires.slice() : [0, 0, 0, 0]; };
+  const cpMeta = () => { const b = cpCur(cp.get('best')); return '4 quarters · target ' + usd(CPD.target) + (b ? ' · best ' + b.score.toFixed(1) : ''); };
+  function renderCp() {
+    const last = cpCur(cp.get('last'));
+    if (VIEW.debrief && last) return renderCpDebrief(last);
+    const h = cpDraft(), r = CE.play(CPD, h);
+    app.innerHTML = host.header(CPB.title, 'lane', simBack('#run-rtn-2'), 'Back to the lane', 'Draft') + '<main class="wrap" style="display:grid;gap:12px">' + briefCard(CPB) +
+      '<section class="card" style="display:grid;gap:6px" aria-labelledby="cph-h"><h2 class="ttl" id="cph-h" style="font-size:18px">Hires at the start of each quarter</h2>' +
+      QN.map((q, i) => '<div class="qrow"><span><b>' + q + '</b> <span class="k">' + r.heads[i] + ' on staff</span></span><span class="step"><button class="btn" data-act="cp-step" data-q="' + i + '" data-d="-1" aria-label="One fewer hire in ' + q + '"' + (h[i] <= 0 ? ' disabled' : '') + '>−</button><span class="n" id="cp-h' + i + '">' + h[i] + '</span><button class="btn" data-act="cp-step" data-q="' + i + '" data-d="1" aria-label="One more hire in ' + q + '"' + (h[i] >= CPD.maxHires ? ' disabled' : '') + '>+</button></span></div>').join('') +
+      statRow('cp-live', [['Hires', String(h.reduce((a, b) => a + b, 0))], ['Cost for the year', usd(r.cost)], ['Target', usd(CPD.target)]]) +
+      '<p class="note">Capacity stays hidden until you submit.</p><div class="row"><button class="btn btn-primary" data-act="cp-submit">Submit the plan</button>' + (last ? '<button class="btn" data-act="cp-debrief">Last plan\'s debrief</button>' : '') + '</div><p class="note" id="cp-saved">' + esc(cp.statusText()) + '</p></section>' + foot() + '</main>';
+  }
+  const CP_NAMES = { best: 'Cheapest plan that meets the target', q1only: 'Everyone hired in Q1', naive: 'The naive plan (ignores ramp)', none: 'No hires' };
+  function renderCpDebrief(last) {
+    const r = CE.play(CPD, last.hires), sc = CE.score(CPD, r, CPB.cheapest), best = cpCur(cp.get('best')), B = CE.play(CPD, CPB.ref[0].hires);
+    const rows = [['You', last.hires, r.total, r.cost, sc]].concat(CPB.ref.map(x => [CP_NAMES[x.k], x.hires, x.total, x.cost, x.score])).sort((a, b) => b[4] - a[4]);
+    app.innerHTML = host.header('Debrief · ' + CPB.title, 'lane', simBack('#run-rtn-2'), 'Back to the lane', r.meets ? 'Target met' : 'Target missed') + '<main class="wrap" style="display:grid;gap:12px">' +
+      '<section class="card" style="display:grid;gap:10px"><div class="row">' + draftChip(CPB) + '</div>' + statRow('cp-score', [['Your score', sc.toFixed(1)], ['Capacity', usd(r.total)], ['Cost', usd(r.cost)], ['Your best so far', best ? best.score.toFixed(1) : '—']]) +
+      '<p class="note" id="cp-verdict">' + (r.meets ? 'Your plan meets the ' + usd(CPD.target) + ' target' + (r.cost > CPB.cheapest ? ', at ' + usd(r.cost - CPB.cheapest) + ' more than the cheapest plan that does.' : ' at the lowest possible cost.') : 'Your plan misses the ' + usd(CPD.target) + ' target by ' + usd(r.shortfall) + '.') + '</p></section>' +
+      '<section aria-labelledby="cpq-h"><div class="section-h"><h2 id="cpq-h">Quarter by quarter</h2><span class="hint">You against the cheapest plan</span></div><div class="card scroll" style="padding:4px 8px"><table class="t" id="cp-quarters"><thead><tr><th>Quarter</th><th>Your hires</th><th>On staff</th><th>Your capacity</th><th>Cheapest plan</th></tr></thead><tbody>' +
+      QN.map((q, i) => '<tr><td>' + q + '</td><td>' + last.hires[i] + '</td><td>' + r.heads[i] + '</td><td>' + usd(r.cap[i]) + '</td><td>' + usd(B.cap[i]) + '</td></tr>').join('') + '</tbody></table></div></section>' +
+      '<section class="card scroll" style="padding:4px 8px"><table class="t" id="cp-compare"><thead><tr><th>Plan</th><th>Hires</th><th>Capacity</th><th>Cost</th><th>Score</th></tr></thead><tbody>' +
+      rows.map(x => '<tr' + (x[0] === 'You' ? ' style="font-weight:700"' : '') + '><td>' + esc(x[0]) + '</td><td>' + x[1].join(' · ') + '</td><td>' + usd(x[2]) + '</td><td>' + usd(x[3]) + '</td><td>' + x[4].toFixed(1) + '</td></tr>').join('') + '</tbody></table></section>' +
+      '<article class="card prose" style="display:grid;gap:10px"><h2 class="ttl" style="font-size:18px">What the numbers say</h2>' + CPB.lesson.map(p => '<p>' + esc(p) + '</p>').join('') + readNext(CPB) + '</article>' +
+      '<div class="row"><button class="btn btn-primary" data-act="cp-again">Try another plan</button><a class="btn" href="#lane-' + esc(simBack('#run-rtn-2')) + '">Back to the lane</a></div>' + foot() + '</main>';
+  }
+
+  // ---- The comp plan (RTN-3, app-side engine math/comp.js; Phase 2a, approved Nov 28)
+  const CM_RV = 1, cmCur = v => v && v.rv === CM_RV ? v : undefined, CMK = ME.KEYS;
+  const CM_LABEL = { mix: 'Pay mix (base/incentive)', acc: 'Accelerator above quota', low: 'Bookings below half of quota earn', cap: 'Cap on the incentive', claw: 'Clawback window' };
+  const cmDraft = () => { const g = cmCur(cm.get('game')); const o = {}; if (g && g.plan) for (const k of CMK) if (CMD.options[k].some(x => x.id === g.plan[k])) o[k] = g.plan[k]; return o; };
+  const cmMeta = () => { const b = cmCur(cm.get('best')); return CMD.reps.length + ' reps · budget ' + CMD.budgetPct + '%' + (b ? ' · best ' + b.score.toFixed(1) : ''); };
+  function renderCm() {
+    const last = cmCur(cm.get('last'));
+    if (VIEW.debrief && last) return renderCmDebrief(last);
+    const sel = cmDraft();
+    app.innerHTML = host.header(CMB.title, 'lane', simBack('#run-rtn-3'), 'Back to the lane', 'Draft') + '<main class="wrap" style="display:grid;gap:12px">' + briefCard(CMB) +
+      '<section aria-labelledby="cmr-h"><div class="section-h"><h2 id="cmr-h">Last year\'s results</h2><span class="hint">Quota ' + usd(CMD.quota) + ' each</span></div><div class="card scroll" style="padding:4px 8px"><table class="t" id="cm-reps"><thead><tr><th>Rep</th><th>Attainment</th><th>Bookings</th></tr></thead><tbody>' +
+      CMD.reps.map(r => '<tr><td>' + esc(r.name) + '</td><td>' + r.att + '%</td><td>' + usd(CMD.quota * r.att / 100) + '</td></tr>').join('') + '</tbody></table></div></section>' +
+      CMK.map(k => '<section class="card" style="display:grid;gap:8px"><h2 class="ttl" style="font-size:17px">' + esc(CM_LABEL[k]) + '</h2><div class="choices" role="group" aria-label="' + esc(CM_LABEL[k]) + '">' +
+        CMD.options[k].map(o => '<button class="tog" data-act="cm-pick" data-k="' + k + '" data-id="' + esc(o.id) + '" aria-pressed="' + (sel[k] === o.id) + '">' + esc(o.label) + '</button>').join('') + '</div></section>').join('') +
+      '<section class="card" style="display:grid;gap:8px"><p class="left" id="cm-left">' + (CMK.filter(k => !sel[k]).length ? CMK.filter(k => !sel[k]).length + ' choice' + (CMK.filter(k => !sel[k]).length === 1 ? '' : 's') + ' still to make.' : 'Every choice is made.') + '</p>' +
+      '<div class="row"><button class="btn btn-primary" data-act="cm-submit">Run the plan on last year</button>' + (last ? '<button class="btn" data-act="cm-debrief">Last plan\'s debrief</button>' : '') + '</div><p class="note" id="cm-saved">' + esc(cm.statusText()) + '</p></section>' + foot() + '</main>';
+  }
+  const CM_NAMES = { best: 'Best plan within budget', plain: 'The plain plan', capped: 'The capped plan', rich: 'The rich plan' };
+  function cmFlags(plan, r) {
+    return ME.flags(CMD, plan, r).map(f => {
+      if (f.id === 'cap' && !f.capped.length) return CMB.flags.capNone;
+      const top = r.reps.slice().sort((a, b) => b.att - a.att)[0];
+      return (CMB.flags[f.id] || '').replace('{capped}', f.capped ? f.capped.join(' and ') : '').replace('{topName}', top.name).replace('{topPay}', usd(top.pay));
+    });
+  }
+  function renderCmDebrief(last) {
+    const r = ME.play(CMD, last.plan), sc = ME.score(CMD, r, CMB.bestPpr), best = cmCur(cm.get('best')), fl = cmFlags(last.plan, r);
+    const rows = [['You', r.cos, r.ppr, sc]].concat(CMB.ref.map(x => [CM_NAMES[x.k], x.cos, x.ppr, x.score])).sort((a, b) => b[3] - a[3]);
+    app.innerHTML = host.header('Debrief · ' + CMB.title, 'lane', simBack('#run-rtn-3'), 'Back to the lane', r.within ? 'Within budget' : 'Over budget') + '<main class="wrap" style="display:grid;gap:12px">' +
+      '<section class="card" style="display:grid;gap:10px"><div class="row">' + draftChip(CMB) + '</div>' + statRow('cm-score', [['Your score', sc.toFixed(1)], ['Cost of sales', pct(r.cos)], ['Pay for performance', r.ppr.toFixed(2) + '×'], ['Your best so far', best ? best.score.toFixed(1) : '—']]) +
+      '<p class="note" id="cm-verdict">' + (r.within ? 'Within the ' + CMD.budgetPct + '% budget.' : 'Over the ' + CMD.budgetPct + '% budget by ' + (100 * r.cos - CMD.budgetPct).toFixed(2) + ' points.') + ' Pay at 100% of quota: ' + usd(r.atQuota) + '.</p></section>' +
+      '<section aria-labelledby="cmp-h"><div class="section-h"><h2 id="cmp-h">What each rep would have earned</h2><span class="hint">Base ' + usd(r.base) + ' · target incentive ' + usd(r.V) + '</span></div><div class="card scroll" style="padding:4px 8px"><table class="t" id="cm-pay"><thead><tr><th>Rep</th><th>Attainment</th><th>Incentive</th><th>Clawback</th><th>Total pay</th></tr></thead><tbody>' +
+      r.reps.map(x => '<tr><td>' + esc(x.name) + (x.capped ? ' <span class="k">capped</span>' : '') + '</td><td>' + x.att + '%</td><td>' + usd(x.incentive) + '</td><td>' + (x.clawback ? '−' + usd(x.clawback) : '—') + '</td><td>' + usd(x.pay) + '</td></tr>').join('') + '</tbody></table></div></section>' +
+      '<section aria-labelledby="cmc-h"><div class="section-h"><h2 id="cmc-h">Payout curve</h2><span class="hint">Total pay by attainment</span></div><div class="card scroll" style="padding:4px 8px"><table class="t" id="cm-curve"><thead><tr><th>Attainment</th><th>Total pay</th></tr></thead><tbody>' +
+      r.curve.map(x => '<tr><td>' + x.att + '%</td><td>' + usd(x.pay) + '</td></tr>').join('') + '</tbody></table></div></section>' +
+      '<section aria-labelledby="cmf-h" style="display:grid;gap:8px"><div class="section-h"><h2 id="cmf-h">Behavior flags</h2><span class="hint">Rules written for this simulation · not scored</span></div><div id="cm-flags" style="display:grid;gap:8px">' + (fl.length ? fl.map(t => '<p class="flag">' + esc(t) + '</p>').join('') : '<p class="note">No flags for this plan.</p>') + '</div></section>' +
+      '<section class="card scroll" style="padding:4px 8px"><table class="t" id="cm-compare"><thead><tr><th>Plan</th><th>Cost of sales</th><th>Pay for performance</th><th>Score</th></tr></thead><tbody>' +
+      rows.map(x => '<tr' + (x[0] === 'You' ? ' style="font-weight:700"' : '') + '><td>' + esc(x[0]) + '</td><td>' + pct(x[1]) + '</td><td>' + x[2].toFixed(2) + '×</td><td>' + x[3].toFixed(1) + '</td></tr>').join('') + '</tbody></table>' +
+      '<ul class="src" style="margin:8px 0">' + CMB.ref.map(x => '<li><b>' + esc(CM_NAMES[x.k]) + ':</b> ' + esc(x.text) + '</li>').join('') + '</ul></section>' +
+      '<article class="card prose" style="display:grid;gap:10px"><h2 class="ttl" style="font-size:18px">What the numbers say</h2>' + CMB.lesson.map(p => '<p>' + esc(p) + '</p>').join('') + readNext(CMB) + '</article>' +
+      '<div class="row"><button class="btn btn-primary" data-act="cm-again">Try another plan</button><a class="btn" href="#lane-' + esc(simBack('#run-rtn-3')) + '">Back to the lane</a></div>' + foot() + '</main>';
+  }
+  const SIMS = { '#run-rtn-1': { B: FCB, meta: () => fcMeta() }, '#run-rtn-2': { B: CPB, meta: () => cpMeta() }, '#run-rtn-3': { B: CMB, meta: () => cmMeta() } };
+
   function foot() {
     const t = theme();
     return '<footer class="foot"><div class="row"><span>Theme:</span>' + ['system', 'light', 'dark'].map(x => '<button class="tog" data-act="theme" data-id="' + x + '" aria-pressed="' + (t === x) + '">' + x[0].toUpperCase() + x.slice(1) + '</button>').join('') + '</div>' +
       '<p>Engines: study-kit ' + esc(BANK.kitVersion) + '. Claude grading and role-plays work when this page is open in Claude; everything else works without it.</p></footer>';
   }
 
-  const SCREENS = Object.assign({ home: renderHome, lane: renderLane, deck: renderDeck, lesson: renderLesson, practice: renderPractice, cards: renderCards, fc: renderFc }, craft.screens, sims.screens);
+  const SCREENS = Object.assign({ home: renderHome, lane: renderLane, deck: renderDeck, lesson: renderLesson, practice: renderPractice, cards: renderCards, fc: renderFc, cp: renderCp, cm: renderCm }, craft.screens, sims.screens);
   const ACT = Object.assign({
     home() { history.replaceState(null, '', location.pathname + location.search); host.go('home', {}); },
     lane(t) { const l = laneById(t.dataset.id); if (!l || !l.active) return; prefs.put('lane', { ts: Date.now(), v: l.id }); history.replaceState(null, '', '#lane-' + l.id); host.go('lane', { id: l.id }); },
@@ -352,7 +450,18 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       const m = {}; open.forEach(d => { m[d.id] = sel[d.id]; }); g.calls.push(m); g.ts = Date.now(); fc.put('game', g); VIEW.sel = {}; host.render(); window.scrollTo(0, 0); },
     'fc-debrief'() { host.go('fc', { debrief: true }); },
     'fc-again'() { host.go('fc', {}); },
-    'fc-quit'() { host.confirm('Abandon this run?', 'Your calls so far are discarded.', 'Abandon', () => { fc.put('game', { ts: Date.now(), rv: FC_RV, done: true }); host.go('fc', {}); }); }
+    'fc-quit'() { host.confirm('Abandon this run?', 'Your calls so far are discarded.', 'Abandon', () => { fc.put('game', { ts: Date.now(), rv: FC_RV, done: true }); host.go('fc', {}); }); },
+    'cp-step'(t) { const h = cpDraft(), q = +t.dataset.q, n = h[q] + (+t.dataset.d); if (n < 0 || n > CPD.maxHires) return; h[q] = n; cp.put('game', { ts: Date.now(), rv: CP_RV, hires: h }); host.keepScroll(); },
+    'cp-submit'() { const h = cpDraft(), r = CE.play(CPD, h), sc = CE.score(CPD, r, CPB.cheapest), b = cpCur(cp.get('best'));
+      cp.put('last', { ts: Date.now(), rv: CP_RV, hires: h }); if (!b || sc > b.score) cp.put('best', { ts: Date.now(), rv: CP_RV, score: sc }); host.go('cp', { debrief: true }); },
+    'cp-debrief'() { host.go('cp', { debrief: true }); },
+    'cp-again'() { host.go('cp', {}); },
+    'cm-pick'(t) { const o = cmDraft(); o[t.dataset.k] = t.dataset.id; cm.put('game', { ts: Date.now(), rv: CM_RV, plan: o }); host.keepScroll(); },
+    'cm-submit'() { const o = cmDraft(); if (CMK.some(k => !o[k])) return host.toast('Make every choice first.');
+      const r = ME.play(CMD, o), sc = ME.score(CMD, r, CMB.bestPpr), b = cmCur(cm.get('best'));
+      cm.put('last', { ts: Date.now(), rv: CM_RV, plan: o }); if (!b || sc > b.score) cm.put('best', { ts: Date.now(), rv: CM_RV, score: sc }); host.go('cm', { debrief: true }); },
+    'cm-debrief'() { host.go('cm', { debrief: true }); },
+    'cm-again'() { host.go('cm', {}); }
   }, craft.actions, sims.actions);
   function render() { (SCREENS[SCREEN] || renderHome)(); }
 
@@ -365,6 +474,8 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     if ((m = /^#practice-([a-z0-9-]+)$/.exec(h || '')) && deckById(m[1])) { const d = deckById(m[1]); host.go('practice', { deck: d.id, ids: practiceSet(d), i: 0, picks: {} }); return true; }
     if ((m = /^#lesson-([a-z][a-z0-9]*-\d+)$/.exec(h || '')) && LESSONS[m[1]]) { host.go('lesson', { id: m[1] }); return true; }
     if (h === '#run-rtn-1') { host.go('fc', { sel: {} }); return true; }
+    if (h === '#run-rtn-2') { host.go('cp', {}); return true; }
+    if (h === '#run-rtn-3') { host.go('cm', {}); return true; }
     return craft.route(h) || sims.route(h);
   }
   document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t || t.disabled) return; const fn = ACT[t.dataset.act]; if (fn) fn(t, e); });
@@ -383,10 +494,10 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     try { const fn = await C.use('sample'); if (typeof fn === 'function') { SAMPLE = fn; if (['craft', 'packet', 'stage', 'sims', 'run', 'rp'].indexOf(SCREEN) !== -1) host.keepScroll(); } } catch (e) { /* not granted */ }
     try {
       const db = await C.use('db'), user = await C.use('user'), uid = user && await user.id();
-      if (db && uid) { prefs.attach(db, uid); decks.attach(db, uid); fc.attach(db, uid); craft.attach(db, uid); sims.attach(db, uid); if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }
+      if (db && uid) { prefs.attach(db, uid); decks.attach(db, uid); fc.attach(db, uid); cp.attach(db, uid); cm.attach(db, uid); craft.attach(db, uid); sims.attach(db, uid); if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }
     } catch (e) { /* saved on this device only */ }
   })();
-  window.__rr = { craft, sims, prefs, decks, fc, host };
+  window.__rr = { craft, sims, prefs, decks, fc, cp, cm, host };
 })();
 </script>
 </body>

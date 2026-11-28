@@ -24,11 +24,22 @@ module.exports = {
   ],
   // Built sections, by lane. Section ids are link ids (lane-section) and never change once published. Ids are claimed when
   // a phase's outline is approved. Phase 1 (approved Nov 28, decisions 2 and 6): sales-forecasting, sales-forecast-call,
-  // chief-revenue-officer-cadence, chief-revenue-officer-forecast-call.
+  // chief-revenue-officer-cadence, chief-revenue-officer-forecast-call. Phase 2a (approved Nov 28, Phase 2 decision 2):
+  // sales-qualification, -methodology, -strategy, -capacity, -capacity-plan, -comp, -comp-plan, -deal-reviews,
+  // -chief-sales-officer. The order on screen follows the topics, not the phase.
   sections: {
     sales: [
+      { id: 'qualification', title: 'Stages, exit criteria and qualification', kind: 'Deck', phase: 2, deck: 'qf1' },
+      { id: 'methodology', title: 'Sales methodology', kind: 'Deck', phase: 2, deck: 'sm1' },
       { id: 'forecasting', title: 'Sales forecasting', kind: 'Deck', phase: 1, deck: 'fc1' },
-      { id: 'forecast-call', title: 'The forecast call', kind: 'Simulation', phase: 1, route: '#run-rtn-1' }
+      { id: 'forecast-call', title: 'The forecast call', kind: 'Simulation', phase: 1, route: '#run-rtn-1' },
+      { id: 'strategy', title: 'Sales strategy', kind: 'Deck', phase: 2, deck: 'ss1' },
+      { id: 'capacity', title: 'Territory, quota and capacity', kind: 'Deck', phase: 2, deck: 'tq1' },
+      { id: 'capacity-plan', title: 'The capacity plan', kind: 'Simulation', phase: 2, route: '#run-rtn-2' },
+      { id: 'comp', title: 'Compensation plans', kind: 'Deck', phase: 2, deck: 'ic1' },
+      { id: 'comp-plan', title: 'The comp plan', kind: 'Simulation', phase: 2, route: '#run-rtn-3' },
+      { id: 'deal-reviews', title: 'Deal reviews, enablement and hiring', kind: 'Deck', phase: 2, deck: 'dv1' },
+      { id: 'chief-sales-officer', title: 'The Chief Sales Officer', kind: 'Deck', phase: 2, deck: 'ld1' }
     ],
     'chief-revenue-officer': [
       { id: 'cadence', title: 'Revenue operating cadence', kind: 'Deck', phase: 1, deck: 'rc1' },
@@ -38,18 +49,6 @@ module.exports = {
   // Planned topics shown on a lane screen until they are built. Text only: no link ids. From the plan's lane list and
   // phases (Read, claude/revenue-cro-app-plan.md). Built topics move to sections.
   planned: {
-    sales: [
-      { title: 'Pipeline stages and exit criteria', kind: 'Deck', phase: 2 },
-      { title: 'Qualification frameworks (BANT, MEDDICC, SPICED)', kind: 'Deck', phase: 2 },
-      { title: 'Sales methodology (Challenger, SPIN, solution selling, Command of the Message)', kind: 'Deck', phase: 2 },
-      { title: 'Sales strategy: coverage models, segmentation, account tiering', kind: 'Deck', phase: 2 },
-      { title: 'Territory and quota design; capacity and ramp', kind: 'Deck', phase: 2 },
-      { title: 'Compensation plans', kind: 'Deck', phase: 2 },
-      { title: 'Deal reviews, enablement and hiring', kind: 'Deck', phase: 2 },
-      { title: 'The Chief Sales Officer’s job', kind: 'Deck', phase: 2 },
-      { title: 'Territory and quota capacity plan', kind: 'Simulation', phase: 2 },
-      { title: 'Comp plan design', kind: 'Simulation', phase: 2 }
-    ],
     revops: [
       { title: 'Funnel, CRM, routing, attribution, tech stack, planning, deal desk', kind: 'Decks', phase: 2 },
       { title: 'Sales ops interview drills', kind: 'Drills', phase: 2 },

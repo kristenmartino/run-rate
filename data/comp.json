@@ -1,0 +1,20 @@
+{
+ "company": "Halyard Analytics",
+ "note": "Fictional. Twelve account executives on new-business quotas, last year's results. Two deals cancelled after booking.",
+ "ote": 200000,
+ "quota": 800000,
+ "budgetPct": 24.5,
+ "reps": [
+  { "name": "Ada", "att": 35 }, { "name": "Ben", "att": 55 }, { "name": "Cleo", "att": 70 }, { "name": "Dev", "att": 80 },
+  { "name": "Eli", "att": 88 }, { "name": "Faye", "att": 95 }, { "name": "Gus", "att": 100 }, { "name": "Hana", "att": 105 },
+  { "name": "Ivo", "att": 115 }, { "name": "Jo", "att": 130 }, { "name": "Kit", "att": 160 }, { "name": "Lou", "att": 240 }
+ ],
+ "cancels": [ { "rep": 7, "amount": 60000, "days": 45 }, { "rep": 10, "amount": 120000, "days": 200 } ],
+ "options": {
+  "mix": [ { "id": "50", "label": "50/50", "varPct": 50 }, { "id": "60", "label": "60/40", "varPct": 40 }, { "id": "70", "label": "70/30", "varPct": 30 } ],
+  "acc": [ { "id": "1", "label": "None (1×)", "mult": 1 }, { "id": "1.5", "label": "1.5×", "mult": 1.5 }, { "id": "2", "label": "2×", "mult": 2 }, { "id": "3", "label": "3×", "mult": 3 } ],
+  "low": [ { "id": "full", "label": "Full rate", "mult": 1 }, { "id": "half", "label": "Half rate", "mult": 0.5 }, { "id": "none", "label": "Nothing", "mult": 0 } ],
+  "cap": [ { "id": "none", "label": "No cap", "mult": null }, { "id": "3", "label": "3× target incentive", "mult": 3 }, { "id": "2", "label": "2× target incentive", "mult": 2 } ],
+  "claw": [ { "id": "0", "label": "None", "days": 0 }, { "id": "90", "label": "90 days", "days": 90 }, { "id": "365", "label": "12 months", "days": 365 } ]
+ }
+}
