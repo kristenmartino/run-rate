@@ -13,7 +13,7 @@ module.exports = {
   lanes: [
     { id: 'sales', name: 'Sales leadership (including Chief Sales Officer)', short: 'Sales leadership', active: true, leveled: true, color: '--s-sky',
       blurb: 'Pipeline stages, qualification, sales methodology, coverage and segmentation, forecasting, territory and quota, capacity, compensation, deal reviews.' },
-    { id: 'revops', name: 'Revenue operations (RevOps)', short: 'RevOps', active: false, leveled: true, color: '--s-mint',
+    { id: 'revops', name: 'Revenue operations (RevOps)', short: 'RevOps', active: true, leveled: true, color: '--s-mint',
       blurb: 'Funnel and lifecycle stages, CRM data model and hygiene, routing, attribution, the revenue tech stack, annual planning, deal desk.' },
     { id: 'customer-success', name: 'Customer success (including Chief Customer Officer)', short: 'Customer success', active: false, leveled: true, color: '--s-orange',
       blurb: 'Onboarding and time to value, health scores, renewals and expansion, churn, QBRs, coverage models.' },
@@ -41,6 +41,18 @@ module.exports = {
       { id: 'deal-reviews', title: 'Deal reviews, enablement and hiring', kind: 'Deck', phase: 2, deck: 'dv1' },
       { id: 'chief-sales-officer', title: 'The Chief Sales Officer', kind: 'Deck', phase: 2, deck: 'ld1' }
     ],
+    // Phase 2b outline approved Nov 28, 2026 (sections revops-lifecycle .. revops-drills).
+    revops: [
+      { id: 'lifecycle', title: 'Lifecycle and funnel stages', kind: 'Deck', phase: 2, deck: 'lf1' },
+      { id: 'routing', title: 'Lead routing and SLAs', kind: 'Deck', phase: 2, deck: 'lr1' },
+      { id: 'crm', title: 'CRM data model and hygiene', kind: 'Deck', phase: 2, deck: 'dm1' },
+      { id: 'attribution', title: 'Attribution for the revenue org', kind: 'Deck', phase: 2, deck: 'mt1' },
+      { id: 'attribution-puzzle', title: 'The attribution puzzle', kind: 'Simulation', phase: 2, route: '#run-rtn-4' },
+      { id: 'stack', title: 'The revenue tech stack', kind: 'Deck', phase: 2, deck: 'ts1' },
+      { id: 'planning', title: 'Annual planning and the forecast process', kind: 'Deck', phase: 2, deck: 'ap1' },
+      { id: 'deal-desk', title: 'Deal desk and quote-to-cash', kind: 'Deck', phase: 2, deck: 'dd1' },
+      { id: 'drills', title: 'Sales ops diagnosis drills', kind: 'Drills', phase: 2, route: '#drills-revops' }
+    ],
     'chief-revenue-officer': [
       { id: 'cadence', title: 'Revenue operating cadence', kind: 'Deck', phase: 1, deck: 'rc1' },
       { id: 'forecast-call', title: 'The forecast call', kind: 'Simulation', phase: 1, route: '#run-rtn-1' }
@@ -49,11 +61,6 @@ module.exports = {
   // Planned topics shown on a lane screen until they are built. Text only: no link ids. From the plan's lane list and
   // phases (Read, claude/revenue-cro-app-plan.md). Built topics move to sections.
   planned: {
-    revops: [
-      { title: 'Funnel, CRM, routing, attribution, tech stack, planning, deal desk', kind: 'Decks', phase: 2 },
-      { title: 'Sales ops interview drills', kind: 'Drills', phase: 2 },
-      { title: 'Attribution puzzle', kind: 'Simulation', phase: 2 }
-    ],
     'customer-success': [
       { title: 'Onboarding, health scores, renewals, churn, QBRs, coverage; Chief Customer Officer', kind: 'Decks', phase: 3 },
       { title: 'Retention over eight quarters', kind: 'Simulation', phase: 3 }

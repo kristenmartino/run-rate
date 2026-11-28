@@ -88,6 +88,84 @@ def values():
     out.update({"ss.fieldCost": 300000, "ss.fieldAccts": 40, "ss.insideCost": 150000, "ss.insideAccts": 150, "ss.acv": 12500,
                 "ss.field": field, "ss.inside": inside, "ss.ratio": field / inside, "ss.fieldShare": field / 12500,
                 "ss.insideShare": inside / 12500})
+    # Phase 2b, written separately from the JS: funnel as a list of stage counts, rates from neighbours.
+    stages = [("leads", 2000), ("mql", 400), ("sal", 240), ("sql", 120), ("won", 30)]
+    for k, v in stages:
+        out["lf." + k] = v
+    rates = [b[1] / a[1] for a, b in zip(stages, stages[1:])]
+    for name, r in zip(["mqlRate", "salRate", "sqlRate", "wonRate"], rates):
+        out["lf." + name] = r
+    prod = 1.0
+    for r in rates:
+        prod *= r
+    out.update({"lf.leadToWon": stages[-1][1] / stages[0][1], "lf.chain": prod, "lf.rejected": 400 - 240, "lf.rejRate": (400 - 240) / 400})
+    out.update({"sl.mqls": 300, "sl.inSla": 228, "sl.never": 18, "sl.rate": 228 / 300, "sl.late": 300 - 18 - 228, "sl.neverRate": 18 / 300})
+    out.update({"dp.contacts": 12000, "dp.dupes": 600, "dp.rate": 600 / 12000})
+    shares_w = [0.3, 0.3, 0.3] + [0.1 / 2] * 2
+    shares_u = [0.4, 0.4] + [0.2 / 3] * 3
+    out.update({"mx.amount": 60000, "mx.n": 5, "mx.half": 7, "mx.days": 14, "mx.wAnchor": 60000 * shares_w[0], "mx.wOther": 60000 * shares_w[3],
+                "mx.uAnchor": 60000 * shares_u[0], "mx.uOther": 60000 * shares_u[2], "mx.linear": 60000 / 5, "mx.decayW": 0.5 ** (14 / 7)})
+    gap = 24000000 - 21600000
+    out.update({"pl.target": 24000000, "pl.capacity": 21600000, "pl.perRep": 800000, "pl.gap": gap, "pl.gapPct": gap / 24000000,
+                "pl.reps": -(-gap // 800000)})
+    years = [80000, 100000, 120000]
+    out.update({"dk.list": 100000, "dk.disc": 0.22, "dk.y1": years[0], "dk.y2": years[1], "dk.y3": years[2], "dk.net": 100000 - 100000 * 0.22,
+                "dk.tcv": sum(years), "dk.acv": sum(years) / len(years), "dk.y1Disc": (sum(years) / len(years) - years[0]) / (sum(years) / len(years))})
+    # Drills, written separately: segment tables as dicts, sums with sum(), rates in a loop.
+    seg = {"2": {"s": (100, 20), "m": (60, 21), "e": (40, 19)}, "3": {"s": (340, 58), "m": (60, 20), "e": (40, 18)}}
+    for q, rows in seg.items():
+        tc = sum(c for c, _ in rows.values())
+        tw = sum(w for _, w in rows.values())
+        rows_t = dict(rows, t=(tc, tw))
+        for g, (c, w) in rows_t.items():
+            out["d1.%s%sc" % (g, q)] = c
+            out["d1.%s%sw" % (g, q)] = w
+            out["d1.%s%sr" % (g, q)] = w / c
+    mixed = sum(seg["2"][g][0] * (seg["3"][g][1] / seg["3"][g][0]) for g in "sme") / out["d1.t2c"]
+    out.update({"d1.drop": 100 * (out["d1.t2r"] - out["d1.t3r"]), "d1.mixed": mixed, "d1.rateEffect": 100 * (out["d1.t2r"] - mixed),
+                "d1.mixEffect": 100 * (mixed - out["d1.t3r"]), "d1.smb2": 100 / out["d1.t2c"], "d1.smb3": 340 / out["d1.t3c"]})
+    q2 = {"mql": 1000, "sal": 600, "opp": 150, "pipe": 3000000}
+    q3 = {"mql": 1400, "sal": 610, "opp": 152, "pipe": 3040000}
+    for k in q2:
+        out["d2.%s2" % k] = q2[k]
+        out["d2.%s3" % k] = q3[k]
+    out.update({"d2.syn": 380, "d2.synSal": 12, "d2.mqlGrowth": (q3["mql"] - q2["mql"]) / q2["mql"], "d2.pipeGrowth": (q3["pipe"] - q2["pipe"]) / q2["pipe"],
+                "d2.acc2": q2["sal"] / q2["mql"], "d2.acc3": q3["sal"] / q3["mql"], "d2.synAcc": 12 / 380, "d2.coreMql3": 1400 - 380,
+                "d2.coreAcc3": (610 - 12) / (1400 - 380)})
+    parts = [(600000, 0.08), (700000, 0.09), (800000, 0.12), (1900000, 0.21)]
+    for i, (b, a) in enumerate(parts, 1):
+        out["d3.b%d" % i] = b
+        out["d3.a%d" % i] = a
+    book = sum(b for b, _ in parts)
+    out.update({"d3.book": book, "d3.lastShare": parts[3][0] / book, "d3.avg": sum(b * a for b, a in parts) / book,
+                "d3.early": sum(b * a for b, a in parts[:3]) / sum(b for b, _ in parts[:3])})
+    mgr = [(1200000, 1150000), (900000, 880000), (1000000, 800000), (700000, 720000)]
+    for i, (c, w) in enumerate(mgr, 1):
+        out["d4.c%d" % i] = c
+        out["d4.w%d" % i] = w
+        out["d4.e%d" % i] = (c - w) / w
+    ct, wt = sum(c for c, _ in mgr), sum(w for _, w in mgr)
+    rest = [m for i, m in enumerate(mgr) if i != 2]
+    out.update({"d4.ct": ct, "d4.wt": wt, "d4.tErr": (ct - wt) / wt,
+                "d4.ex3": (sum(c for c, _ in rest) - sum(w for _, w in rest)) / sum(w for _, w in rest)})
+    s2, s3 = [25, 30, 20, 20], [26, 31, 52, 21]
+    for i in range(4):
+        out["d5.p%d" % i] = s2[i]
+        out["d5.n%d" % i] = s3[i]
+    out.update({"d5.t2": sum(s2), "d5.t3": sum(s3), "d5.added": sum(s3) - sum(s2), "d5.neg2": s2[2], "d5.neg3": s3[2],
+                "d5.negAdded": s3[2] - s2[2], "d5.negShare": (s3[2] - s2[2]) / (sum(s3) - sum(s2))})
+    hours = {"in": (200, 188), "out": (100, 40)}
+    n = sum(v[0] for v in hours.values())
+    ok = sum(v[1] for v in hours.values())
+    out.update({"d6.inN": 200, "d6.inOk": 188, "d6.outN": 100, "d6.outOk": 40, "d6.n": n, "d6.ok": ok, "d6.rate": ok / n,
+                "d6.inRate": 188 / 200, "d6.outRate": 40 / 100, "d6.missOut": (100 - 40) / (n - ok)})
+    items = {"future": 180000, "dup": 70000, "multi": 50000}
+    out.update({"d7.crm": 4200000, "d7.bill": 3900000, "d7.gap": 300000, "d7.explained": sum(items.values()),
+                "d7.left": 4200000 - 3900000 - sum(items.values())})
+    for k, v in items.items():
+        out["d7." + k] = v
+    out.update({"d8.plan": 8000000, "d8.reps": 10, "d8.quota": 1000000, "d8.booked": 8200000, "d8.atQuota": 4, "d8.quotaSum": 10 * 1000000,
+                "d8.over": (10 * 1000000 - 8000000) / 8000000, "d8.planAtt": 8200000 / 8000000, "d8.quotaAtt": 8200000 / 10000000, "d8.share": 4 / 10})
     return out
 
 

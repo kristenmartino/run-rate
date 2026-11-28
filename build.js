@@ -36,7 +36,7 @@ for (const ln of L.lanes) {
   for (const t of [ln.name, ln.short, ln.blurb]) if (bareAcronym(t)) errors.push('lane ' + ln.id + ': bare colliding acronym in "' + t + '"');
 }
 if (laneIds.join() !== ORDER) errors.push('lanes are ' + ORDER + ' in that order (got ' + laneIds.join() + ')');
-if (L.lanes.filter(l => l.active).map(l => l.id).join() !== 'sales,chief-revenue-officer') errors.push('Phase 1: Sales leadership and Chief Revenue Officer lanes are open (decision 6)');
+if (L.lanes.filter(l => l.active).map(l => l.id).join() !== 'sales,revops,chief-revenue-officer') errors.push('Phase 2b: Sales leadership, RevOps and Chief Revenue Officer lanes are open');
 const levelIds = (L.levels || []).map(l => l.id);
 if (levelIds.join() !== 'director,vp,c-level') errors.push('levels are director, vp, c-level');
 const badLevels = v => !Array.isArray(v) || !v.length || v.some(x => levelIds.indexOf(x) === -1);
@@ -48,7 +48,8 @@ for (const lane in L.sections) {
     claim(id, 'section'); sectionIds.push(id);
     if (!s.title || !s.kind || !(s.phase >= 1)) errors.push('section ' + id + ': title, kind and phase required');
     if (s.kind === 'Deck' && !fs.existsSync(path.join(here, 'content', s.deck + '.js'))) errors.push('section ' + id + ': deck ' + s.deck + ' has no content file');
-    if (s.kind === 'Simulation' && ['#run-rtn-1', '#run-rtn-2', '#run-rtn-3'].indexOf(s.route) === -1) errors.push('section ' + id + ': a simulation needs a known route');
+    if (s.kind === 'Simulation' && ['#run-rtn-1', '#run-rtn-2', '#run-rtn-3', '#run-rtn-4'].indexOf(s.route) === -1) errors.push('section ' + id + ': a simulation needs a known route');
+    if (s.kind === 'Drills' && s.route !== '#drills-' + lane) errors.push('section ' + id + ': drills route is #drills-' + lane);
     if (bareAcronym(s.title)) errors.push('section ' + id + ': bare colliding acronym');
   }
 }
@@ -66,11 +67,15 @@ const FL = NUM.flat(NUM.compute()), used = new Map();
 const fill = (s, w) => { try { String(s).replace(/\{\{([a-z0-9.]+)(?:\|([^}]+))?\}\}/gi, (m, k, f) => { used.set(k + '|' + (f || '0'), [k, f || '0']); if (!f && typeof FL[k] === 'number' && !Number.isInteger(FL[k])) errors.push(w + ': {{' + k + '}} is ' + FL[k] + ' but has no format, so it prints rounded to a whole number'); return ''; }); return NUM.fill(s, FL); } catch (e) { errors.push(w + ': ' + e.message); return s; } };
 const BLOOM = ['Remember', 'Understand', 'Apply', 'Analyze', 'Evaluate', 'Create'];
 // Phase 2a outline approved Nov 28 (Phase 2 decisions 1 and 2): qf1 6/15/12, sm1 5/12/10, ss1 5/12/10, tq1 6/15/12,
-// ic1 5/12/10, dv1 5/12/10, ld1 4/10/8.
+// ic1 5/12/10, dv1 5/12/10, ld1 4/10/8. Phase 2b, same approval: lf1 5/12/10, lr1 4/10/8, dm1 5/12/10, mt1 4/10/8,
+// ts1 5/12/10, ap1 4/10/8, dd1 5/12/10.
 const OUTLINE = { fc1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, rc1: { counts: [3, 3, 2, 2, 2], cards: 10 },
   qf1: { counts: [3, 3, 2, 3, 2, 2], cards: 12 }, sm1: { counts: [3, 3, 2, 2, 2], cards: 10 }, ss1: { counts: [3, 3, 2, 2, 2], cards: 10 },
   tq1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, ic1: { counts: [3, 3, 2, 2, 2], cards: 10 }, dv1: { counts: [3, 3, 2, 2, 2], cards: 10 },
-  ld1: { counts: [3, 3, 2, 2], cards: 8 } };
+  ld1: { counts: [3, 3, 2, 2], cards: 8 },
+  lf1: { counts: [3, 3, 2, 2, 2], cards: 10 }, lr1: { counts: [3, 3, 2, 2], cards: 8 }, dm1: { counts: [3, 3, 2, 2, 2], cards: 10 },
+  mt1: { counts: [3, 3, 2, 2], cards: 8 }, ts1: { counts: [3, 3, 2, 2, 2], cards: 10 }, ap1: { counts: [3, 3, 2, 2], cards: 8 },
+  dd1: { counts: [3, 3, 2, 2, 2], cards: 10 } };
 const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 const outLink = k => { if (!OUT[k]) { errors.push('unknown outside link ' + k); return null; } return OUT[k]; };
 const deckIds = [].concat(...Object.values(L.sections).map(a => a.filter(s => s.kind === 'Deck').map(s => s.deck)));
@@ -132,6 +137,30 @@ for (const dk of DECKS) for (const t of [].concat(...dk.lessons.map(l => l.body.
   if (/\{\{|NaN|undefined|Infinity/.test(t)) errors.push('unfilled or bad number in: ' + t.slice(0, 80));
   if (bareAcronym(t)) errors.push('bare colliding acronym in: ' + t.slice(0, 80));
 }
+
+// ---- Drills RTD-1..8 (Phase 2b decisions 6A and 7A): numbers through {{key|format}} only, four rubric lines each.
+const DRL = require('./content/drills.js');
+const drills = DRL.drills.map((x, i) => {
+  const w = 'drill ' + x.id; claim(x.id, w);
+  if (x.id !== 'RTD-' + (i + 1)) errors.push(w + ': ids run RTD-1.. in order');
+  if (x.status !== 'Draft') errors.push(w + ': Draft until Kristen reviews');
+  if (badLevels(x.levels)) errors.push(w + ': bad levels');
+  if (!(x.rubric && x.rubric.length === 4)) errors.push(w + ': four rubric lines');
+  if (!(x.model && x.model.length >= 3)) errors.push(w + ': a model answer of at least three paragraphs');
+  for (const p of x.model) if (!/\([^()]*\b(Read|Relayed|Inferred|Computed)\b[^()]*\)\s*$/.test(p)) errors.push(w + ': every model paragraph needs a tier tag: ' + p.slice(0, 50));
+  for (const id of x.links) if (!DECKS.some(d => d.lessons.some(l => l.id === id))) errors.push(w + ': unknown lesson ' + id);
+  if (!x.table || !x.table.cols || x.table.rows.some(r => r.length !== x.table.cols.length)) errors.push(w + ': every table row needs one cell per column');
+  // A table cell holds a number only through a placeholder (or is a label, a range of weeks, or a dash).
+  for (const r of x.table.rows) for (const c of r.slice(1)) if (/\d/.test(c.replace(/\{\{[^}]+\}\}/g, '')) && !/^\d+–\d+$/.test(c)) errors.push(w + ': a number typed into the table: ' + c);
+  for (const r of x.table.rows) if (/\d/.test(r[0]) && !/^\d+–\d+$/.test(r[0]) && !/^Q\d/.test(r[0])) errors.push(w + ': a number typed into a row label: ' + r[0]);
+  const t = { id: x.id, title: x.title, status: x.status, levels: x.levels, situation: fill(x.situation, w), ask: fill(x.ask, w),
+    table: { cols: x.table.cols, rows: x.table.rows.map(r => r.map(c => fill(c, w))) }, model: x.model.map(p => fill(p, w)), rubric: x.rubric,
+    links: x.links.map(id => [id, (DECKS.map(d => d.lessons.find(l => l.id === id)).find(Boolean) || {}).title]), outside: x.outside.map(outLink).filter(Boolean) };
+  for (const s2 of [t.title, t.situation, t.ask].concat(t.model, t.rubric, ...t.table.rows)) { if (/\{\{|NaN|undefined|Infinity/.test(s2)) errors.push(w + ': unfilled text: ' + s2.slice(0, 60)); if (bareAcronym(s2)) errors.push(w + ': bare colliding acronym in: ' + s2.slice(0, 60)); }
+  for (const p of x.model.concat([x.situation])) if (/\d/.test(p.replace(/\{\{[^}]+\}\}/g, '').replace(/\((Read|Relayed|Inferred|Computed)[^)]*\)/g, '').replace(/\b(RTD|B|AT|FN|SAV)-\d+/g, '').replace(/\bQ\d\b/g, '').replace(/\b90%/g, ''))) errors.push(w + ': a number typed into the text: ' + p.slice(0, 70));
+  return t;
+});
+if (drills.length !== 8) errors.push('drills: eight in the approved outline, got ' + drills.length);
 
 // ---- Numbers and the forecast call: JS against Python (math/check.js)
 const mc = require('./math/check.js').check(Array.from(used.values()));
@@ -263,19 +292,55 @@ const comp = (() => {
   return Object.assign(out, { flags, data: CMD, bestPpr: best.ppr, ref: ['best', 'plain', 'capped', 'rich'].map(k => ({ k, plan: R[k].plan, text: planText(R[k].plan), cos: R[k].cos, ppr: R[k].ppr, score: R[k].score })) });
 })();
 
+// ---- The attribution puzzle (RTN-4): engine math/attribution.js, checked against math/attribution.py above.
+const AT = require('./math/attribution.js'), ATD = require('./data/attribution.json'), ATC = require('./content/attribution.js');
+claim(ATC.id, 'game');
+const attribution = (() => {
+  const w = 'attribution', C = mc.attribution.credit, R = mc.attribution.refs, M = C.models, T = C.total;
+  const sh = (m, ch) => M[m].credit[ch] / T, p1 = x => pct0(x, 1);
+  const lastCh = o => o.touches[o.touches.length - 1][0];
+  const nTouches = ATD.opps.reduce((a, o) => a + o.touches.length, 0);
+  const count = ch => ATD.opps.reduce((a, o) => a + o.touches.filter(t => t[0] === ch).length, 0);
+  const counts = {}; for (const c of ATD.channels) counts[c.id] = count(c.id);
+  const nLastEvents = ATD.opps.filter(o => lastCh(o) === 'events').length, nWebLead = ATD.opps.filter(o => o.touches[o.lead][0] === 'webinar').length;
+  const nOutOpp = ATD.opps.filter(o => o.touches[o.opp][0] === 'outbound').length;
+  const farDays = 35, farWeight = '1/' + Math.pow(2, farDays / ATD.halfLifeDays);
+  // Every claim the lesson makes:
+  const want = { first: 'paid', last: 'events', linear: 'organic', u: 'webinar', w: 'outbound', decay: 'email' };
+  for (const m in want) if (M[m].top !== want[m]) errors.push(w + ': the ' + m + ' model should crown ' + want[m] + ', got ' + M[m].top);
+  if (R.distinctTops !== 6) errors.push(w + ': six models should give six different winners');
+  for (const m of AT.MODELS) if (M[m].margin < 0.05) errors.push(w + ': the ' + m + ' winner should lead by at least 5 points of revenue (got ' + (100 * M[m].margin).toFixed(1) + ')');
+  if (!(sh('first', 'webinar') === 0 && sh('first', 'email') === 0 && ATD.opps.every(o => ['webinar', 'email'].indexOf(o.touches[0][0]) === -1))) errors.push(w + ': no path should start with a webinar or email');
+  if (Math.max(...Object.values(counts)) !== counts.organic) errors.push(w + ': organic search should have the most touches');
+  if (ATD.opps.some(o => o.touches[o.opp][0] === 'organic')) errors.push(w + ': organic search should open no opportunity');
+  const lateDays = 8, nEmail = counts.email, nEmailLate = ATD.opps.reduce((a, o) => a + o.touches.filter(t => t[0] === 'email' && t[1] <= lateDays).length, 0);
+  if (!(nEmailLate / nEmail > 0.8)) errors.push(w + ': most email touches should sit in the last ' + lateDays + ' days');
+  if (Math.abs(Math.pow(2, -farDays / ATD.halfLifeDays) - 1 / 32) > 1e-12) errors.push(w + ': 35 days at a 7-day half-life should weigh 1/32');
+  if (!(sh('decay', 'organic') < 0.01 && sh('linear', 'organic') > 0.25)) errors.push(w + ': organic search should collapse under time decay');
+  if (R.lastAll.score >= 50) errors.push(w + ': predicting the last-touch winner everywhere should score below 50');
+  const total = usd0(T);
+  const V = { company: ATD.company, nOpps: ATD.opps.length, total, halfLife: ATD.halfLifeDays, predictPts: ATD.points.predict, pickPts: ATD.points.pick,
+    firstPaid: p1(sh('first', 'paid')), lastEvents: p1(sh('last', 'events')), nLastEvents, nOrganic: counts.organic, nTouches, linOrganic: p1(sh('linear', 'organic')),
+    nWebLead, uWeb: p1(sh('u', 'webinar')), nOutOpp, wOut: p1(sh('w', 'outbound')), farDays, farWeight, decayOrganic: p1(sh('decay', 'organic')), decayEmail: p1(sh('decay', 'email')), nEmail, nEmailLate, lateDays };
+  const { out, f } = simText(ATC, V, w);
+  const why = {}; for (const q of ATD.questions) { if (!ATC.why[q.id]) errors.push(w + ': no explanation for ' + q.id); why[q.id] = f(ATC.why[q.id], 'why ' + q.id);
+    if (!/\((Read|Relayed|Inferred|Computed)/.test(why[q.id])) errors.push(w + ' why ' + q.id + ': needs a tier tag'); if (bareAcronym(q.text) || bareAcronym(why[q.id])) errors.push(w + ' ' + q.id + ': bare colliding acronym'); }
+  return Object.assign(out, { why, data: ATD, ref: [{ k: 'best', score: R.best.score }, { k: 'lastAll', score: R.lastAll.score }], max: R.best.max });
+})();
+
 // Engines: no Craft packets, kit runs or role-plays yet (Phase 4).
 const craft = loadCraft([], { dir: path.join(here, 'build', 'craft'), idPrefix: PREFIX.craft, takenIds: new Set() });
 errors.push(...craft.errors);
-const sims = validateSims({ runs: [], roleplays: [], runPrefix: PREFIX.run, rpPrefix: PREFIX.rp, takenIds: new Set(craft.ids.concat([FC.id, CPC.id, CMC.id])) });
+const sims = validateSims({ runs: [], roleplays: [], runPrefix: PREFIX.run, rpPrefix: PREFIX.rp, takenIds: new Set(craft.ids.concat([FC.id, CPC.id, CMC.id, ATC.id])) });
 errors.push(...sims.errors);
-for (const id of [].concat(craft.ids, sims.ids, [FC.id, CPC.id, CMC.id])) if (TAKEN.some(p => new RegExp('^' + p + '-\\d').test(id))) errors.push(id + ': starts with a prefix another app uses');
+for (const id of [].concat(craft.ids, sims.ids, [FC.id, CPC.id, CMC.id, ATC.id])) if (TAKEN.some(p => new RegExp('^' + p + '-\\d').test(id))) errors.push(id + ': starts with a prefix another app uses');
 
 // Published link ids: the build refuses to drop any.
 const PUB = path.join(here, 'published-ids.json');
 const pub = JSON.parse(fs.readFileSync(PUB, 'utf8'));
 const now = { lanes: laneIds, sections: sectionIds, craft: craft.ids, sims: sims.ids,
   lessons: [].concat(...DECKS.map(d => d.lessons.map(l => l.id))), questions: [].concat(...DECKS.map(d => d.questions.map(q => q.id))),
-  cards: [].concat(...DECKS.map(d => d.cards.map(c => c.id))), decks: DECKS.map(d => d.id), games: [FC.id, CPC.id, CMC.id] };
+  cards: [].concat(...DECKS.map(d => d.cards.map(c => c.id))), decks: DECKS.map(d => d.id), games: [FC.id, CPC.id, CMC.id, ATC.id], drills: drills.map(x => x.id) };
 for (const k of Object.keys(pub)) if (k !== 'note' && !(k in now)) errors.push('published-ids.json has an unknown kind ' + k);
 for (const k of Object.keys(now)) for (const id of (pub[k] || [])) if (now[k].indexOf(id) === -1) errors.push('published ' + k + ' id ' + id + ' is missing; links depend on it');
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
@@ -288,17 +353,17 @@ if (process.argv.includes('--record')) {
 
 const read = f => fs.readFileSync(path.join(here, f), 'utf8');
 const kitVersion = read('vendor/study-kit/VERSION').split('\n')[0].trim();
-const bank = { levels: L.levels, lanes: L.lanes, sections: L.sections, planned: L.planned, exam: L.exam, craft: craft.packets, runs: sims.runs, roleplays: sims.roleplays, kitVersion, prefix: PREFIX, decks: DECKS, forecast, capacity, comp };
+const bank = { levels: L.levels, lanes: L.lanes, sections: L.sections, planned: L.planned, exam: L.exam, craft: craft.packets, runs: sims.runs, roleplays: sims.roleplays, kitVersion, prefix: PREFIX, decks: DECKS, forecast, capacity, comp, attribution, drills };
 const LS = String.fromCharCode(0x2028), PS = String.fromCharCode(0x2029);
 const json = JSON.stringify(bank).replace(/<\//g, '<\\/').split(LS).join('\\u2028').split(PS).join('\\u2029');
 const tpl = read('index.src.html');
-for (const t of ['__BANK__', '__STUDY_KIT__', '__SHELL_CSS__', '__KIT_CSS__', '__FC_ENGINE__', '__CP_ENGINE__', '__CM_ENGINE__']) if (tpl.split(t).length !== 2) { console.error('template must contain one ' + t); process.exit(1); }
+for (const t of ['__BANK__', '__STUDY_KIT__', '__SHELL_CSS__', '__KIT_CSS__', '__FC_ENGINE__', '__CP_ENGINE__', '__CM_ENGINE__', '__AT_ENGINE__']) if (tpl.split(t).length !== 2) { console.error('template must contain one ' + t); process.exit(1); }
 const kit = read('vendor/study-kit/study-kit.js').replace(/<\//g, '<\\/');
 const out = tpl.replace('__SHELL_CSS__', () => read('vendor/study-kit/shell.css')).replace('__KIT_CSS__', () => read('vendor/study-kit/study-kit.css'))
-  .replace('__STUDY_KIT__', () => kit).replace('__FC_ENGINE__', () => read('math/forecast.js').replace(/<\//g, '<\\/')).replace('__CP_ENGINE__', () => read('math/capacity.js').replace(/<\//g, '<\\/')).replace('__CM_ENGINE__', () => read('math/comp.js').replace(/<\//g, '<\\/')).replace('__BANK__', () => json);
+  .replace('__STUDY_KIT__', () => kit).replace('__FC_ENGINE__', () => read('math/forecast.js').replace(/<\//g, '<\\/')).replace('__CP_ENGINE__', () => read('math/capacity.js').replace(/<\//g, '<\\/')).replace('__CM_ENGINE__', () => read('math/comp.js').replace(/<\//g, '<\\/')).replace('__AT_ENGINE__', () => read('math/attribution.js').replace(/<\//g, '<\\/')).replace('__BANK__', () => json);
 fs.mkdirSync(path.join(here, 'build'), { recursive: true });
 fs.writeFileSync(path.join(here, 'build', 'index.html'), out);
 console.log('study-kit', kitVersion, '· lanes', laneIds.length, '(open: ' + L.lanes.filter(l => l.active).map(l => l.id).join(', ') + ') · sections', sectionIds.length,
   '· decks', DECKS.map(d => d.id + ' ' + d.lessons.length + '/' + d.questions.length + '/' + d.cards.length + ' keys ' + d.keyPositions + ' longest ' + d.keyLongest).join(', '),
   '· forecast scores', forecast.ref.map(r => r.k + ' ' + r.score.toFixed(1)).join(' '), '· capacity', capacity.ref.map(r => r.k + ' ' + r.hires.join('') + ' ' + r.score.toFixed(1)).join(' '),
-  '· comp', comp.ref.map(r => r.k + ' ' + (100 * r.cos).toFixed(2) + '% ' + r.score.toFixed(1)).join(' '), '· values checked', mc.n, '· bytes', Buffer.byteLength(out));
+  '· comp', comp.ref.map(r => r.k + ' ' + (100 * r.cos).toFixed(2) + '% ' + r.score.toFixed(1)).join(' '), '· attribution', attribution.ref.map(r => r.k + ' ' + r.score).join(' '), '· values checked', mc.n, '· bytes', Buffer.byteLength(out));

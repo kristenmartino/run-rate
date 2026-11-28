@@ -104,7 +104,71 @@ function compute() {
   ss.ratio = ss.field / ss.inside;
   ss.fieldShare = ss.field / ss.acv;
   ss.insideShare = ss.inside / ss.acv;
-  return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss };
+  // Phase 2b (RevOps lane). lf1: one quarter's funnel (invented).
+  const lf = { leads: 2000, mql: 400, sal: 240, sql: 120, won: 30 };
+  lf.mqlRate = lf.mql / lf.leads; lf.salRate = lf.sal / lf.mql; lf.sqlRate = lf.sql / lf.sal; lf.wonRate = lf.won / lf.sql;
+  lf.leadToWon = lf.won / lf.leads;
+  lf.chain = lf.mqlRate * lf.salRate * lf.sqlRate * lf.wonRate;   // equals leadToWon
+  lf.rejected = lf.mql - lf.sal; lf.rejRate = lf.rejected / lf.mql;
+  // lr1: SLA compliance for one month (invented).
+  const sl = { mqls: 300, inSla: 228, never: 18 };
+  sl.rate = sl.inSla / sl.mqls; sl.late = sl.mqls - sl.inSla - sl.never; sl.neverRate = sl.never / sl.mqls;
+  // dm1: a duplicate audit (invented).
+  const dp = { contacts: 12000, dupes: 600 };
+  dp.rate = dp.dupes / dp.contacts;
+  // mt1: one $60,000 path with five touches: first, lead, two others, opportunity (U and W shares by HubSpot's rules).
+  const mx = { amount: 60000, n: 5, half: 7, days: 14 };
+  mx.wAnchor = 0.30 * mx.amount; mx.wOther = 0.10 * mx.amount / (mx.n - 3);
+  mx.uAnchor = 0.40 * mx.amount; mx.uOther = 0.20 * mx.amount / (mx.n - 2);
+  mx.linear = mx.amount / mx.n;
+  mx.decayW = Math.pow(2, -mx.days / mx.half);                  // a touch 14 days out against one on close day
+  // ap1: top-down target against bottom-up capacity (invented).
+  const pl = { target: 24000000, capacity: 21600000, perRep: 800000 };
+  pl.gap = pl.target - pl.capacity; pl.gapPct = pl.gap / pl.target; pl.reps = Math.ceil(pl.gap / pl.perRep);
+  // dd1: discount bands and a ramped multi-year deal (invented).
+  const dk = { list: 100000, disc: 0.22, y1: 80000, y2: 100000, y3: 120000 };
+  dk.net = dk.list * (1 - dk.disc); dk.tcv = dk.y1 + dk.y2 + dk.y3; dk.acv = dk.tcv / 3; dk.y1Disc = 1 - dk.y1 / dk.acv;
+  // Drills RTD-1..8 (invented data; each table and model answer reads only these).
+  // RTD-1: win rate by segment, two quarters (closed = won + lost).
+  const d1 = { s2c: 100, s2w: 20, m2c: 60, m2w: 21, e2c: 40, e2w: 19, s3c: 340, s3w: 58, m3c: 60, m3w: 20, e3c: 40, e3w: 18 };
+  d1.t2c = d1.s2c + d1.m2c + d1.e2c; d1.t2w = d1.s2w + d1.m2w + d1.e2w; d1.t3c = d1.s3c + d1.m3c + d1.e3c; d1.t3w = d1.s3w + d1.m3w + d1.e3w;
+  for (const q of ['2', '3']) for (const g of ['s', 'm', 'e', 't']) d1[g + q + 'r'] = d1[g + q + 'w'] / d1[g + q + 'c'];
+  d1.drop = (d1.t2r - d1.t3r) * 100;                                   // in points
+  d1.mixed = (d1.s2c * d1.s3r + d1.m2c * d1.m3r + d1.e2c * d1.e3r) / d1.t2c;   // Q3 rates at Q2's mix
+  d1.rateEffect = (d1.t2r - d1.mixed) * 100; d1.mixEffect = (d1.mixed - d1.t3r) * 100;
+  d1.smb2 = d1.s2c / d1.t2c; d1.smb3 = d1.s3c / d1.t3c;
+  // RTD-2: MQLs up, pipeline flat.
+  const d2 = { mql2: 1000, sal2: 600, opp2: 150, pipe2: 3000000, mql3: 1400, sal3: 610, opp3: 152, pipe3: 3040000, syn: 380, synSal: 12 };
+  d2.mqlGrowth = d2.mql3 / d2.mql2 - 1; d2.pipeGrowth = d2.pipe3 / d2.pipe2 - 1; d2.acc2 = d2.sal2 / d2.mql2; d2.acc3 = d2.sal3 / d2.mql3;
+  d2.synAcc = d2.synSal / d2.syn; d2.coreMql3 = d2.mql3 - d2.syn; d2.coreAcc3 = (d2.sal3 - d2.synSal) / d2.coreMql3;
+  // RTD-3: discount by part of the quarter.
+  const d3 = { b1: 600000, a1: 0.08, b2: 700000, a2: 0.09, b3: 800000, a3: 0.12, b4: 1900000, a4: 0.21 };
+  d3.book = d3.b1 + d3.b2 + d3.b3 + d3.b4; d3.lastShare = d3.b4 / d3.book;
+  d3.avg = (d3.b1 * d3.a1 + d3.b2 * d3.a2 + d3.b3 * d3.a3 + d3.b4 * d3.a4) / d3.book;
+  d3.early = (d3.b1 * d3.a1 + d3.b2 * d3.a2 + d3.b3 * d3.a3) / (d3.b1 + d3.b2 + d3.b3);
+  // RTD-4: commit against closed, by manager.
+  const d4 = { c1: 1200000, w1: 1150000, c2: 900000, w2: 880000, c3: 1000000, w3: 800000, c4: 700000, w4: 720000 };
+  d4.ct = d4.c1 + d4.c2 + d4.c3 + d4.c4; d4.wt = d4.w1 + d4.w2 + d4.w3 + d4.w4; d4.tErr = (d4.ct - d4.wt) / d4.wt;
+  for (const i of [1, 2, 3, 4]) d4['e' + i] = (d4['c' + i] - d4['w' + i]) / d4['w' + i];
+  d4.ex3 = (d4.ct - d4.c3 - (d4.wt - d4.w3)) / (d4.wt - d4.w3);
+  // RTD-5: enterprise days in each stage, two quarters.
+  const d5 = { q2: [25, 30, 20, 20], q3: [26, 31, 52, 21] };
+  d5.t2 = d5.q2.reduce((a, b) => a + b, 0); d5.t3 = d5.q3.reduce((a, b) => a + b, 0); d5.added = d5.t3 - d5.t2;
+  d5.neg2 = d5.q2[2]; d5.neg3 = d5.q3[2]; d5.negAdded = d5.neg3 - d5.neg2; d5.negShare = d5.negAdded / d5.added;
+  for (const i of [0, 1, 2, 3]) { d5['p' + i] = d5.q2[i]; d5['n' + i] = d5.q3[i]; }
+  delete d5.q2; delete d5.q3;
+  // RTD-6: SLA by time of arrival.
+  const d6 = { inN: 200, inOk: 188, outN: 100, outOk: 40 };
+  d6.n = d6.inN + d6.outN; d6.ok = d6.inOk + d6.outOk; d6.rate = d6.ok / d6.n; d6.inRate = d6.inOk / d6.inN; d6.outRate = d6.outOk / d6.outN;
+  d6.missOut = (d6.outN - d6.outOk) / (d6.n - d6.ok);
+  // RTD-7: CRM bookings against billing.
+  const d7 = { crm: 4200000, bill: 3900000, future: 180000, dup: 70000, multi: 50000 };
+  d7.gap = d7.crm - d7.bill; d7.explained = d7.future + d7.dup + d7.multi; d7.left = d7.gap - d7.explained;
+  // RTD-8: quota over-assignment.
+  const d8 = { plan: 8000000, reps: 10, quota: 1000000, booked: 8200000, atQuota: 4 };
+  d8.quotaSum = d8.reps * d8.quota; d8.over = d8.quotaSum / d8.plan - 1; d8.planAtt = d8.booked / d8.plan; d8.quotaAtt = d8.booked / d8.quotaSum;
+  d8.share = d8.atQuota / d8.reps;
+  return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss, lf, sl, dp, mx, pl, dk, d1, d2, d3, d4, d5, d6, d7, d8 };
 }
 function flat(o, pre, out) {
   out = out || {};
