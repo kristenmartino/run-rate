@@ -6,14 +6,14 @@ module.exports = {
   deck: { id: 'dm1', lane: 'revops', title: 'CRM data model and hygiene', prefix: 'dm1', qPrefix: 'DM1', cPrefix: 'DM1C' },
   lessons: [
     { id: 'dm1-1', title: 'The core objects', status: D, levels: [DIR], sources: ['sfObjects'], links: [], body: [
-      'Trailhead\'s core Salesforce objects: accounts are the companies you do business with; contacts are the people who work at an account; leads are prospects not yet qualified; opportunities are qualified leads that have been converted. Person accounts handle business with individuals. (Read, Trailhead)',
+      'Trailhead\'s core Salesforce objects: accounts are the companies you do business with; contacts are the people who work at an account; leads are prospects not yet qualified; opportunities are the deals being worked, which Trailhead introduces as qualified leads that have been converted. Opportunities can also be created directly, without a lead. Person accounts handle business with individuals. (Read, Trailhead; Inferred for direct creation)',
       'Custom objects extend the standard ones; Trailhead\'s example is a Projects object for work requests from sales managers. (Read, Trailhead)',
       'Most orgs also use campaigns to tie leads and contacts to marketing programs, opportunity products to record what was sold, and tasks and events to log activity. Check your own org\'s schema before relying on any of them. (Inferred)',
       'Revenue reporting depends on the joins: opportunity to account for segment, opportunity to contact roles for buying groups, campaign to contact for attribution. A broken join shows up as a number nobody can reconcile. (Inferred)'
     ] },
     { id: 'dm1-2', title: 'Stage history and field history', status: D, levels: [DIR], sources: ['sfHistory'], links: [], body: [
       'Field history tracking records changes to up to 20 standard or custom fields on an object: the date and time, who made the change, and the old and new values. (Relayed, Trailhead)',
-      'Trailhead\'s Field Audit Trail module says standard field history is kept for 18 months in the interface and up to 24 months through the API. Copy history out to a warehouse if you need longer trends. (Relayed, Trailhead)',
+      'Trailhead\'s Field Audit Trail module, describing the limits of standard tracking before its paid add-on, says field history is kept for 18 months in the interface and up to 24 months through the API. Copy history out to a warehouse if you need longer trends. (Relayed, Trailhead)',
       'Stage history is what conversion, time-in-stage and slippage reports read. A report built on the current stage alone cannot show how a deal got there or how often its close date moved. (Inferred)'
     ] },
     { id: 'dm1-3', title: 'Required fields and validation rules', status: D, levels: [DIR], sources: ['sfValid'], links: [], body: [
@@ -84,7 +84,7 @@ module.exports = {
       whyNot: { 1: 'New deals are not exceptions by default.', 2: 'Logins are not data hygiene.', 3: 'Sorting is not an exception rule.' } }
   ],
   cards: [
-    { id: 'DM1C-01', front: 'Account, contact, lead, opportunity', back: 'Company; person at the company; unqualified prospect; converted qualified lead.' },
+    { id: 'DM1C-01', front: 'Account, contact, lead, opportunity', back: 'Company; person at the company; unqualified prospect; a deal being worked (often from a converted lead).' },
     { id: 'DM1C-02', front: 'Person accounts', back: 'For doing business with individuals rather than companies.' },
     { id: 'DM1C-03', front: 'Field history tracking', back: 'Up to 20 fields per object: when, who, old and new value.' },
     { id: 'DM1C-04', front: 'How long standard field history is kept', back: '18 months in the interface, up to 24 months through the API (Relayed, Trailhead).' },

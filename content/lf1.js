@@ -19,8 +19,8 @@ module.exports = {
     ] },
     { id: 'lf1-3', title: 'Lead conversion in Salesforce', status: D, levels: [DIR], sources: ['sfObjects', 'sfLeadsQuick'], links: [], body: [
       'In Salesforce a lead is a prospect whose readiness to buy has not been qualified. Using leads is optional; Trailhead says they help when prospects and qualified buyers follow different processes. (Read, Trailhead)',
-      'Converting a lead creates an account and a contact along with the opportunity. (Read, Trailhead)',
-      'Creating the opportunity at conversion is optional, so a converted lead can become an account and contact with no opportunity. (Relayed, Trailhead)',
+      'Trailhead\'s introduction to Salesforce says converting a lead creates an account and a contact along with the opportunity. (Read, Trailhead)',
+      'Another Trailhead unit says the opportunity is optional at conversion, so a converted lead can become an account and contact with no opportunity. (Relayed, Trailhead)',
       'Conversion is the hand-off point in the data: after it, the person lives on the contact and the deal on the opportunity, and lead reports stop counting them. Funnel reports that span the hand-off have to join lead and opportunity history. (Inferred)'
     ] },
     { id: 'lf1-4', title: 'Stage conversion reporting', status: D, levels: [DIR], sources: ['hsLifecycle'], links: ['dr-fn-03', 'dr-fn-05'], body: [

@@ -15,7 +15,7 @@ module.exports = {
     { id: 'lr1-2', title: 'Speed to lead', status: D, levels: [DIR], sources: ['hbrLeads', 'msRouting'], links: [], body: [
       'The study most often quoted on response time is Oldroyd, McElheran and Elkington\'s "The Short Life of Online Sales Leads" in Harvard Business Review (2011). It is paywalled; the figures that circulate from it come through secondary pages, so this deck states none of them. (Read, the catalog record only)',
       'Whatever the exact decay, routing time is part of response time: a lead that waits in a queue for an owner has not been answered. Measure from the moment the lead exists to the first human contact, not from assignment. (Inferred)',
-      'Availability rules trade speed for fit. Sending a lead only to sellers on shift avoids it sitting with someone asleep or on leave, at the cost of leaving it unassigned when nobody is available. (Read, Microsoft Learn, for the rule; Inferred for the trade)'
+      'Availability rules keep a lead away from sellers who are off shift or on leave. The cost: when nobody is available within the window, the record is left unassigned and waits, which is lost speed. (Read, Microsoft Learn, for the rule; Inferred for the cost)'
     ] },
     { id: 'lr1-3', title: 'The marketing and sales SLA', status: D, levels: [DIR], sources: ['hsSla'], links: [], body: [
       'A marketing and sales service level agreement is two-way: marketing commits to a number of leads, and sales commits to contact them within a set time. (Relayed, HubSpot)',

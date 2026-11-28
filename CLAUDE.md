@@ -8,7 +8,7 @@ Revenue study app: sales leadership (including Chief Sales Officer), revenue ope
 - Never rename or drop a published id. `build.js` refuses to build if an id in `published-ids.json` is missing. After a publish, run `node build.js --record`. Section ids are claimed only when a phase's outline is approved; until then a lane lists its topics as Planned, with no ids.
 - Lane names and all text use full titles. No bare colliding acronyms (CDO, CRO, CPO, CCO): write "Chief Revenue Officer (CRO)", never "CRO" alone. The build checks lane names, blurbs and planned topics.
 - Role-plays: rules `guarded`, `noCoaching`, `noUnpromptedOffer` and scoring `outcomeAgreesWithScore`, `verifiedQuotes` are on. Learner label 'revenue leader'.
-- Id prefixes: Craft packets RT-n, runs RTN-n, role-plays RTL-n, drills RTD-n (Phase 2b, approved Nov 28). RR- is taken by Dry Run's requirements role-plays.
+- Id prefixes: Craft packets RT-n, runs RTN-n, role-plays RTL-n, drills RTD-n (Phase 2b, approved Nov 28). Routes `#drills-<lane>` and `#drill-rtd-n`. RR- is taken by Dry Run's requirements role-plays.
 - Level tags Director / VP / C-level on every item in a leveled lane; the filter is the saved preference `levels`.
 - Saving: study-kit's `save.createStore`; confirmations use the in-page dialog (`host.confirm`), never `window.confirm`.
 - New content: helper drafts; sources opened before writing, every claim tagged Read, Relayed or Inferred; blind check by a second model (record and fixes in `docs/`); all arithmetic in `math/`, JS checked against an independently written Python twin, text gets numbers only through placeholders; Draft label until Kristen reviews. Practice-exam questions are never copied. Never copy Winning by Design's diagrams.
@@ -29,8 +29,16 @@ Revenue study app: sales leadership (including Chief Sales Officer), revenue ope
 - Saved documents: `cp` and `cm` (draft, last, best), beside `prefs`, `decks` and `fc`.
 - Blind check record: `docs/blind-check-phase2a.md`.
 
+## Content (Phase 2b, Draft): the RevOps lane
+- Decks (same approved outline): `content/lf1.js` lifecycle and funnel stages; `lr1.js` lead routing and SLAs; `dm1.js` CRM data model and hygiene; `mt1.js` attribution for the revenue org; `ts1.js` the revenue tech stack; `ap1.js` annual planning and the forecast process; `dd1.js` deal desk and quote-to-cash.
+- The attribution puzzle RTN-4 (`#run-rtn-4`): data `data/attribution.json` (20 closed-won deals and their touch paths), engine `math/attribution.js`, twin `math/attribution.py` (role weights as exact fractions). Predict the top channel under first touch, last touch, linear, U-shaped, W-shaped and time decay (10 points each), then pick a model for five questions (8 each). HubSpot's percentages; "the rest" means every touch without a role (this sim's rule). The build asserts six different winners, each at least 5 points of revenue ahead.
+- Drills RTD-1..8 (`#drills-revops`, `#drill-rtd-1`): data table, written answer, model answer and a four-line self-score (0/1/2 a line). Numbers from `math/numbers.js` groups d1..d8. Behavioral questions link Dry Run B-124, B-125, B-127, B-128.
+- Saved documents: `at` (draft, last, best) and `dr` (per drill: answer, model shown, marks).
+- Going Concern's `#deck-contract` covers contractor work, not sales contracts, so the deal desk deck links `#deck-o2c`, `#deck-pricing` and `#deck-revrec` only.
+- Blind check record: `docs/blind-check-phase2b.md`.
+
 ## Build and test
 ```sh
 node build.js        # build/index.html (runs the JS/Python cross-check, under a second)
-node test.js         # Playwright: every screen at 360/390/414 px in light and dark, decks, keyed answers, all three sims' runs against their engines, level filter, confirm dialog, idle-write check
+node test.js         # Playwright: every screen at 360/390/414 px in light and dark, decks, keyed answers, all four sims' runs against their engines, drills, level filter, confirm dialog, idle-write check
 ```

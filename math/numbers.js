@@ -136,6 +136,8 @@ function compute() {
   d1.drop = (d1.t2r - d1.t3r) * 100;                                   // in points
   d1.mixed = (d1.s2c * d1.s3r + d1.m2c * d1.m3r + d1.e2c * d1.e3r) / d1.t2c;   // Q3 rates at Q2's mix
   d1.rateEffect = (d1.t2r - d1.mixed) * 100; d1.mixEffect = (d1.mixed - d1.t3r) * 100;
+  d1.mixed2 = (d1.s3c * d1.s2r + d1.m3c * d1.m2r + d1.e3c * d1.e2r) / d1.t3c;   // Q2 rates at Q3's mix
+  d1.mixEffect2 = (d1.t2r - d1.mixed2) * 100; d1.rateEffect2 = (d1.mixed2 - d1.t3r) * 100;
   d1.smb2 = d1.s2c / d1.t2c; d1.smb3 = d1.s3c / d1.t3c;
   // RTD-2: MQLs up, pipeline flat.
   const d2 = { mql2: 1000, sal2: 600, opp2: 150, pipe2: 3000000, mql3: 1400, sal3: 610, opp3: 152, pipe3: 3040000, syn: 380, synSal: 12 };

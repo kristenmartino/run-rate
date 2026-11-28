@@ -13,6 +13,7 @@ module.exports = {
     ] },
     { id: 'mt1-2', title: 'The rule-based models, side by side', status: D, levels: [DIR], sources: ['hsAttribution'], links: ['dr-at-05'], body: [
       'HubSpot\'s splits: U-shaped 40% first, 40% lead conversion, 20% to the rest; W-shaped 30% first, 30% contact creation, 30% deal creation, 10% to the rest; full path 22.5% each to first, lead creation, deal creation and last, 10% to the rest; J-shaped 20% first, 60% conversion; inverse J-shaped 60% first, 20% conversion. (Read, HubSpot)',
+      'HubSpot words U-shaped\'s middle anchor as the lead conversion and W-shaped\'s as the contact creation; this app treats both as the lead touch, the touch that made the person a known contact. (Read, HubSpot; Inferred for the equivalence)',
       'HubSpot\'s time decay uses a 7-day half-life: a touch 8 days before the conversion gets half the credit of one 1 day before. W-shaped exists only in deal create and revenue attribution reports, and full path only in revenue reports. (Read, HubSpot)',
       'A worked path: a {{mx.amount|$}} deal with {{mx.n}} touches (first, lead, two others, opportunity). W-shaped gives {{mx.wAnchor|$}} to each of the three anchors and {{mx.wOther|$}} to each of the others. U-shaped gives {{mx.uAnchor|$}} each to first and lead and {{mx.uOther|$}} to each of the other three. Linear gives {{mx.linear|$}} each. (Computed)',
       'At a {{mx.half}}-day half-life, a touch {{mx.days}} days out weighs {{mx.decayW|%0}} of a touch on the conversion day. Long B2B cycles push nearly all time-decay credit into the last few weeks. (Computed; Inferred for the reading)'
@@ -25,7 +26,7 @@ module.exports = {
     { id: 'mt1-4', title: 'Settling credit disputes', status: D, levels: [VP], sources: ['hsAttribution', 'callrailSra'], links: ['dr-at-06'], body: [
       'Agree the question and the model before the results come in, write both down, and keep them for the year. A model chosen after the numbers is a vote for a channel. (Inferred)',
       'Rule-based attribution assigns credit; it does not show that a channel caused a deal. Data-driven attribution compares converting and non-converting paths against a counterfactual, which Dry Run\'s AT-06 explains; an experiment such as a holdout is the stronger test of cause. (Inferred; Relayed, Dry Run AT-06)',
-      'For budget decisions show two models side by side, one early-funnel and one late-funnel, plus the self-reported view. A channel that ranks high on all three is safe to fund; one that ranks high on one only needs a test. (Inferred)'
+      'For budget decisions show two models side by side, one early-funnel and one late-funnel, plus the self-reported view. A channel that ranks high on all three is a stronger candidate to fund; one that ranks high on one only needs a test first. (Inferred)'
     ] }
   ],
   questions: [

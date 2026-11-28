@@ -1,6 +1,6 @@
 {
  "company": "Halyard Analytics",
- "note": "Fictional. Twenty closed-won opportunities from last year with every recorded marketing and sales touch. Days count back from the close date. The lead touch is the one that created the contact; the opportunity touch is the one after which sales opened the opportunity.",
+ "note": "Fictional. Twenty closed-won opportunities from last year with every recorded marketing and sales touch. Days count back from the close date. The lead touch is the one that created the contact; the opportunity touch is the one after which sales opened the opportunity. In the data, lead and opp are 0-based positions in touches (0 is the first touch); the page marks them L and O.",
  "halfLifeDays": 7,
  "channels": [
   {

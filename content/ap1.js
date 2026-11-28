@@ -8,7 +8,7 @@ module.exports = {
   lessons: [
     { id: 'ap1-1', title: 'The planning calendar', status: D, levels: [VP, CL], sources: ['fPlan'], links: ['tp-coo1-1'], body: [
       'Forrester\'s sequence: align with marketing, product and customer success on objectives and growth priorities first, and set initial revenue goals by segment and channel; then have sales operations build a performance analysis of the current year and a capacity and productivity model. (Read, Forrester)',
-      'Forrester says to finish the plan on schedule even while closing the current year, then deliver the comp plan, quotas and territories. Its survey data showed reps who got complete comp packages before the end of the first month of the fiscal year reached 4% higher quota attainment than those who got them later. (Read, Forrester)',
+      'Forrester says to finish the plan on schedule even while closing the current year, then deliver the comp plan, quotas and territories. It reports that complete comp packages delivered before the end of the first month of the fiscal year yield 4% higher quota attainment than later delivery; it does not say whether that is relative or in points. (Read, Forrester)',
       'Work back from that date: comp packages out in the first weeks of the year means quotas and territories set before year-end, which means the capacity model and target agreed in the autumn. (Inferred)'
     ] },
     { id: 'ap1-2', title: 'Top-down target against bottom-up capacity', status: D, levels: [VP, CL], sources: ['fPlan', 'sfCapacity'], links: [], body: [

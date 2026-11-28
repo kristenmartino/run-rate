@@ -122,6 +122,8 @@ def values():
             out["d1.%s%sw" % (g, q)] = w
             out["d1.%s%sr" % (g, q)] = w / c
     mixed = sum(seg["2"][g][0] * (seg["3"][g][1] / seg["3"][g][0]) for g in "sme") / out["d1.t2c"]
+    mixed2 = sum(seg["3"][g][0] * (seg["2"][g][1] / seg["2"][g][0]) for g in "sme") / out["d1.t3c"]
+    out.update({"d1.mixed2": mixed2, "d1.mixEffect2": 100 * (out["d1.t2r"] - mixed2), "d1.rateEffect2": 100 * (mixed2 - out["d1.t3r"])})
     out.update({"d1.drop": 100 * (out["d1.t2r"] - out["d1.t3r"]), "d1.mixed": mixed, "d1.rateEffect": 100 * (out["d1.t2r"] - mixed),
                 "d1.mixEffect": 100 * (mixed - out["d1.t3r"]), "d1.smb2": 100 / out["d1.t2c"], "d1.smb3": 340 / out["d1.t3c"]})
     q2 = {"mql": 1000, "sal": 600, "opp": 150, "pipe": 3000000}
