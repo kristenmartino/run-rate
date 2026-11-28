@@ -20,7 +20,7 @@ module.exports = {
     ] },
     { id: 'qf1-3', title: 'BANT and its limits', status: D, levels: [DIR], sources: ['sbi'], links: ['dr-sav-01'], body: [
       'BANT stands for budget, authority, need and timeline. It is the shortest of the common qualification checklists. (Inferred: common usage; no source opened)',
-      'SBI\'s guide defines its Commit category with the same ideas: a deal expected to close this quarter based on need, timing, budget and access to the decision-maker. (Read, SBI)',
+      'SBI\'s guide defines its Commit category with similar ideas: a deal expected to close this quarter based on need, timing, budget and access to the decision-maker. (Read, SBI)',
       'BANT asks whether a deal is real; it says little about how the buyer will decide or what competes for the money. In complex sales with several approvers, a deal can pass all four letters and still stall in procurement. (Inferred)',
       'BANT is most useful early, to decide whether a lead deserves a rep\'s time. Dry Run\'s card on qualified pipeline, linked below, covers how teams define a qualified deal in their own reports. (Inferred)'
     ] },
@@ -37,7 +37,7 @@ module.exports = {
     ] },
     { id: 'qf1-6', title: 'Qualifying out', status: D, levels: [DIR, VP], sources: ['sbi', 'meddicc'], links: [], body: [
       'Qualifying out means closing a deal as lost, or moving it back, once you learn it cannot close: no economic buyer will engage, the pain is not worth solving, or the paper process cannot finish in time. (Inferred)',
-      'Pipeline full of deals that will not close hides the real coverage gap and spends rep time on the wrong accounts. SBI\'s guide ties pipeline management to forecasting for this reason. (Read, SBI, for the link; Inferred for the rest)',
+      'A pipeline full of deals that will not close hides the real coverage gap and spends rep time on the wrong accounts. SBI\'s guide treats pipeline management and forecasting together. (Read, SBI, for the link; Inferred for the rest)',
       'A team that never qualifies out shows it in the numbers: deals that sit in one stage far longer than the stage\'s usual time, and close dates that move every month. (Inferred)',
       'Reward the call, not the size of the pipeline: a rep who drops a dead deal early has improved the forecast. (Inferred)'
     ] }
@@ -75,7 +75,7 @@ module.exports = {
       options: ['Whether the buyer had money set aside', 'Whether there was a real need', 'Whether someone could approve it', 'How the buyer decides and signs'], answer: 3,
       why: 'BANT asks whether a deal is real; it says little about the decision process and the paper process, which is where this deal stalled.',
       whyNot: { 0: 'Budget is the B in BANT, and the deal passed it.', 1: 'Need is the N, and the deal passed it.', 2: 'Authority is the A; the stall is in the steps after the decision.' } },
-    { id: 'QF1-09', lesson: 'qf1-4', level: 'Remember', stem: 'What does the second C in MEDDICC stand for?',
+    { id: 'QF1-09', lesson: 'qf1-4', level: 'Remember', stem: 'Which element does MEDDICC add to MEDDIC?',
       options: ['Competition', 'Champion', 'Close plan', 'Commercial terms'], answer: 0,
       why: 'MEDDICC adds Competition to MEDDIC: anything that competes for the same resources.',
       whyNot: { 1: 'Champion is the first C, already in MEDDIC.', 2: 'A close plan is not one of the letters.', 3: 'Commercial terms are part of the paper process, which MEDDPICC adds.' } },
@@ -92,7 +92,7 @@ module.exports = {
       why: 'Winning by Design defines the Critical event as the deadline or outside force that sets when a decision must be made.',
       whyNot: { 0: 'A first meeting is a seller event.', 1: 'That is Pain.', 2: 'A rep\'s close date is a guess unless the buyer\'s deadline backs it.' } },
     { id: 'QF1-13', lesson: 'qf1-5', level: 'Evaluate', stem: 'A team sells six-figure deals to enterprises with long procurement and legal reviews. Which framework fits its deal reviews best, and why?',
-      options: ['BANT, because it is the quickest to fill in', 'SPICED alone, because it never looks at the buying committee', 'MEDDPICC, for its depth on the buying committee and paper process', 'None; qualification should be left to each rep'], answer: 2,
+      options: ['BANT, because it is the quickest checklist for reps to fill in', 'SPICED alone, because it centers on the customer\'s situation', 'MEDDPICC, for its depth on the buying committee and paper process', 'None; qualification should be left to each rep'], answer: 2,
       why: 'MEDDPICC spells out the economic buyer, decision process and paper process, which is where long enterprise deals stall.',
       whyNot: { 0: 'BANT is useful early but says little about how the buyer decides and signs.', 1: 'SPICED does name the Decision; the point is that MEDDPICC goes deeper on procurement steps.', 3: 'Without a shared framework, deals and categories are not comparable across reps.' } },
     { id: 'QF1-14', lesson: 'qf1-6', level: 'Apply', stem: 'Three months in, the buyer\'s executive still will not meet, and the project has no budget line. What should the rep do?',

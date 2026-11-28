@@ -18,7 +18,7 @@ module.exports = {
       'An accelerator raises the commission rate once a rep passes quota; a decelerator lowers it when a rep falls below a minimum. Salesforce\'s examples: 5% rising to 7% beyond quota, and 5% falling to 3% at 75% of quota. (Read, Salesforce)',
       'Example: on the plan above, a rep at {{ic.att|%0}} of quota with a {{ic.accel}}× accelerator earns the {{ic.target|$}} target incentive plus {{ic.over|$}} × {{ic.rate|%0}} × {{ic.accel}} = {{ic.overPay|$}} on the bookings above quota. Total pay is {{ic.pay120|$}}, against {{ic.pay120flat|$}} with no accelerator. (Computed)',
       'A cap limits what a rep can earn in a period. Salesforce describes dollar caps per period, caps built into tiered rates, and caps per deal, and lists the drawbacks: reps easing off near the cap, slowing down or delaying deals into the next period, lower revenue overall, and top performers leaving. (Read, Salesforce)',
-      'Example: cap the incentive at {{ic.capMult}}× target, {{ic.capAmt|$}}. A rep at {{ic.bigAtt|%0}} of quota would have earned {{ic.bigInc|$}} of incentive and is paid {{ic.bigCapped|$}}: the cap takes {{ic.capCut|$}} from your best year. (Computed)',
+      'Example: cap the incentive at {{ic.capMult}}× target, {{ic.capAmt|$}}. With the {{ic.accel}}× accelerator above, a rep at {{ic.bigAtt|%0}} of quota would have earned {{ic.bigInc|$}} of incentive and is paid {{ic.bigCapped|$}}: the cap takes {{ic.capCut|$}} from your best year. (Computed)',
       'Salesforce\'s author suggests a cap may suit a company still refining its plan or riding out a downturn, and should be re-evaluated rather than kept for good. (Read, Salesforce)'
     ] },
     { id: 'ic1-3', title: 'Clawbacks, draws and SPIFs', status: D, levels: [DIR], sources: ['sfComp', 'sfDraw'], links: [], body: [
@@ -54,7 +54,7 @@ module.exports = {
       options: ['Long, team-driven sales one rep cannot control', 'Transactional sales closed by one rep in a call', 'When the company wants lower fixed costs', 'When reps are paid only on new logos'], answer: 0,
       why: 'More base suits sales where the outcome depends on a team and a long cycle; Salesforce notes about 70/30 for more complex roles.',
       whyNot: { 1: 'One rep closing quickly suits more variable pay.', 2: 'A higher base raises fixed costs.', 3: 'What a plan pays for is a separate choice from the mix.' } },
-    { id: 'IC1-04', lesson: 'ic1-2', level: 'Apply', stem: 'On a {{ic.rate|%0}} rate with a {{ic.accel}}× accelerator above quota, a rep reaches {{ic.att|%0}} of a {{ic.quota|$}} quota with a {{ic.target|$}} target incentive. What incentive does the rep earn?',
+    { id: 'IC1-04', lesson: 'ic1-2', level: 'Apply', stem: 'At a rate of {{ic.rate|%0}}, with a {{ic.accel}}× accelerator above quota, a rep reaches {{ic.att|%0}} of a {{ic.quota|$}} quota with a {{ic.target|$}} target incentive. What incentive does the rep earn?',
       options: ['{{ic.target|$}}', '{{ic.pay120|$}}', '{{ic.inc120flat|$}}', '{{ic.inc120|$}}'], answer: 3,
       why: 'The bookings above quota, {{ic.over|$}}, earn {{ic.rate|%0}} × {{ic.accel}} = {{ic.overPay|$}}, on top of the {{ic.target|$}} target: {{ic.inc120|$}}.',
       whyNot: { 0: 'That pays nothing for the bookings above quota.', 1: 'That is total pay including base, not the incentive.', 2: 'That pays the bookings above quota at the plain rate, with no accelerator.' } },
@@ -93,7 +93,7 @@ module.exports = {
   ],
   cards: [
     { id: 'IC1C-01', front: 'On-target earnings (OTE)', back: 'Base plus target incentive: total pay at 100% of quota.' },
-    { id: 'IC1C-02', front: 'Pay mix', back: 'Base ÷ target incentive split; often about 60/40, or 70/30 for complex roles (Salesforce).' },
+    { id: 'IC1C-02', front: 'Pay mix', back: 'The split between base and target incentive; often about 60/40, or 70/30 for complex roles (Salesforce).' },
     { id: 'IC1C-03', front: 'Incentive rate', back: 'Target incentive ÷ quota: what each dollar booked pays at target.' },
     { id: 'IC1C-04', front: 'Accelerator', back: 'A higher rate on bookings above quota.' },
     { id: 'IC1C-05', front: 'Decelerator', back: 'A lower rate when a rep falls below a minimum share of quota.' },

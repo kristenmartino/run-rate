@@ -24,14 +24,14 @@ module.exports = {
     ] },
     { id: 'dv1-4', title: 'Onboarding against ramp', status: D, levels: [DIR, VP], sources: ['bridge2026'], links: [], body: [
       'Ramp is the gap between a hire\'s start date and full productivity. The Bridge Group\'s 2026 report put average account executive ramp at 6.2 months, the highest in its study history. (Read, Bridge Group)',
-      'Every month cut from ramp is a month of quota-level output, so onboarding is a capacity lever, not only a training program. (Inferred)',
+      'A shorter ramp brings a new rep to full output sooner, which adds bookings the capacity plan can count on, so onboarding is a capacity lever, not only a training program. (Inferred)',
       'Set milestones a new rep can hit and a manager can check: products and pitch certified by week four, first meetings booked by week six, first opportunities created by month two, first deal closed by month four. These numbers are illustrative; set your own from your sales cycle. (Inferred)'
     ] },
     { id: 'dv1-5', title: 'Hiring and managing out', status: D, levels: [VP], sources: ['bridge2026'], links: [], body: [
       'The Bridge Group\'s 2026 survey found average experience at hire for account executives rose to 3.7 years, from 2.7 years in 2022, as rising ramp costs push companies toward experienced hires. (Read, Bridge Group)',
       'Hire against the motion: the profile that wins short inside-sales deals differs from the one that runs nine-month enterprise cycles. Test for the work, for example with a mock discovery call, rather than for confidence in an interview. (Inferred)',
       'The same report found 57% of reps at quota in the group most engaged with AI tools against 39% in the least engaged, and calls this observational. A correlation like that does not show the tools caused the difference. (Read, Bridge Group; Inferred for the caution)',
-      'Managing out is part of the job. Set clear expectations and a dated plan, coach to it, and decide on the evidence; leaving a rep who cannot ramp in a territory costs the territory a year. (Inferred)'
+      'Managing out is part of the job. Set clear expectations and a dated plan, coach to it, and decide on the evidence; leaving a rep who cannot ramp in a territory costs the territory months of coverage. (Inferred)'
     ] }
   ],
   questions: [
@@ -68,7 +68,7 @@ module.exports = {
       why: 'The record settles whether the buyer really agreed to a next step, which a summary can overstate.',
       whyNot: { 0: 'Summaries are fine as a start; they are not evidence.', 2: 'Recordings support the review; they do not replace it.', 3: 'The forecast does not require emails.' } },
     { id: 'DV1-09', lesson: 'dv1-4', level: 'Understand', stem: 'Why call onboarding a capacity lever?',
-      options: ['It lowers base salaries during ramp', 'Each month cut from ramp adds a month of quota-level output', 'It removes the need to give new reps any quota in their first year', 'It shortens the sales cycle for all reps'], answer: 1,
+      options: ['It lowers base salaries during ramp', 'A shorter ramp brings new reps to full output sooner', 'It removes the need to give new reps any quota in their first year', 'It shortens the sales cycle for all reps'], answer: 1,
       why: 'Faster ramp means a new rep reaches full output sooner, which adds bookings the capacity plan can count on.',
       whyNot: { 0: 'Onboarding does not change pay.', 2: 'New reps still carry ramped quotas.', 3: 'It speeds new reps, not every deal.' } },
     { id: 'DV1-10', lesson: 'dv1-4', level: 'Apply', stem: 'Which is the best onboarding milestone for a new account executive?',
@@ -92,7 +92,7 @@ module.exports = {
     { id: 'DV1C-05', front: '"I don\'t know" in a review', back: 'The next buyer question, not a failure.' },
     { id: 'DV1C-06', front: 'Coaching from evidence', back: 'Recordings, emails and CRM history, not the rep\'s summary.' },
     { id: 'DV1C-07', front: 'Role-play before a first', back: 'Rehearse setup, agenda and executive alignment before a meeting the rep has not done before.' },
-    { id: 'DV1C-08', front: 'Onboarding as capacity', back: 'Each month cut from ramp adds a month of quota-level output.' },
+    { id: 'DV1C-08', front: 'Onboarding as capacity', back: 'A shorter ramp brings new reps to full output sooner, adding bookings.' },
     { id: 'DV1C-09', front: 'Experience at hire (Bridge Group 2026)', back: '3.7 years, up from 2.7 in 2022.' },
     { id: 'DV1C-10', front: 'Observational data', back: 'Shows things go together, not that one causes the other.' }
   ]

@@ -17,7 +17,7 @@ module.exports = {
       'A new rep is not productive on day one. Salesforce\'s refined capacity count takes starting reps, adds new hires at a ramp weighting (it counts them at 50% in its example) and subtracts reps who leave. (Read, Salesforce)',
       'The Bridge Group\'s 2026 report puts average account executive ramp at 6.2 months, the highest in its study history, and links the rise to deal complexity and larger buying committees. (Read, Bridge Group)',
       'Ramped-rep equivalents count each rep by the share of a ramped rep\'s output they produce this quarter. With {{rr.ramped}} ramped reps, {{rr.newHires}} hires in their first quarter at 0%, {{rr.secondQ}} in their second at {{rr.secondPct|%0}} and {{rr.thirdQ}} in their third at {{rr.thirdPct|%0}}, the team has {{rr.heads}} people but {{rr.rre|1}} ramped-rep equivalents. If one ramped rep leaves, that falls to {{rr.afterLeave|1}}. (Computed)',
-      'Headcount answers "how many people"; ramped-rep equivalents answer "how much selling". Report both, or a hiring surge looks like a capacity gain a quarter before it is one. (Inferred)',
+      'Headcount answers "how many people"; ramped-rep equivalents answer "how much selling". Report both, or a hiring surge looks like a capacity gain months before it is one. (Inferred)',
       'Attrition costs twice: the leaver\'s output stops, and the replacement starts at the bottom of the ramp. Salesforce notes that cutting turnover can be a cheaper way to add capacity than hiring. (Read, Salesforce)'
     ] },
     { id: 'tq1-3', title: 'Quota-to-OTE and what quota should be', status: D, levels: [DIR, VP], sources: ['bridge2026'], links: [], body: [
@@ -29,7 +29,7 @@ module.exports = {
     { id: 'tq1-4', title: 'Top-down and bottom-up quota setting', status: D, levels: [VP], sources: ['sfTerritory', 'sfCapacity'], links: ['dr-sav-02'], body: [
       'Top-down starts from the company target and splits it across teams and reps. Bottom-up starts from each territory\'s potential and each rep\'s capacity and adds up. Good plans do both and argue about the gap. (Inferred)',
       'Salesforce\'s territory guide suggests setting financial goals for each segment and working backward to the pipeline required. (Read, Salesforce)',
-      'If bottom-up capacity falls short of the top-down target, there are only a few honest moves: hire earlier, raise productivity, shift the mix, or lower the target. Raising every quota until the sum matches is not one of them. (Inferred)',
+      'If bottom-up capacity falls short of the top-down target, there are only a few honest moves: hire earlier, raise productivity, shift the mix, or lower the target. Raising quotas until they add up to the target adds no capacity, so it is not one of them. Over-assignment (lesson tq1-6) is different: it adds a buffer above the target when capacity already covers it. (Inferred)',
       'Pipeline coverage tests the plan as the year runs; the coverage formula is in Dry Run\'s cards, linked below. (Inferred)'
     ] },
     { id: 'tq1-5', title: 'Balancing territories and quotas', status: D, levels: [DIR, VP], sources: ['sfTerritory'], links: [], body: [
@@ -39,8 +39,8 @@ module.exports = {
     ] },
     { id: 'tq1-6', title: 'Over-assignment', status: D, levels: [VP], sources: ['bridge2026'], links: [], body: [
       'Over-assignment means the quotas you assign add up to more than the company target, as a buffer for reps who will miss. (Inferred)',
-      'Example: to cover a {{o.target|$}} target when reps are expected to attain {{o.expAtt|%0}} of quota on average, assign {{o.target|$}} ÷ {{o.expAtt|%0}} = {{o.quotaNeeded|$}}, {{o.factor|x2}} the target. Across {{o.reps}} reps that is {{o.perRep|$}} each, against {{o.even|$}} if you split the target evenly. (Computed)',
-      'With only 48% of account executives at quota in the Bridge Group\'s 2026 survey, a plan with no buffer is a plan to miss. (Read, Bridge Group, for the figure; Inferred for the conclusion)',
+      'Example: to cover the {{o.target|$}} target when reps are expected to attain {{o.expAtt|%0}} of quota on average, assign {{o.target|$}} ÷ {{o.expAtt|%0}} = {{o.quotaNeeded|$}}, {{o.factor|x2}} the target. Across {{o.reps}} reps that is {{o.perRep|$}} each, against {{o.even|$}} if you split the target evenly. (Computed)',
+      'With only 48% of account executives at quota in the Bridge Group\'s 2026 survey, a plan with no buffer leaves little room for the reps who miss. (Read, Bridge Group, for the figure; Inferred for the conclusion)',
       'Too much buffer has its own cost: if most reps miss an inflated quota, morale and retention suffer, and the plan has hidden a capacity gap instead of fixing it. (Inferred)'
     ] }
   ],
@@ -73,7 +73,7 @@ module.exports = {
       options: ['{{qo.ratio|x1}}', '{{qo.inv|%0}}', '{{qo.bgDiv|x1}}', '4.6x'], answer: 0,
       why: '{{qo.quota|$}} ÷ {{qo.ote|$}} = {{qo.ratio|x1}}.',
       whyNot: { 1: 'That is OTE as a share of quota, the inverse.', 2: 'That divides the Bridge Group\'s medians, a different pair of numbers.', 3: 'That is the Bridge Group\'s 2026 survey figure, not this rep\'s ratio.' } },
-    { id: 'TQ1-08', lesson: 'tq1-3', level: 'Analyze', stem: 'The Bridge Group reports medians of $960K quota and $200K OTE, yet a 4.6× quota-to-OTE ratio. Why isn\'t it {{qo.bgDiv|x1}}?',
+    { id: 'TQ1-08', lesson: 'tq1-3', level: 'Analyze', stem: 'The Bridge Group reports medians of $960K quota and $200K OTE, yet a 4.6× quota-to-OTE ratio. What is the most likely reason it isn\'t {{qo.bgDiv|x1}}?',
       options: ['The report contains an arithmetic error in its summary', 'OTE excludes base salary in the survey', 'A median of ratios differs from a ratio of medians', 'Quota is quarterly and OTE is annual'], answer: 2,
       why: 'Dividing two medians does not give the median of each company\'s ratio; the report presumably computed the ratio company by company.',
       whyNot: { 0: 'The two numbers can both be right; they measure different things.', 1: 'OTE includes base pay.', 3: 'Both figures are annual.' } },

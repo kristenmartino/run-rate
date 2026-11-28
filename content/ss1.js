@@ -14,7 +14,7 @@ module.exports = {
       'A coverage model is a decision about cost to serve: put expensive coverage where the deal size and complexity pay for it. (Inferred)'
     ] },
     { id: 'ss1-2', title: 'Cost to serve', status: D, levels: [VP, C], sources: ['sfInOut'], links: [], body: [
-      'Cost to serve is what it costs to cover one account for a year. Divide a rep\'s fully loaded cost by the accounts they can cover well. (Inferred)',
+      'Cost to serve, as used here, is the sales cost of covering one account for a year: a rep\'s fully loaded cost divided by the accounts they can cover well. Finance and customer success teams often add support and onboarding to the term. (Inferred)',
       'Example: a field rep costing {{ss.fieldCost|$}} covers {{ss.fieldAccts}} accounts, {{ss.field|$}} each. An inside rep costing {{ss.insideCost|$}} covers {{ss.insideAccts}} accounts, {{ss.inside|$}} each, {{ss.ratio|x1}} less per account. (Computed)',
       'On an account paying {{ss.acv|$}} a year, field coverage spends {{ss.fieldShare|%0}} of the contract on sales; inside coverage spends {{ss.insideShare|%1}}. Field coverage pays off only on larger or more complex accounts. (Computed)',
       'Salesforce describes inside sales as lower overhead, suited to smaller deals at higher volume. The numbers above are invented; the point is the comparison. (Read, Salesforce; Inferred for the example)'
@@ -80,7 +80,7 @@ module.exports = {
       options: ['Product territories', 'Named-account territories', 'Geographic territories', 'Round-robin assignment'], answer: 2,
       why: 'Geographic territories assign cities, states or zip codes and suit field teams that travel.',
       whyNot: { 0: 'Product territories follow product lines that need specialist knowledge.', 1: 'Named accounts are for high-priority enterprise targets, wherever they are.', 3: 'Round robin spreads leads evenly; it is not tied to location.' } },
-    { id: 'SS1-12', lesson: 'ss1-5', level: 'Analyze', stem: 'One rep has 400 accounts and misses quota; another has 60 and also misses. What is the likely problem?',
+    { id: 'SS1-12', lesson: 'ss1-5', level: 'Analyze', stem: 'One rep has 400 accounts and misses quota; another has 60 and also misses. What is the most likely pattern?',
       options: ['Both reps need a new methodology', 'Quota should be cut for everyone', 'The CRM is counting some accounts twice for both reps', 'Territories are unbalanced in both directions'], answer: 3,
       why: 'Too many accounts means high-potential ones get ignored; too few means not enough opportunity. Both are signs of unbalanced territories.',
       whyNot: { 0: 'The pattern points at territory design, not selling skill.', 1: 'Cutting quota hides the imbalance instead of fixing it.', 2: 'Nothing suggests a data error.' } }
