@@ -1,0 +1,13 @@
+{
+ "company": "Halyard Analytics",
+ "note": "Fictional. Next fiscal year's new-business plan. Quarterly figures; hires start on the first day of a quarter; leavers go on the last day of a quarter.",
+ "target": 5600000,
+ "start": 8,
+ "leave": [1, 0, 1, 0],
+ "quotaQ": 200000,
+ "attainmentPct": 75,
+ "rampPct": [0, 40, 80, 100],
+ "costQ": 50000,
+ "maxHires": 6,
+ "quarters": 4
+}

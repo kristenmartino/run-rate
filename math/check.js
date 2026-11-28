@@ -3,11 +3,13 @@
 //   forecast call: 400 seeded random plans (some cut short, some with a missing category) plus every reference plan;
 //   every per-call value equal; the reference scores and per-rep rules equal; and the best plan in hindsight is checked
 //   two ways: an exhaustive search over a slice of the board (Python, every category choice) and no random plan beats it.
+//   capacity plan: all 2,401 hiring plans, quarter by quarter, and the four reference plans (Phase 2).
+//   comp plan: all 324 plans (cost of sales, pay for performance, budget test, score) and the best plan within budget.
 'use strict';
 const { execFileSync } = require('child_process');
 const path = require('path');
-const NJ = require('./numbers.js'), F = require('./forecast.js');
-const DATA = require('../data/forecast.json');
+const NJ = require('./numbers.js'), F = require('./forecast.js'), CP = require('./capacity.js'), CM = require('./comp.js');
+const DATA = require('../data/forecast.json'), CPD = require('../data/capacity.json'), CMD = require('../data/comp.json');
 
 function py(file, input, args) { return JSON.parse(execFileSync('python3', ['-I', path.join(__dirname, file)].concat(args || []), { input: input || '', maxBuffer: 1 << 28, timeout: 600000 }).toString()); }
 
@@ -55,7 +57,32 @@ function check(usedFormats) {
   // hindsight plan on the same cells.
   let sliceJs = 0; for (const d of DATA.deals) if (['D1', 'D2', 'D9'].indexOf(d.id) !== -1) for (const t of [0, 1, 2]) if (F.isOpen(d, t)) sliceJs += F.cellErr(d, d.outcome === 'won' ? 'C' : 'D');
   n++; if (R.slice !== sliceJs) errs.push('forecast: exhaustive slice search found ' + R.slice + ', hindsight rule gives ' + sliceJs);
-  return { errs, n, forecast: { refs, randomFull: full, slice: R.slice } };
+
+  // ---- capacity plan (RTN-2): every one of the 2,401 hiring plans in both engines, and the reference plans
+  const cv = CP.validate(CPD); if (cv.length) errs.push('capacity data: ' + cv.join('; '));
+  const cAll = CP.all(CPD), cRefs = CP.refs(CPD);
+  const CR = py('capacity.py', JSON.stringify(cAll.map(p => p.hires)));
+  if (CR.n !== cAll.length) errs.push('capacity: Python searched ' + CR.n + ' plans, JS ' + cAll.length);
+  cAll.forEach((a, i) => { const b = CR.plans[i]; n += 6;
+    for (const key of ['total', 'cost', 'meets', 'shortfall']) if (a[key] !== b[key]) errs.push('capacity plan ' + a.hires.join('') + ' ' + key + ': JS ' + a[key] + ' vs Python ' + b[key]);
+    if (JSON.stringify(a.cap) !== JSON.stringify(b.cap) || JSON.stringify(a.heads) !== JSON.stringify(b.heads)) errs.push('capacity plan ' + a.hires.join('') + ': quarters differ');
+    if (Math.abs(CP.score(CPD, a, cRefs.best.cost) - b.score) > 1e-9) errs.push('capacity plan ' + a.hires.join('') + ': score differs'); });
+  for (const k of ['best', 'none', 'naive', 'q1only']) { n += 3; const a = cRefs[k], b = CR.refs[k];
+    if (a.hires.join() !== b.hires.join() || a.cost !== b.cost || Math.abs(a.score - b.score) > 1e-9) errs.push('capacity reference ' + k + ': JS ' + a.hires.join('') + ' ' + a.cost + ' vs Python ' + b.hires.join('') + ' ' + b.cost); }
+  n++; if (cRefs.naiveN !== CR.naiveN) errs.push('capacity: naive hires differ');
+  if (cRefs.beat) errs.push('capacity: ' + cRefs.beat + ' plans score above 100');
+
+  // ---- comp plan (RTN-3): every one of the 324 plans in both engines, and the best plan within budget
+  const mPlans = CM.allPlans(CMD), mRefs = CM.refs(CMD);
+  const MR = py('comp.py', JSON.stringify(mPlans));
+  if (MR.n !== mPlans.length || MR.within !== mRefs.within) errs.push('comp: plan counts differ (JS ' + mPlans.length + '/' + mRefs.within + ', Python ' + MR.n + '/' + MR.within + ')');
+  mPlans.forEach((p, i) => { const a = CM.play(CMD, p), b = MR.plans[i]; n += 6;
+    for (const key of ['comp', 'net', 'cos', 'ppr', 'atQuota']) if (Math.abs(a[key] - b[key]) > 1e-6 * Math.max(1, Math.abs(b[key]))) errs.push('comp plan ' + JSON.stringify(p) + ' ' + key + ': JS ' + a[key] + ' vs Python ' + b[key]);
+    if (a.within !== b.within || Math.abs(CM.score(CMD, a, mRefs.best.ppr) - b.score) > 1e-9) errs.push('comp plan ' + JSON.stringify(p) + ': budget test or score differs');
+    if (Math.abs(a.atQuota - CMD.ote) > 1e-6) errs.push('comp plan ' + JSON.stringify(p) + ' does not pay OTE at 100% of quota'); });
+  n++; if (JSON.stringify(mRefs.best.plan) !== JSON.stringify(MR.bestPlan)) errs.push('comp: best plan differs: JS ' + JSON.stringify(mRefs.best.plan) + ' vs Python ' + JSON.stringify(MR.bestPlan));
+  if (mRefs.beat) errs.push('comp: ' + mRefs.beat + ' plans score above 100');
+  return { errs, n, forecast: { refs, randomFull: full, slice: R.slice }, capacity: cRefs, comp: mRefs };
 }
 module.exports = { check };
 if (require.main === module) { const r = check(); console.log(r.errs.length ? r.errs.join('\n') : 'ok, ' + r.n + ' values'); }
