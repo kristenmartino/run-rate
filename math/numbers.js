@@ -170,7 +170,24 @@ function compute() {
   const d8 = { plan: 8000000, reps: 10, quota: 1000000, booked: 8200000, atQuota: 4 };
   d8.quotaSum = d8.reps * d8.quota; d8.over = d8.quotaSum / d8.plan - 1; d8.planAtt = d8.booked / d8.plan; d8.quotaAtt = d8.booked / d8.quotaSum;
   d8.share = d8.atQuota / d8.reps;
-  return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss, lf, sl, dp, mx, pl, dk, d1, d2, d3, d4, d5, d6, d7, d8 };
+  // Phase 3a (Customer success lane; invented examples).
+  const cs = { u: 80, sp: 60, se: 50, ex: 40, wu: 0.40, wsp: 0.25, wse: 0.20, wex: 0.15 };
+  cs.health = cs.u * cs.wu + cs.sp * cs.wsp + cs.se * cs.wse + cs.ex * cs.wex;          // Gainsight's example weights
+  cs.custStart = 400; cs.custLost = 30; cs.logo = cs.custLost / cs.custStart;
+  cs.arrStart = 2000000; cs.arrLost = 100000; cs.rev = cs.arrLost / cs.arrStart;
+  cs.cohort = 100; cs.cohort3 = 82; cs.ret3 = cs.cohort3 / cs.cohort; cs.left3 = 1 - cs.ret3; cs.lostN = cs.cohort - cs.cohort3;
+  cs.smbAcc = 1200; cs.lowAvg = 144; cs.smbCsm = cs.smbAcc / cs.lowAvg; cs.entAcc = 40; cs.highAvg = 22; cs.entCsm = cs.entAcc / cs.highAvg;
+  cs.smbNeed = Math.ceil(cs.smbCsm); cs.smbFloor = Math.floor(cs.smbCsm); cs.smbWrong = Math.ceil(cs.smbAcc / cs.highAvg); cs.entNeed = Math.ceil(cs.entCsm);
+  cs.arrCsm = 1400000; cs.arrTop = 4200000; cs.book = 4800000; cs.bookMed = Math.ceil(cs.book / cs.arrCsm); cs.bookTop = Math.ceil(cs.book / cs.arrTop);
+  cs.bookFloor = Math.floor(cs.book / cs.arrCsm); cs.bookSlip = Math.ceil(cs.book / (cs.arrCsm / 10)); cs.midAvg = 49;
+  cs.upVar = 40000; cs.upRate = 0.10; cs.upQuota = cs.upVar / cs.upRate;
+  cs.renew = 100000; cs.uplift = 0.07; cs.renewNew = cs.renew * (1 + cs.uplift);
+  cs.t1 = 30; cs.t2 = 45; cs.t3 = 60; cs.t4 = 25; cs.ttvAvg = (cs.t1 + cs.t2 + cs.t3 + cs.t4) / 4; cs.ttvMed = (cs.t1 + cs.t2) / 2;   // sorted 25, 30, 45, 60
+  cs.ttvSum = cs.t1 + cs.t2 + cs.t3 + cs.t4; cs.simple = (cs.u + cs.sp + cs.se + cs.ex) / 4;     // wrong answer: ignores weights
+  cs.upMul = cs.upVar * cs.upRate; cs.upAdd = cs.upVar + cs.upQuota; cs.upliftF = 1 + cs.uplift;          // wrong answers and the factor
+  cs.mo = 0.05; cs.yr = 1 - Math.pow(1 - cs.mo, 12); cs.naive = cs.mo * 12; cs.kept = 1 - cs.yr;   // monthly churn over a year
+  cs.renDown = cs.renew * (1 - cs.uplift); cs.renTenth = cs.renew * (1 + cs.uplift / 10); cs.renTen = cs.renew * (1 + cs.uplift * 10);
+  return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss, lf, sl, dp, mx, pl, dk, cs, d1, d2, d3, d4, d5, d6, d7, d8 };
 }
 function flat(o, pre, out) {
   out = out || {};

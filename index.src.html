@@ -77,14 +77,15 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
 <script>__CP_ENGINE__</script>
 <script>__CM_ENGINE__</script>
 <script>__AT_ENGINE__</script>
+<script>__RE_ENGINE__</script>
 <script>
 (function () {
   'use strict';
-  const K = window.StudyKit, FE = window.ForecastEngine, CE = window.CapacityEngine, ME = window.CompEngine, AE = window.AttributionEngine, app = document.getElementById('app');
+  const K = window.StudyKit, FE = window.ForecastEngine, CE = window.CapacityEngine, ME = window.CompEngine, AE = window.AttributionEngine, RTE = window.RetentionEngine, app = document.getElementById('app');
   const APP = 'run-rate';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
   const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  const LANES = BANK.lanes, SECTIONS = BANK.sections, PLANNED = BANK.planned, DECKS = BANK.decks, FCB = BANK.forecast, FD = FCB.data, CPB = BANK.capacity, CPD = CPB.data, CMB = BANK.comp, CMD = CMB.data, ATB = BANK.attribution, ATD = ATB.data, DRILLS = BANK.drills;
+  const LANES = BANK.lanes, SECTIONS = BANK.sections, PLANNED = BANK.planned, DECKS = BANK.decks, FCB = BANK.forecast, FD = FCB.data, CPB = BANK.capacity, CPD = CPB.data, CMB = BANK.comp, CMD = CMB.data, ATB = BANK.attribution, ATD = ATB.data, DRILLS = BANK.drills, REB = BANK.retention, RED = REB.data;
   const laneById = id => LANES.find(l => l.id === id);
   const deckById = id => DECKS.find(d => d.id === id);
   const QS = {}, LESSONS = {}, CARDS = {};
@@ -93,7 +94,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
   let SCREEN = 'home', VIEW = {}, SAMPLE = null;
 
   // ---- stores (study-kit's save helper): prefs, deck progress, the forecast call
-  const status = () => { for (const [id, s] of [['prefs-saved', prefs], ['deck-saved', decks], ['fc-saved', fc], ['cp-saved', cp], ['cm-saved', cm], ['at-saved', at], ['dr-saved', dr]]) { const el = document.getElementById(id); if (el && s) el.textContent = s.statusText(); } };
+  const status = () => { for (const [id, s] of [['prefs-saved', prefs], ['deck-saved', decks], ['fc-saved', fc], ['cp-saved', cp], ['cm-saved', cm], ['at-saved', at], ['dr-saved', dr], ['rt-saved', rt]]) { const el = document.getElementById(id); if (el && s) el.textContent = s.statusText(); } };
   const keep = ok => x => { const o = {}; if (!x || typeof x !== 'object') return o; for (const k in x) if (ok(k) && x[k] && typeof x[k] === 'object' && typeof x[k].ts === 'number') o[k] = JSON.parse(JSON.stringify(x[k])); return o; };
   const prefs = K.save.createStore({ localKey: APP + ':prefs:v1', doc: 'prefs', field: 'prefs', normalize: keep(k => k === 'lane' || k === 'levels'),
     onRemote() { if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
@@ -113,7 +114,10 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
   // Drills: per drill id, the saved answer, whether the model answer was opened, and the self-score on each rubric line.
   const dr = K.save.createStore({ localKey: APP + ':dr:v1', doc: 'dr', field: 'dr', normalize: keep(k => /^RTD-\d+$/.test(k)),
     onRemote() { if (SCREEN === 'drill' || SCREEN === 'drills' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
-  prefs.loadLocal(); decks.loadLocal(); fc.loadLocal(); cp.loadLocal(); cm.loadLocal(); at.loadLocal(); dr.loadLocal();
+  // Retention over eight quarters: the draft plan ('game'), the last submitted plan and the best score.
+  const rt = K.save.createStore({ localKey: APP + ':rt:v1', doc: 'rt', field: 'rt', normalize: keep(k => /^(game|last|best)$/.test(k)),
+    onRemote() { if (SCREEN === 'rt' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
+  prefs.loadLocal(); decks.loadLocal(); fc.loadLocal(); cp.loadLocal(); cm.loadLocal(); at.loadLocal(); dr.loadLocal(); rt.loadLocal();
 
   // ---- theme (this device only)
   const THEME_KEY = APP + ':theme';
@@ -501,7 +505,43 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
         '<section class="card prose"><h3 class="k">Read next</h3><ul>' + x.links.map(l => LESSONS[l[0]] ? '<li><a href="#lesson-' + esc(l[0]) + '">' + esc(l[1]) + '</a></li>' : '').join('') + x.outside.map(o => '<li><a href="' + esc(o[1]) + '" target="_blank" rel="noopener">' + esc(o[0]) + '</a></li>').join('') + '</ul></section>' : '') +
       '<div class="row"><a class="btn" href="#drills-' + esc(drillLane()) + '">All drills</a></div>' + foot() + '</main>';
   }
-  const SIMS = { '#run-rtn-1': { B: FCB, meta: () => fcMeta() }, '#run-rtn-2': { B: CPB, meta: () => cpMeta() }, '#run-rtn-3': { B: CMB, meta: () => cmMeta() }, '#run-rtn-4': { B: ATB, meta: () => atMeta() } };
+
+  // ---- Retention over eight quarters (RTN-5, app-side engine math/retention.js; Phase 3a, approved Nov 28)
+  const RT_RV = 1, rtCur = v => v && v.rv === RT_RV ? v : undefined;
+  const rtDraft = () => { const g = rtCur(rt.get('game')), p = RTE.NONE(RED);
+    if (g && g.plan) { for (const sg of RED.segments) { const v = g.plan[sg.id]; if (Number.isInteger(v) && v >= 0 && v <= sg.maxCsm) p[sg.id] = v; } p.program = !!g.plan.program; }
+    return p; };
+  const rtMeta = () => { const b = rtCur(rt.get('best')); return RED.segments.length + ' segments · 8 quarters' + (b ? ' · best ' + b.score.toFixed(1) : ''); };
+  const rtSave = p => rt.put('game', { ts: Date.now(), rv: RT_RV, plan: p });
+  function renderRt() {
+    const last = rtCur(rt.get('last'));
+    if (VIEW.debrief && last) return renderRtDebrief(last);
+    const p = rtDraft(), heads = RED.segments.reduce((a, sg) => a + p[sg.id], 0), cost = heads * RED.csmCostQ * RED.quarters + (p.program ? RED.programCostQ * RED.quarters : 0);
+    app.innerHTML = host.header(REB.title, 'lane', simBack('#run-rtn-5'), 'Back to the lane', 'Draft') + '<main class="wrap" style="display:grid;gap:12px">' + briefCard(REB) +
+      '<section class="card" style="display:grid;gap:6px" aria-labelledby="rth-h"><h2 class="ttl" id="rth-h" style="font-size:18px">CSMs by segment</h2>' +
+      RED.segments.map(sg => { const x = Math.min(1, p[sg.id] * sg.capacity / sg.accounts); return '<div class="qrow"><span><b>' + esc(sg.label) + '</b> <span class="k">' + sg.accounts + ' accounts · ' + usd(sg.arr) + ' · ' + Math.round(100 * x) + '% covered</span></span><span class="step"><button class="btn" data-act="rt-step" data-s="' + sg.id + '" data-d="-1" aria-label="One fewer CSM in ' + esc(sg.label) + '"' + (p[sg.id] <= 0 ? ' disabled' : '') + '>−</button><span class="n" id="rt-' + sg.id + '">' + p[sg.id] + '</span><button class="btn" data-act="rt-step" data-s="' + sg.id + '" data-d="1" aria-label="One more CSM in ' + esc(sg.label) + '"' + (p[sg.id] >= sg.maxCsm ? ' disabled' : '') + '>+</button></span></div>'; }).join('') +
+      '<div class="row" role="group" aria-label="Onboarding program"><span><b>Onboarding program</b></span><button class="tog" data-act="rt-prog" data-id="1" aria-pressed="' + p.program + '">Run it</button><button class="tog" data-act="rt-prog" data-id="0" aria-pressed="' + !p.program + '">Skip it</button></div>' +
+      statRow('rt-live', [['CSMs', String(heads)], ['Cost over 8 quarters', usd(cost)], ['Starting ARR', usd(RED.segments.reduce((a, sg) => a + sg.arr, 0))]]) +
+      '<p class="note">Ending ARR stays hidden until you submit.</p><div class="row"><button class="btn btn-primary" data-act="rt-submit">Run eight quarters</button>' + (last ? '<button class="btn" data-act="rt-debrief">Last plan\'s debrief</button>' : '') + '</div><p class="note" id="rt-saved">' + esc(rt.statusText()) + '</p></section>' + foot() + '</main>';
+  }
+  const RT_NAMES = { best: 'Best plan', entOnly: 'Enterprise covered, nothing else', full: 'Every account covered', none: 'Nothing (tech-touch only)', everyone: 'Every segment at the maximum' };
+  function renderRtDebrief(last) {
+    const r = RTE.play(RED, last.plan), sc = RTE.score(r, REB.v0, REB.vb), best = rtCur(rt.get('best')), B = RTE.play(RED, REB.ref[0].plan);
+    const rows = [['You', r.endArr, r.cost, sc]].concat(REB.ref.map(x => [RT_NAMES[x.k], x.endArr, x.cost, x.score])).sort((a, b) => b[3] - a[3]);
+    app.innerHTML = host.header('Debrief · ' + REB.title, 'lane', simBack('#run-rtn-5'), 'Back to the lane', sc.toFixed(1)) + '<main class="wrap" style="display:grid;gap:12px">' +
+      '<section class="card" style="display:grid;gap:10px"><div class="row">' + draftChip(REB) + '</div>' + statRow('rt-score', [['Your score', sc.toFixed(1)], ['ARR after quarter 8', usd(r.endArr)], ['Cost', usd(r.cost)], ['Your best so far', best ? best.score.toFixed(1) : '—']]) +
+      '<p class="note" id="rt-verdict">Year-1 GRR of the starting customers ' + pct(r.grr1, 1) + ', NRR ' + pct(r.nrr1, 1) + '.</p></section>' +
+      '<section aria-labelledby="rtq-h"><div class="section-h"><h2 id="rtq-h">Quarter by quarter</h2><span class="hint">Total ARR, you against the best plan</span></div><div class="card scroll" style="padding:4px 8px"><table class="t" id="rt-quarters"><thead><tr><th>Quarter</th><th>Your ARR</th><th>Best plan</th></tr></thead><tbody>' +
+      r.quarters.map((q, i) => '<tr><td>Q' + (i + 1) + '</td><td>' + usd(q.arr) + '</td><td>' + usd(B.quarters[i].arr) + '</td></tr>').join('') + '</tbody></table></div></section>' +
+      '<section aria-labelledby="rts-h"><div class="section-h"><h2 id="rts-h">By segment</h2><span class="hint">Quarterly rates</span></div><div class="card scroll" style="padding:4px 8px"><table class="t" id="rt-segs"><thead><tr><th>Segment</th><th>CSMs</th><th>Covered</th><th>Churn</th><th>Expansion</th><th>ARR after Q8</th></tr></thead><tbody>' +
+      r.seg.map((x, i) => '<tr><td>' + esc(RED.segments[i].label) + '</td><td>' + x.csm + '</td><td>' + pct(x.coverage, 0) + '</td><td>' + pct(x.churn, 2) + '</td><td>' + pct(x.exp, 2) + '</td><td>' + usd(x.end) + '</td></tr>').join('') + '</tbody></table></div></section>' +
+      '<section class="card scroll" style="padding:4px 8px"><table class="t" id="rt-compare"><thead><tr><th>Plan</th><th>ARR after Q8</th><th>Cost</th><th>Score</th></tr></thead><tbody>' +
+      rows.map(x => '<tr' + (x[0] === 'You' ? ' style="font-weight:700"' : '') + '><td>' + esc(x[0]) + '</td><td>' + usd(x[1]) + '</td><td>' + usd(x[2]) + '</td><td>' + x[3].toFixed(1) + '</td></tr>').join('') + '</tbody></table>' +
+      '<ul class="src" style="margin:8px 0">' + REB.ref.map(x => '<li><b>' + esc(RT_NAMES[x.k]) + ':</b> ' + esc(x.text) + '</li>').join('') + '</ul></section>' +
+      '<article class="card prose" style="display:grid;gap:10px"><h2 class="ttl" style="font-size:18px">What the numbers say</h2>' + REB.lesson.map(t => '<p>' + esc(t) + '</p>').join('') + readNext(REB) + '</article>' +
+      '<div class="row"><button class="btn btn-primary" data-act="rt-again">Try another plan</button><a class="btn" href="#lane-' + esc(simBack('#run-rtn-5')) + '">Back to the lane</a></div>' + foot() + '</main>';
+  }
+  const SIMS = { '#run-rtn-1': { B: FCB, meta: () => fcMeta() }, '#run-rtn-2': { B: CPB, meta: () => cpMeta() }, '#run-rtn-3': { B: CMB, meta: () => cmMeta() }, '#run-rtn-4': { B: ATB, meta: () => atMeta() }, '#run-rtn-5': { B: REB, meta: () => rtMeta() } };
 
   function foot() {
     const t = theme();
@@ -509,7 +549,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       '<p>Engines: study-kit ' + esc(BANK.kitVersion) + '. Claude grading and role-plays work when this page is open in Claude; everything else works without it.</p></footer>';
   }
 
-  const SCREENS = Object.assign({ home: renderHome, lane: renderLane, deck: renderDeck, lesson: renderLesson, practice: renderPractice, cards: renderCards, fc: renderFc, cp: renderCp, cm: renderCm, at: renderAt, drills: renderDrills, drill: renderDrill }, craft.screens, sims.screens);
+  const SCREENS = Object.assign({ home: renderHome, lane: renderLane, deck: renderDeck, lesson: renderLesson, practice: renderPractice, cards: renderCards, fc: renderFc, cp: renderCp, cm: renderCm, at: renderAt, drills: renderDrills, drill: renderDrill, rt: renderRt }, craft.screens, sims.screens);
   const ACT = Object.assign({
     home() { history.replaceState(null, '', location.pathname + location.search); host.go('home', {}); },
     lane(t) { const l = laneById(t.dataset.id); if (!l || !l.active) return; prefs.put('lane', { ts: Date.now(), v: l.id }); history.replaceState(null, '', '#lane-' + l.id); host.go('lane', { id: l.id }); },
@@ -554,6 +594,12 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       at.put('last', { ts: Date.now(), rv: AT_RV, predict: o.predict, pick: o.pick }); if (!b || sc > b.score) at.put('best', { ts: Date.now(), rv: AT_RV, score: sc }); host.go('at', { debrief: true }); },
     'at-debrief'() { host.go('at', { debrief: true }); },
     'at-again'() { host.go('at', {}); },
+    'rt-step'(t) { const p = rtDraft(), sg = RED.segments.find(x => x.id === t.dataset.s); if (!sg) return; const n = p[sg.id] + (+t.dataset.d); if (n < 0 || n > sg.maxCsm) return; p[sg.id] = n; rtSave(p); host.keepScroll(); },
+    'rt-prog'(t) { const p = rtDraft(); p.program = t.dataset.id === '1'; rtSave(p); host.keepScroll(); },
+    'rt-submit'() { const p = rtDraft(), sc = RTE.score(RTE.play(RED, p), REB.v0, REB.vb), b = rtCur(rt.get('best'));
+      rt.put('last', { ts: Date.now(), rv: RT_RV, plan: p }); if (!b || sc > b.score) rt.put('best', { ts: Date.now(), rv: RT_RV, score: sc }); host.go('rt', { debrief: true }); },
+    'rt-debrief'() { host.go('rt', { debrief: true }); },
+    'rt-again'() { host.go('rt', {}); },
     drills() { history.replaceState(null, '', '#drills-' + drillLane()); host.go('drills', {}); },
     'drill-save'(t) { const id = t.dataset.id, rec = drRec(id) || {}, el = document.getElementById('drill-text'), text = el ? el.value.slice(0, 5000) : (VIEW.text || '');
       dr.put(id, Object.assign({}, rec, { ts: Date.now(), text })); VIEW.text = undefined; host.toast('Answer saved.'); host.keepScroll(); },
@@ -577,6 +623,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     if (h === '#run-rtn-2') { host.go('cp', {}); return true; }
     if (h === '#run-rtn-3') { host.go('cm', {}); return true; }
     if (h === '#run-rtn-4') { host.go('at', {}); return true; }
+    if (h === '#run-rtn-5') { host.go('rt', {}); return true; }
     if ((m = /^#drills-([a-z0-9-]+)$/.exec(h || '')) && (SECTIONS[m[1]] || []).some(s => s.kind === 'Drills')) { host.go('drills', {}); return true; }
     if ((m = /^#drill-rtd-(\d+)$/.exec(h || '')) && drillById('RTD-' + m[1])) { host.go('drill', { id: 'RTD-' + m[1] }); return true; }
     return craft.route(h) || sims.route(h);
@@ -597,10 +644,10 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     try { const fn = await C.use('sample'); if (typeof fn === 'function') { SAMPLE = fn; if (['craft', 'packet', 'stage', 'sims', 'run', 'rp'].indexOf(SCREEN) !== -1) host.keepScroll(); } } catch (e) { /* not granted */ }
     try {
       const db = await C.use('db'), user = await C.use('user'), uid = user && await user.id();
-      if (db && uid) { prefs.attach(db, uid); decks.attach(db, uid); fc.attach(db, uid); cp.attach(db, uid); cm.attach(db, uid); at.attach(db, uid); dr.attach(db, uid); craft.attach(db, uid); sims.attach(db, uid); if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }
+      if (db && uid) { prefs.attach(db, uid); decks.attach(db, uid); fc.attach(db, uid); cp.attach(db, uid); cm.attach(db, uid); at.attach(db, uid); dr.attach(db, uid); rt.attach(db, uid); craft.attach(db, uid); sims.attach(db, uid); if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }
     } catch (e) { /* saved on this device only */ }
   })();
-  window.__rr = { craft, sims, prefs, decks, fc, cp, cm, at, dr, host };
+  window.__rr = { craft, sims, prefs, decks, fc, cp, cm, at, dr, rt, host };
 })();
 </script>
 </body>

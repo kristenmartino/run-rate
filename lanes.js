@@ -15,7 +15,7 @@ module.exports = {
       blurb: 'Pipeline stages, qualification, sales methodology, coverage and segmentation, forecasting, territory and quota, capacity, compensation, deal reviews.' },
     { id: 'revops', name: 'Revenue operations (RevOps)', short: 'RevOps', active: true, leveled: true, color: '--s-mint',
       blurb: 'Funnel and lifecycle stages, CRM data model and hygiene, routing, attribution, the revenue tech stack, annual planning, deal desk.' },
-    { id: 'customer-success', name: 'Customer success (including Chief Customer Officer)', short: 'Customer success', active: false, leveled: true, color: '--s-orange',
+    { id: 'customer-success', name: 'Customer success (including Chief Customer Officer)', short: 'Customer success', active: true, leveled: true, color: '--s-orange',
       blurb: 'Onboarding and time to value, health scores, renewals and expansion, churn, QBRs, coverage models.' },
     { id: 'marketing', name: 'Marketing (including Chief Marketing Officer)', short: 'Marketing', active: false, leveled: true, color: '--s-pink',
       blurb: 'The eight AMA PCM Marketing Management domains with a timed mock, and the executive marketing chair: brand, budget, board reporting.' },
@@ -53,6 +53,17 @@ module.exports = {
       { id: 'deal-desk', title: 'Deal desk and quote-to-cash', kind: 'Deck', phase: 2, deck: 'dd1' },
       { id: 'drills', title: 'Sales ops diagnosis drills', kind: 'Drills', phase: 2, route: '#drills-revops' }
     ],
+    // Phase 3a outline approved Nov 28, 2026 (claude/run-rate-phase3-proposal.md).
+    'customer-success': [
+      { id: 'onboarding', title: 'Onboarding and time to value', kind: 'Deck', phase: 3, deck: 'ob1' },
+      { id: 'health', title: 'Health scores', kind: 'Deck', phase: 3, deck: 'hs1' },
+      { id: 'renewals', title: 'Renewals and expansion', kind: 'Deck', phase: 3, deck: 'rn1' },
+      { id: 'churn', title: 'Churn analysis', kind: 'Deck', phase: 3, deck: 'ch1' },
+      { id: 'qbr', title: 'QBRs and executive engagement', kind: 'Deck', phase: 3, deck: 'qb1' },
+      { id: 'coverage', title: 'CS coverage models and team design', kind: 'Deck', phase: 3, deck: 'cv1' },
+      { id: 'retention-sim', title: 'Retention over eight quarters', kind: 'Simulation', phase: 3, route: '#run-rtn-5' },
+      { id: 'chief-customer-officer', title: 'The Chief Customer Officer', kind: 'Deck', phase: 3, deck: 'cc1' }
+    ],
     'chief-revenue-officer': [
       { id: 'cadence', title: 'Revenue operating cadence', kind: 'Deck', phase: 1, deck: 'rc1' },
       { id: 'forecast-call', title: 'The forecast call', kind: 'Simulation', phase: 1, route: '#run-rtn-1' }
@@ -61,10 +72,6 @@ module.exports = {
   // Planned topics shown on a lane screen until they are built. Text only: no link ids. From the plan's lane list and
   // phases (Read, claude/revenue-cro-app-plan.md). Built topics move to sections.
   planned: {
-    'customer-success': [
-      { title: 'Onboarding, health scores, renewals, churn, QBRs, coverage; Chief Customer Officer', kind: 'Decks', phase: 3 },
-      { title: 'Retention over eight quarters', kind: 'Simulation', phase: 3 }
-    ],
     marketing: [
       { title: 'Eight PCM Marketing Management domain decks', kind: 'Decks', phase: 3 },
       { title: 'Timed mock (150 questions, 3 h)', kind: 'Mock exam', phase: 3 },

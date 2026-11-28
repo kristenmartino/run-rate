@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/npm-tools/node_modules/playwright'); } })();
 const { overflow, shell, WIDTHS, SCHEMES } = require('./vendor/study-kit/widths.js');
-const FE = require('./math/forecast.js'), CE = require('./math/capacity.js'), ME = require('./math/comp.js'), AE = require('./math/attribution.js');
+const FE = require('./math/forecast.js'), CE = require('./math/capacity.js'), ME = require('./math/comp.js'), AE = require('./math/attribution.js'), RE = require('./math/retention.js');
 const OUT = require('./content/outside.js');
 
 const SCRATCH = process.env.SCRATCH || require('os').tmpdir();
@@ -22,6 +22,7 @@ const BANK = JSON.parse(/const BANK = (.*?);<\/script>/s.exec(html)[1]);
 const FD = BANK.forecast.data, REF = k => BANK.forecast.ref.find(x => x.k === k);
 const CPB = BANK.capacity, CMB = BANK.comp, ATB = BANK.attribution, FC1 = BANK.decks.find(d => d.id === 'fc1');
 const ATC = AE.credit(ATB.data), AT_REFS = AE.refs(ATB.data);
+const REB = BANK.retention, RED = REB.data, RE_REFS = RE.refs(RED);
 const NO_NATIVE = () => { for (const k of ['alert', 'confirm', 'prompt']) window[k] = () => { throw new Error('native ' + k + ' called'); }; };
 const BARE = t => /\b(CDO|CRO|CPO|CCO)\b/.test(String(t).replace(/\((CDO|CRO|CPO|CCO)\)/g, ''));
 
@@ -69,7 +70,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     const { ctx, page } = await newPage({ viewport: { width: w, height: 800 }, colorScheme: scheme });
     const tag = w + ' ' + scheme;
     await go(page, '', '.lanebtn'); await fit(page, tag + ' home');
-    for (const lane of ['sales', 'revops', 'chief-revenue-officer']) { await go(page, '#lane-' + lane, '.secrow'); await fit(page, tag + ' lane ' + lane); }
+    for (const lane of ['sales', 'revops', 'customer-success', 'chief-revenue-officer']) { await go(page, '#lane-' + lane, '.secrow'); await fit(page, tag + ' lane ' + lane); }
     for (const d of BANK.decks) {
       await go(page, '#deck-' + d.id, '.itemrow'); await fit(page, tag + ' deck ' + d.id);
       await go(page, '#cards-' + d.id, '.flash'); await act(page, 'card-flip'); await fit(page, tag + ' cards ' + d.id);
@@ -89,13 +90,16 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await go(page, '#run-rtn-4', '[data-act="at-pred"]'); await fit(page, tag + ' attribution puzzle');
     await page.evaluate(a => window.__rr.at.put('game', { ts: Date.now(), rv: 1, predict: a.predict, pick: a.pick }), AT_REFS.best.ans); await page.reload(); await page.waitForSelector('[data-act="at-submit"]');
     await act(page, 'at-submit'); await page.waitForSelector('#at-score'); await fit(page, tag + ' attribution debrief');
+    await go(page, '#run-rtn-5', '[data-act="rt-step"]'); await fit(page, tag + ' retention sim');
+    await page.evaluate(p => window.__rr.rt.put('game', { ts: Date.now(), rv: 1, plan: p }), RE_REFS.best.plan); await page.reload(); await page.waitForSelector('[data-act="rt-submit"]');
+    await act(page, 'rt-submit'); await page.waitForSelector('#rt-score'); await fit(page, tag + ' retention debrief');
     await go(page, '#drills-revops', '#drill-list'); await fit(page, tag + ' drills list');
     await go(page, '#drill-rtd-1', '#drill-text'); await page.fill('#drill-text', 'Mix shifted toward small business.'); await act(page, 'drill-show'); await page.waitForSelector('#drill-rubric'); await fit(page, tag + ' drill with model answer');
     await go(page, '#craft'); await page.waitForTimeout(100); await fit(page, tag + ' craft list');
     await go(page, '#sims'); await page.waitForTimeout(100); await fit(page, tag + ' sims list');
     await go(page, '', '.lanebtn'); await act(page, 'theme', scheme === 'dark' ? 'light' : 'dark');
     ok(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === (scheme === 'dark' ? 'light' : 'dark'), tag + ' theme switch sets data-theme');
-    for (const h of ['', '#lane-sales', '#deck-fc1', '#lesson-fc1-1', '#lesson-rc1-5', '#run-rtn-1', '#deck-tq1', '#lesson-ic1-2', '#run-rtn-2', '#run-rtn-3', '#lane-revops', '#lesson-mt1-2', '#run-rtn-4', '#drill-rtd-5']) { await go(page, h); await fit(page, tag + ' forced other theme ' + (h || 'home')); }
+    for (const h of ['', '#lane-sales', '#deck-fc1', '#lesson-fc1-1', '#lesson-rc1-5', '#run-rtn-1', '#deck-tq1', '#lesson-ic1-2', '#run-rtn-2', '#run-rtn-3', '#lane-revops', '#lesson-mt1-2', '#run-rtn-4', '#drill-rtd-5', '#lane-customer-success', '#lesson-hs1-3', '#run-rtn-5']) { await go(page, h); await fit(page, tag + ' forced other theme ' + (h || 'home')); }
     await ctx.close();
   }
 
@@ -105,8 +109,8 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await go(page, '', '.lanebtn');
     const lanes = await page.locator('.lanebtn').evaluateAll(b => b.map(x => ({ id: x.dataset.id, off: x.disabled, t: x.textContent })));
     ok(lanes.map(l => l.id).join() === 'sales,revops,customer-success,marketing,chief-revenue-officer', 'lane order');
-    ok(lanes.filter(l => !l.off).map(l => l.id).join() === 'sales,revops,chief-revenue-officer', 'Sales leadership, RevOps and Chief Revenue Officer are open');
-    ok(lanes.filter(l => l.off).length === 2 && lanes.filter(l => l.off).every(l => /Later$/.test(l.t)), 'the other two lanes show Later');
+    ok(lanes.filter(l => !l.off).map(l => l.id).join() === 'sales,revops,customer-success,chief-revenue-officer', 'Sales leadership, RevOps, Customer success and Chief Revenue Officer are open');
+    ok(lanes.filter(l => l.off).length === 1 && lanes.filter(l => l.off).every(l => /Later$/.test(l.t)), 'the Marketing lane shows Later');
     await go(page, '#lane-marketing', '.lanebtn'); ok(await page.locator('.secrow').count() === 0, 'route to a Later lane falls back to the lane picker');
     await go(page, '#lane-sales', '.secrow');
     ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'sales-qualification,sales-methodology,sales-forecasting,sales-forecast-call,sales-strategy,sales-capacity,sales-capacity-plan,sales-comp,sales-comp-plan,sales-deal-reviews,sales-chief-sales-officer', 'sales sections and ids (Phase 1 and 2a)');
@@ -116,12 +120,16 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'revops-lifecycle,revops-routing,revops-crm,revops-attribution,revops-attribution-puzzle,revops-stack,revops-planning,revops-deal-desk,revops-drills', 'RevOps sections and ids (Phase 2b)');
     ok(await page.locator('.planrow').count() === 0 && !(BANK.planned.revops || []).length, 'the RevOps lane has no planned topics left');
     ok(await page.locator('a.itemrow[href="#run-rtn-4"]').count() === 1 && await page.locator('a.itemrow[href="#drills-revops"]').count() === 1, 'RevOps lists the attribution puzzle and the drills');
+    await go(page, '#lane-customer-success', '.secrow');
+    ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'customer-success-onboarding,customer-success-health,customer-success-renewals,customer-success-churn,customer-success-qbr,customer-success-coverage,customer-success-retention-sim,customer-success-chief-customer-officer', 'Customer success sections and ids (Phase 3a)');
+    ok(await page.locator('.planrow').count() === 0 && !(BANK.planned['customer-success'] || []).length, 'the Customer success lane has no planned topics left');
+    ok(await page.locator('a.itemrow[href="#run-rtn-5"]').count() === 1, 'Customer success lists the retention sim');
     await go(page, '#lane-sales', '.secrow');
     await go(page, '#lane-chief-revenue-officer', '.secrow');
     ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'chief-revenue-officer-cadence,chief-revenue-officer-forecast-call', 'Chief Revenue Officer sections and ids');
     ok(await page.locator('a.itemrow[href="#run-rtn-1"]').count() === 1, 'the forecast call is listed in the Chief Revenue Officer lane');
     // deck shapes
-    for (const [id, n] of [['fc1', [6, 15, 12]], ['rc1', [5, 12, 10]], ['qf1', [6, 15, 12]], ['sm1', [5, 12, 10]], ['ss1', [5, 12, 10]], ['tq1', [6, 15, 12]], ['ic1', [5, 12, 10]], ['dv1', [5, 12, 10]], ['ld1', [4, 10, 8]], ['lf1', [5, 12, 10]], ['lr1', [4, 10, 8]], ['dm1', [5, 12, 10]], ['mt1', [4, 10, 8]], ['ts1', [5, 12, 10]], ['ap1', [4, 10, 8]], ['dd1', [5, 12, 10]]]) { const d = BANK.decks.find(x => x.id === id); ok(d.lessons.length === n[0] && d.questions.length === n[1] && d.cards.length === n[2], 'deck ' + id + ' has the approved shape ' + n.join('/')); }
+    for (const [id, n] of [['fc1', [6, 15, 12]], ['rc1', [5, 12, 10]], ['qf1', [6, 15, 12]], ['sm1', [5, 12, 10]], ['ss1', [5, 12, 10]], ['tq1', [6, 15, 12]], ['ic1', [5, 12, 10]], ['dv1', [5, 12, 10]], ['ld1', [4, 10, 8]], ['lf1', [5, 12, 10]], ['lr1', [4, 10, 8]], ['dm1', [5, 12, 10]], ['mt1', [4, 10, 8]], ['ts1', [5, 12, 10]], ['ap1', [4, 10, 8]], ['dd1', [5, 12, 10]], ['ob1', [5, 12, 10]], ['hs1', [5, 12, 10]], ['rn1', [5, 12, 10]], ['ch1', [5, 12, 10]], ['qb1', [4, 10, 8]], ['cv1', [5, 12, 10]], ['cc1', [4, 10, 8]]]) { const d = BANK.decks.find(x => x.id === id); ok(d.lessons.length === n[0] && d.questions.length === n[1] && d.cards.length === n[2], 'deck ' + id + ' has the approved shape ' + n.join('/')); }
     // level filter: C-level only hides Director-only items and the sim (Director, VP)
     await go(page, '#deck-fc1', '.itemrow');
     await act(page, 'level', 'director'); await act(page, 'level', 'vp');
@@ -151,7 +159,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
       }
     }
     const nq = BANK.decks.reduce((a, d) => a + d.questions.length, 0);
-    ok(total === nq && right === nq && nq === 193, 'every keyed answer is marked Right (' + right + ' of ' + total + ', expected 193)');
+    ok(total === nq && right === nq && nq === 273, 'every keyed answer is marked Right (' + right + ' of ' + total + ', expected 273)');
     // a wrong pick shows its whyNot
     await go(page, '#lesson-fc1-1', '.opt'); await page.reload(); await page.waitForSelector('.opt');
     const q1 = FC1.questions[0], wrong = (q1.answer + 1) % 4;
@@ -295,6 +303,33 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await ctx.close();
   }
 
+  // ---- 3d. the retention sim
+  {
+    const { ctx, page } = await newPage();
+    const run = async plan => { await go(page, '', '.lanebtn'); await go(page, '#run-rtn-5', '[data-act="rt-step"]');
+      await page.evaluate(p => window.__rr.rt.put('game', { ts: Date.now(), rv: 1, plan: p }), plan); await page.reload(); await page.waitForSelector('[data-act="rt-submit"]');
+      await act(page, 'rt-submit'); await page.waitForSelector('#rt-score'); return (await page.locator('#rt-score .v').first().textContent()).trim(); };
+    for (const k of ['best', 'none', 'everyone', 'full', 'entOnly']) { const s = await run(RE_REFS[k].plan); const want = RE.score(RE.play(RED, RE_REFS[k].plan), REB.v0, REB.vb).toFixed(1);
+      ok(s === want && want === REB.ref.find(x => x.k === k).score.toFixed(1), 'retention: the ' + k + ' plan scores ' + s + ' through the page (engine ' + want + ')'); }
+    await run(RE_REFS.full.plan);
+    const qs = await page.locator('#rt-quarters tbody tr').evaluateAll(r => r.map(x => Array.from(x.children).slice(1).map(c => +c.textContent.replace(/[$,]/g, ''))));
+    const P = RE.play(RED, RE_REFS.full.plan), B = RE.play(RED, RE_REFS.best.plan);
+    ok(qs.length === RED.quarters && qs.every((q, i) => q[0] === Math.round(P.quarters[i].arr) && q[1] === Math.round(B.quarters[i].arr)), 'retention: the quarter table equals the engine for both plans');
+    ok((await page.locator('#rt-compare tbody tr').count()) === REB.ref.length + 1, 'retention: the comparison lists every reference plan and yours');
+    const rtTxt = await page.locator('main').textContent();
+    ok(REB.lesson.every(p => rtTxt.indexOf(p) !== -1) && !BARE(rtTxt), 'retention: debrief shows every lesson paragraph, no bare acronym');
+    ok((await page.locator('#rt-score .v').nth(3).textContent()).trim() === '100.0', 'retention: best so far keeps the higher score');
+    await go(page, '', '.lanebtn'); await go(page, '#run-rtn-5', '[data-act="rt-step"]');
+    await page.evaluate(p => window.__rr.rt.put('game', { ts: Date.now(), rv: 1, plan: p }), RE.NONE(RED)); await page.reload(); await page.waitForSelector('[data-act="rt-step"]');
+    const ent = RED.segments[0];
+    for (let i = 0; i < ent.maxCsm + 2; i++) { const b = page.locator('[data-act="rt-step"][data-s="' + ent.id + '"][data-d="1"]'); if (await b.isEnabled()) await b.click(); }
+    ok((await page.locator('#rt-' + ent.id).textContent()).trim() === String(ent.maxCsm) && !(await page.locator('[data-act="rt-step"][data-s="' + ent.id + '"][data-d="1"]').isEnabled()), 'retention: the stepper stops at the maximum');
+    ok(await page.locator('[data-act="rt-step"][data-s="mid"][data-d="-1"]').isDisabled(), 'retention: the stepper cannot go below zero');
+    await page.locator('[data-act="rt-prog"][data-id="1"]').click(); await page.reload(); await page.waitForSelector('[data-act="rt-step"]');
+    ok((await page.locator('#rt-' + ent.id).textContent()).trim() === String(ent.maxCsm) && await page.locator('[data-act="rt-prog"][data-id="1"]').getAttribute('aria-pressed') === 'true', 'retention: the draft plan survives a reload');
+    await ctx.close();
+  }
+
   // ---- 4. idle-write check (study-kit's method): a database that returns keys sorted; no writes once idle
   {
     const STORE = {};
@@ -315,13 +350,14 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await go(page, '#run-rtn-2', '[data-act="cp-step"]'); await page.locator('[data-act="cp-step"][data-q="0"][data-d="1"]').click();
     await go(page, '#run-rtn-3', '[data-act="cm-pick"]'); await page.locator('[data-act="cm-pick"][data-k="mix"][data-id="50"]').click();
     await go(page, '#run-rtn-4', '[data-act="at-pred"]'); await page.locator('[data-act="at-pred"][data-m="first"][data-c="paid"]').click();
+    await go(page, '#run-rtn-5', '[data-act="rt-step"]'); await page.locator('[data-act="rt-step"][data-s="ent"][data-d="1"]').click();
     await go(page, '#drill-rtd-2', '#drill-text'); await page.fill('#drill-text', 'One source drove the growth.'); await act(page, 'drill-save');
     await go(page, '#run-rtn-1', '[data-act="fc-start"]'); await act(page, 'fc-start'); await page.waitForSelector('.deal'); await act(page, 'fc-reps'); await act(page, 'fc-lock'); await page.waitForSelector('.deal');
     await page.waitForTimeout(5000);
     const n = await page.evaluate(() => Object.assign({}, window.__sets));
     await page.waitForTimeout(3000);
     const n2 = await page.evaluate(() => Object.assign({}, window.__sets));
-    for (const doc of ['prefs', 'decks', 'fc', 'cp', 'cm', 'at', 'dr']) ok((n['data/users/u_loop/' + doc] || 0) >= 1, 'idle-write: ' + doc + ' document written (' + JSON.stringify(n) + ')');
+    for (const doc of ['prefs', 'decks', 'fc', 'cp', 'cm', 'at', 'dr', 'rt']) ok((n['data/users/u_loop/' + doc] || 0) >= 1, 'idle-write: ' + doc + ' document written (' + JSON.stringify(n) + ')');
     ok(JSON.stringify(n2) === JSON.stringify(n), 'idle-write: no further writes once idle (' + JSON.stringify(n) + ' then ' + JSON.stringify(n2) + ')');
     ok(!n['data/users/u_loop/craft'] && !n['data/users/u_loop/sims'], 'idle-write: empty Craft and Simulations documents are never written');
     const docs = await page.evaluate(() => window.__docs);
@@ -329,6 +365,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(docs['data/users/u_loop/fc'].fc.game.calls.length === 1, 'idle-write: the run in progress is saved after call 1');
     ok(docs['data/users/u_loop/cp'].cp.game.hires.join() === '1,0,0,0' && docs['data/users/u_loop/cm'].cm.game.plan.mix === '50', 'idle-write: the capacity and comp drafts are saved');
     ok(docs['data/users/u_loop/at'].at.game.predict.first === 'paid' && docs['data/users/u_loop/dr'].dr['RTD-2'].text === 'One source drove the growth.', 'idle-write: the attribution draft and a drill answer are saved');
+    ok(docs['data/users/u_loop/rt'].rt.game.plan.ent === 1, 'idle-write: the retention draft is saved');
     // a second device: the stored copy loads, and loading it writes nothing
     await page.evaluate(() => localStorage.clear()); await page.goto(URL + '#run-rtn-1'); await page.reload(); await page.waitForSelector('.deal'); await page.waitForTimeout(3000);
     ok(/Call 2 of/.test(await page.locator('.playtop .meta').textContent()), 'second device: the run in progress comes from the account');

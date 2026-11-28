@@ -37,8 +37,14 @@ Revenue study app: sales leadership (including Chief Sales Officer), revenue ope
 - Going Concern's `#deck-contract` covers contractor work, not sales contracts, so the deal desk deck links `#deck-o2c`, `#deck-pricing` and `#deck-revrec` only.
 - Blind check record: `docs/blind-check-phase2b.md`.
 
+## Content (Phase 3a, Draft): the Customer success lane
+- Decks (outline `claude/run-rate-phase3-proposal.md`, approved Nov 28): `content/ob1.js` onboarding and time to value; `hs1.js` health scores; `rn1.js` renewals and expansion; `ch1.js` churn analysis; `qb1.js` QBRs and executive engagement; `cv1.js` CS coverage models and team design; `cc1.js` the Chief Customer Officer. Numbers from `math/numbers.js` group `cs`.
+- The retention sim RTN-5 (`#run-rtn-5`): data `data/retention.json`, engine `math/retention.js`, twin `math/retention.py` (closed-form base, cohort products). Choose CSMs per segment and the onboarding program; all 616 plans are compared quarter by quarter on every build. Score: 100 × (value − value of doing nothing) ÷ (best value − that), value = ARR after quarter 8 − cost. The best plan (ent 2, mid 3, smb 0, program on) is unique.
+- Saved document: `rt` (draft, last, best).
+- Blind check record: `docs/blind-check-phase3a.md`.
+
 ## Build and test
 ```sh
 node build.js        # build/index.html (runs the JS/Python cross-check, under a second)
-node test.js         # Playwright: every screen at 360/390/414 px in light and dark, decks, keyed answers, all four sims' runs against their engines, drills, level filter, confirm dialog, idle-write check
+node test.js         # Playwright: every screen at 360/390/414 px in light and dark, decks, keyed answers, all five sims' runs against their engines, drills, level filter, confirm dialog, idle-write check
 ```
