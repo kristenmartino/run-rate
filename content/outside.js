@@ -23,5 +23,19 @@ module.exports = {
   'dr-sav-20': ['Dry Run: Key account or strategic account? (SAV-20)', DR + '#dk-sav-20'],
   'gc-gtm': ['Going Concern: Go-to-market deck (motions and channels)', GC + '#deck-gtm'],
   'gc-negotiate': ['Going Concern: Negotiation deck (sales negotiation)', GC + '#deck-negotiate'],
-  'gc-revrec': ['Going Concern: Revenue recognition deck (including capitalized sales commissions)', GC + '#deck-revrec']
+  'gc-revrec': ['Going Concern: Revenue recognition deck (including capitalized sales commissions)', GC + '#deck-revrec'],
+  // Phase 2b (checked Nov 28, 2026): Dry Run card ids in decks/decks.json (dbe6654) with its #dk-(at|fn)-NN route and its
+  // story prompts B-123..128 in story/room.py with the #st-b-NNN route (app/index.html line 638); Going Concern deck keys
+  // o2c and pricing in its published-ids.json (a8707ae). Its contract deck covers contractor work (rate math, classification,
+  // payroll taxes; tools/decks.py), not sales contracts, so the deal desk deck does not link it.
+  'dr-at-01': ['Dry Run: GA4\'s attribution models (AT-01)', DR + '#dk-at-01'],
+  'dr-at-05': ['Dry Run: The retired rule-based models (AT-05)', DR + '#dk-at-05'],
+  'dr-at-06': ['Dry Run: How data-driven credit is assigned (AT-06)', DR + '#dk-at-06'],
+  'dr-fn-05': ['Dry Run: Average sales cycle length (FN-05)', DR + '#dk-fn-05'],
+  'dr-b-125': ['Dry Run: Story prompt B-125, a revenue metric you owned', DR + '#st-b-125'],
+  'dr-b-127': ['Dry Run: Story prompt B-127, two systems that did not agree', DR + '#st-b-127'],
+  'dr-b-128': ['Dry Run: Story prompt B-128, changing a commercial leader\'s mind', DR + '#st-b-128'],
+  'dr-b-124': ['Dry Run: Story prompt B-124, recommending what sales or finance did not want to hear', DR + '#st-b-124'],
+  'gc-o2c': ['Going Concern: Order-to-cash deck (quote and contract, billing, receivables, collections, renewals)', GC + '#deck-o2c'],
+  'gc-pricing': ['Going Concern: Pricing deck (approaches, value metrics, tiers, price tests)', GC + '#deck-pricing']
 };

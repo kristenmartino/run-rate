@@ -1,0 +1,890 @@
+{
+ "company": "Halyard Analytics",
+ "note": "Fictional. Twenty closed-won opportunities from last year with every recorded marketing and sales touch. Days count back from the close date. The lead touch is the one that created the contact; the opportunity touch is the one after which sales opened the opportunity. In the data, lead and opp are 0-based positions in touches (0 is the first touch); the page marks them L and O.",
+ "halfLifeDays": 7,
+ "channels": [
+  {
+   "id": "paid",
+   "label": "Paid search"
+  },
+  {
+   "id": "organic",
+   "label": "Organic search"
+  },
+  {
+   "id": "events",
+   "label": "Events"
+  },
+  {
+   "id": "webinar",
+   "label": "Webinars"
+  },
+  {
+   "id": "email",
+   "label": "Email nurture"
+  },
+  {
+   "id": "outbound",
+   "label": "Outbound (SDR)"
+  }
+ ],
+ "models": [
+  {
+   "id": "first",
+   "label": "First touch"
+  },
+  {
+   "id": "last",
+   "label": "Last touch"
+  },
+  {
+   "id": "linear",
+   "label": "Linear"
+  },
+  {
+   "id": "u",
+   "label": "U-shaped"
+  },
+  {
+   "id": "w",
+   "label": "W-shaped"
+  },
+  {
+   "id": "decay",
+   "label": "Time decay"
+  }
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "text": "The Chief Marketing Officer (CMO) is setting next year's awareness budget and asks which channels introduce Halyard to accounts that had never heard of it.",
+   "answer": "first"
+  },
+  {
+   "id": "q2",
+   "text": "Marketing operations wants credit for the channel that first introduced each account and for the one that turned an anonymous visitor into a known contact, with a little left for everything else.",
+   "answer": "u"
+  },
+  {
+   "id": "q3",
+   "text": "The Chief Revenue Officer (CRO) wants credit to follow the three moments the funnel depends on: the first touch, the touch that created the lead, and the touch that led to the opportunity.",
+   "answer": "w"
+  },
+  {
+   "id": "q4",
+   "text": "Field marketing asks which programs help deals cross the line in the last weeks before signature.",
+   "answer": "decay"
+  },
+  {
+   "id": "q5",
+   "text": "Before anyone argues about weights, the analyst wants a first look in which every recorded touch counts the same.",
+   "answer": "linear"
+  }
+ ],
+ "points": {
+  "predict": 10,
+  "pick": 8
+ },
+ "opps": [
+  {
+   "id": "O01",
+   "account": "Arbor Freight",
+   "amount": 120000,
+   "lead": 3,
+   "opp": 5,
+   "touches": [
+    [
+     "paid",
+     100
+    ],
+    [
+     "organic",
+     86
+    ],
+    [
+     "organic",
+     72
+    ],
+    [
+     "webinar",
+     58
+    ],
+    [
+     "organic",
+     44
+    ],
+    [
+     "outbound",
+     30
+    ],
+    [
+     "email",
+     3
+    ],
+    [
+     "events",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "O02",
+   "account": "Bellwether Health",
+   "amount": 45000,
+   "lead": 3,
+   "opp": 5,
+   "touches": [
+    [
+     "paid",
+     107
+    ],
+    [
+     "organic",
+     93
+    ],
+    [
+     "organic",
+     78
+    ],
+    [
+     "webinar",
+     64
+    ],
+    [
+     "organic",
+     49
+    ],
+    [
+     "outbound",
+     35
+    ],
+    [
+     "email",
+     5
+    ],
+    [
+     "events",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "O03",
+   "account": "Cobalt Mining",
+   "amount": 80000,
+   "lead": 2,
+   "opp": 4,
+   "touches": [
+    [
+     "organic",
+     114
+    ],
+    [
+     "organic",
+     96
+    ],
+    [
+     "webinar",
+     77
+    ],
+    [
+     "organic",
+     58
+    ],
+    [
+     "outbound",
+     40
+    ],
+    [
+     "email",
+     5
+    ],
+    [
+     "email",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "O04",
+   "account": "Dalton Bank",
+   "amount": 60000,
+   "lead": 2,
+   "opp": 3,
+   "touches": [
+    [
+     "paid",
+     121
+    ],
+    [
+     "organic",
+     91
+    ],
+    [
+     "paid",
+     60
+    ],
+    [
+     "outbound",
+     30
+    ],
+    [
+     "email",
+     6
+    ],
+    [
+     "email",
+     4
+    ],
+    [
+     "events",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "O05",
+   "account": "Evergreen Retail",
+   "amount": 150000,
+   "lead": 3,
+   "opp": 5,
+   "touches": [
+    [
+     "events",
+     128
+    ],
+    [
+     "organic",
+     109
+    ],
+    [
+     "organic",
+     91
+    ],
+    [
+     "webinar",
+     72
+    ],
+    [
+     "organic",
+     54
+    ],
+    [
+     "events",
+     35
+    ],
+    [
+     "email",
+     4
+    ],
+    [
+     "events",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "O06",
+   "account": "Fairhaven Labs",
+   "amount": 35000,
+   "lead": 3,
+   "opp": 5,
+   "touches": [
+    [
+     "paid",
+     105
+    ],
+    [
+     "organic",
+     92
+    ],
+    [
+     "organic",
+     79
+    ],
+    [
+     "webinar",
+     66
+    ],
+    [
+     "organic",
+     53
+    ],
+    [
+     "outbound",
+     40
+    ],
+    [
+     "email",
+     6
+    ],
+    [
+     "outbound",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "O07",
+   "account": "Garnet Insurance",
+   "amount": 95000,
+   "lead": 2,
+   "opp": 4,
+   "touches": [
+    [
+     "organic",
+     112
+    ],
+    [
+     "organic",
+     92
+    ],
+    [
+     "organic",
+     71
+    ],
+    [
+     "organic",
+     50
+    ],
+    [
+     "outbound",
+     30
+    ],
+    [
+     "email",
+     5
+    ],
+    [
+     "email",
+     3
+    ],
+    [
+     "events",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "O08",
+   "account": "Halcyon Shipping",
+   "amount": 55000,
+   "lead": 3,
+   "opp": 5,
+   "touches": [
+    [
+     "paid",
+     119
+    ],
+    [
+     "organic",
+     102
+    ],
+    [
+     "organic",
+     85
+    ],
+    [
+     "webinar",
+     69
+    ],
+    [
+     "organic",
+     52
+    ],
+    [
+     "webinar",
+     35
+    ],
+    [
+     "email",
+     7
+    ],
+    [
+     "email",
+     5
+    ],
+    [
+     "email",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "O09",
+   "account": "Ironwood Energy",
+   "amount": 110000,
+   "lead": 2,
+   "opp": 3,
+   "touches": [
+    [
+     "outbound",
+     126
+    ],
+    [
+     "organic",
+     97
+    ],
+    [
+     "events",
+     69
+    ],
+    [
+     "outbound",
+     40
+    ],
+    [
+     "email",
+     7
+    ],
+    [
+     "email",
+     5
+    ],
+    [
+     "events",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "O10",
+   "account": "Jasper Academies",
+   "amount": 70000,
+   "lead": 2,
+   "opp": 4,
+   "touches": [
+    [
+     "paid",
+     103
+    ],
+    [
+     "organic",
+     85
+    ],
+    [
+     "webinar",
+     66
+    ],
+    [
+     "organic",
+     48
+    ],
+    [
+     "outbound",
+     30
+    ],
+    [
+     "email",
+     6
+    ],
+    [
+     "email",
+     4
+    ],
+    [
+     "events",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "O11",
+   "account": "Kittiwake Media",
+   "amount": 40000,
+   "lead": 3,
+   "opp": 5,
+   "touches": [
+    [
+     "organic",
+     110
+    ],
+    [
+     "organic",
+     95
+    ],
+    [
+     "organic",
+     80
+    ],
+    [
+     "webinar",
+     65
+    ],
+    [
+     "organic",
+     50
+    ],
+    [
+     "outbound",
+     35
+    ],
+    [
+     "email",
+     4
+    ],
+    [
+     "email",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "O12",
+   "account": "Larkspur Foods",
+   "amount": 130000,
+   "lead": 2,
+   "opp": 4,
+   "touches": [
+    [
+     "events",
+     117
+    ],
+    [
+     "organic",
+     98
+    ],
+    [
+     "email",
+     78
+    ],
+    [
+     "organic",
+     59
+    ],
+    [
+     "outbound",
+     40
+    ],
+    [
+     "email",
+     8
+    ],
+    [
+     "email",
+     6
+    ],
+    [
+     "events",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "O13",
+   "account": "Meridian Telecom",
+   "amount": 65000,
+   "lead": 2,
+   "opp": 4,
+   "touches": [
+    [
+     "paid",
+     124
+    ],
+    [
+     "organic",
+     100
+    ],
+    [
+     "webinar",
+     77
+    ],
+    [
+     "organic",
+     54
+    ],
+    [
+     "outbound",
+     30
+    ],
+    [
+     "email",
+     3
+    ],
+    [
+     "events",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "O14",
+   "account": "Northgate Realty",
+   "amount": 50000,
+   "lead": 3,
+   "opp": 5,
+   "touches": [
+    [
+     "organic",
+     101
+    ],
+    [
+     "organic",
+     88
+    ],
+    [
+     "organic",
+     75
+    ],
+    [
+     "paid",
+     61
+    ],
+    [
+     "organic",
+     48
+    ],
+    [
+     "events",
+     35
+    ],
+    [
+     "email",
+     7
+    ],
+    [
+     "email",
+     5
+    ],
+    [
+     "outbound",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "O15",
+   "account": "Oakline Travel",
+   "amount": 85000,
+   "lead": 2,
+   "opp": 3,
+   "touches": [
+    [
+     "paid",
+     108
+    ],
+    [
+     "organic",
+     85
+    ],
+    [
+     "webinar",
+     63
+    ],
+    [
+     "outbound",
+     40
+    ],
+    [
+     "email",
+     7
+    ],
+    [
+     "email",
+     5
+    ],
+    [
+     "events",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "O16",
+   "account": "Pinecrest Clinics",
+   "amount": 75000,
+   "lead": 2,
+   "opp": 4,
+   "touches": [
+    [
+     "events",
+     115
+    ],
+    [
+     "organic",
+     94
+    ],
+    [
+     "webinar",
+     72
+    ],
+    [
+     "organic",
+     51
+    ],
+    [
+     "outbound",
+     30
+    ],
+    [
+     "email",
+     6
+    ],
+    [
+     "email",
+     4
+    ],
+    [
+     "email",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "O17",
+   "account": "Quarry Tools",
+   "amount": 30000,
+   "lead": 3,
+   "opp": 5,
+   "touches": [
+    [
+     "paid",
+     122
+    ],
+    [
+     "organic",
+     105
+    ],
+    [
+     "organic",
+     87
+    ],
+    [
+     "organic",
+     70
+    ],
+    [
+     "organic",
+     52
+    ],
+    [
+     "outbound",
+     35
+    ],
+    [
+     "email",
+     4
+    ],
+    [
+     "events",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "O18",
+   "account": "Ridgeway Credit",
+   "amount": 100000,
+   "lead": 2,
+   "opp": 4,
+   "touches": [
+    [
+     "organic",
+     129
+    ],
+    [
+     "organic",
+     107
+    ],
+    [
+     "webinar",
+     84
+    ],
+    [
+     "organic",
+     62
+    ],
+    [
+     "events",
+     40
+    ],
+    [
+     "email",
+     8
+    ],
+    [
+     "email",
+     6
+    ],
+    [
+     "events",
+     3
+    ]
+   ]
+  },
+  {
+   "id": "O19",
+   "account": "Summit Utilities",
+   "amount": 90000,
+   "lead": 2,
+   "opp": 3,
+   "touches": [
+    [
+     "outbound",
+     106
+    ],
+    [
+     "organic",
+     81
+    ],
+    [
+     "webinar",
+     55
+    ],
+    [
+     "outbound",
+     30
+    ],
+    [
+     "email",
+     3
+    ],
+    [
+     "outbound",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "O20",
+   "account": "Tidewater Ports",
+   "amount": 60000,
+   "lead": 2,
+   "opp": 4,
+   "touches": [
+    [
+     "paid",
+     113
+    ],
+    [
+     "organic",
+     94
+    ],
+    [
+     "email",
+     74
+    ],
+    [
+     "organic",
+     54
+    ],
+    [
+     "outbound",
+     35
+    ],
+    [
+     "email",
+     7
+    ],
+    [
+     "email",
+     5
+    ],
+    [
+     "events",
+     2
+    ]
+   ]
+  }
+ ]
+}

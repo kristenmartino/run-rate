@@ -5,11 +5,13 @@
 //   two ways: an exhaustive search over a slice of the board (Python, every category choice) and no random plan beats it.
 //   capacity plan: all 2,401 hiring plans, quarter by quarter, and the four reference plans (Phase 2).
 //   comp plan: all 324 plans (cost of sales, pay for performance, budget test, score) and the best plan within budget.
+//   attribution puzzle: credit per model and channel, tops and margins; 600 seeded random answer sets and both references
+//   scored in both engines (Phase 2b).
 'use strict';
 const { execFileSync } = require('child_process');
 const path = require('path');
-const NJ = require('./numbers.js'), F = require('./forecast.js'), CP = require('./capacity.js'), CM = require('./comp.js');
-const DATA = require('../data/forecast.json'), CPD = require('../data/capacity.json'), CMD = require('../data/comp.json');
+const NJ = require('./numbers.js'), F = require('./forecast.js'), CP = require('./capacity.js'), CM = require('./comp.js'), AT = require('./attribution.js');
+const DATA = require('../data/forecast.json'), CPD = require('../data/capacity.json'), CMD = require('../data/comp.json'), ATD = require('../data/attribution.json');
 
 function py(file, input, args) { return JSON.parse(execFileSync('python3', ['-I', path.join(__dirname, file)].concat(args || []), { input: input || '', maxBuffer: 1 << 28, timeout: 600000 }).toString()); }
 
@@ -82,7 +84,25 @@ function check(usedFormats) {
     if (Math.abs(a.atQuota - CMD.ote) > 1e-6) errs.push('comp plan ' + JSON.stringify(p) + ' does not pay OTE at 100% of quota'); });
   n++; if (JSON.stringify(mRefs.best.plan) !== JSON.stringify(MR.bestPlan)) errs.push('comp: best plan differs: JS ' + JSON.stringify(mRefs.best.plan) + ' vs Python ' + JSON.stringify(MR.bestPlan));
   if (mRefs.beat) errs.push('comp: ' + mRefs.beat + ' plans score above 100');
-  return { errs, n, forecast: { refs, randomFull: full, slice: R.slice }, capacity: cRefs, comp: mRefs };
+  // ---- attribution puzzle (RTN-4): credit in both engines; 600 random answer sets and the references scored in both
+  const av = AT.validate(ATD); if (av.length) errs.push('attribution data: ' + av.join('; '));
+  const AC = AT.credit(ATD), aRefs = AT.refs(ATD), chs = ATD.channels.map(c => c.id);
+  let aseed = 7; const arnd = () => (aseed = (aseed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const aAns = [];
+  for (let k = 0; k < 600; k++) { const a = { predict: {}, pick: {} };
+    for (const m of AT.MODELS) if (arnd() < 0.9) a.predict[m] = chs[Math.floor(arnd() * chs.length)];
+    for (const q of ATD.questions) if (arnd() < 0.9) a.pick[q.id] = AT.MODELS[Math.floor(arnd() * AT.MODELS.length)];
+    aAns.push(a); }
+  aAns.push(aRefs.best.ans, aRefs.lastAll.ans);
+  const AR = py('attribution.py', JSON.stringify(aAns));
+  n++; if (Math.abs(AR.total - AC.total) > 1e-9) errs.push('attribution: totals differ');
+  for (const m of AT.MODELS) { const a = AC.models[m], b = AR.models[m];
+    for (const c of chs) { n++; if (Math.abs(a.credit[c] - b.credit[c]) > 1e-6) errs.push('attribution ' + m + ' ' + c + ': JS ' + a.credit[c] + ' vs Python ' + b.credit[c]); }
+    n += 2; if (a.top !== b.top || Math.abs(a.margin - b.margin) > 1e-12) errs.push('attribution ' + m + ': top or margin differs (JS ' + a.top + ', Python ' + b.top + ')');
+    const sum = chs.reduce((t, c) => t + a.credit[c], 0); n++; if (Math.abs(sum - AC.total) > 1e-6) errs.push('attribution ' + m + ': credit does not add up to revenue'); }
+  aAns.forEach((a, i) => { n++; const s = AT.score(ATD, AC, a).score; if (s !== AR.scores[i]) errs.push('attribution answer set ' + i + ': JS ' + s + ' vs Python ' + AR.scores[i]); });
+  if (aRefs.best.score !== aRefs.best.max) errs.push('attribution: the all-right answer set does not score the maximum');
+  return { errs, n, forecast: { refs, randomFull: full, slice: R.slice }, capacity: cRefs, comp: mRefs, attribution: { credit: AC, refs: aRefs } };
 }
 module.exports = { check };
 if (require.main === module) { const r = check(); console.log(r.errs.length ? r.errs.join('\n') : 'ok, ' + r.n + ' values'); }

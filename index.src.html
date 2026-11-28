@@ -76,14 +76,15 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
 <script>__FC_ENGINE__</script>
 <script>__CP_ENGINE__</script>
 <script>__CM_ENGINE__</script>
+<script>__AT_ENGINE__</script>
 <script>
 (function () {
   'use strict';
-  const K = window.StudyKit, FE = window.ForecastEngine, CE = window.CapacityEngine, ME = window.CompEngine, app = document.getElementById('app');
+  const K = window.StudyKit, FE = window.ForecastEngine, CE = window.CapacityEngine, ME = window.CompEngine, AE = window.AttributionEngine, app = document.getElementById('app');
   const APP = 'run-rate';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }[c]));
   const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-  const LANES = BANK.lanes, SECTIONS = BANK.sections, PLANNED = BANK.planned, DECKS = BANK.decks, FCB = BANK.forecast, FD = FCB.data, CPB = BANK.capacity, CPD = CPB.data, CMB = BANK.comp, CMD = CMB.data;
+  const LANES = BANK.lanes, SECTIONS = BANK.sections, PLANNED = BANK.planned, DECKS = BANK.decks, FCB = BANK.forecast, FD = FCB.data, CPB = BANK.capacity, CPD = CPB.data, CMB = BANK.comp, CMD = CMB.data, ATB = BANK.attribution, ATD = ATB.data, DRILLS = BANK.drills;
   const laneById = id => LANES.find(l => l.id === id);
   const deckById = id => DECKS.find(d => d.id === id);
   const QS = {}, LESSONS = {}, CARDS = {};
@@ -92,7 +93,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
   let SCREEN = 'home', VIEW = {}, SAMPLE = null;
 
   // ---- stores (study-kit's save helper): prefs, deck progress, the forecast call
-  const status = () => { for (const [id, s] of [['prefs-saved', prefs], ['deck-saved', decks], ['fc-saved', fc], ['cp-saved', cp], ['cm-saved', cm]]) { const el = document.getElementById(id); if (el && s) el.textContent = s.statusText(); } };
+  const status = () => { for (const [id, s] of [['prefs-saved', prefs], ['deck-saved', decks], ['fc-saved', fc], ['cp-saved', cp], ['cm-saved', cm], ['at-saved', at], ['dr-saved', dr]]) { const el = document.getElementById(id); if (el && s) el.textContent = s.statusText(); } };
   const keep = ok => x => { const o = {}; if (!x || typeof x !== 'object') return o; for (const k in x) if (ok(k) && x[k] && typeof x[k] === 'object' && typeof x[k].ts === 'number') o[k] = JSON.parse(JSON.stringify(x[k])); return o; };
   const prefs = K.save.createStore({ localKey: APP + ':prefs:v1', doc: 'prefs', field: 'prefs', normalize: keep(k => k === 'lane' || k === 'levels'),
     onRemote() { if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
@@ -106,7 +107,13 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     onRemote() { if (SCREEN === 'cp' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
   const cm = K.save.createStore({ localKey: APP + ':cm:v1', doc: 'cm', field: 'cm', normalize: keep(k => /^(game|last|best)$/.test(k)),
     onRemote() { if (SCREEN === 'cm' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
-  prefs.loadLocal(); decks.loadLocal(); fc.loadLocal(); cp.loadLocal(); cm.loadLocal();
+  // The attribution puzzle: the draft answers ('game'), the last submitted answers and the best score.
+  const at = K.save.createStore({ localKey: APP + ':at:v1', doc: 'at', field: 'at', normalize: keep(k => /^(game|last|best)$/.test(k)),
+    onRemote() { if (SCREEN === 'at' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
+  // Drills: per drill id, the saved answer, whether the model answer was opened, and the self-score on each rubric line.
+  const dr = K.save.createStore({ localKey: APP + ':dr:v1', doc: 'dr', field: 'dr', normalize: keep(k => /^RTD-\d+$/.test(k)),
+    onRemote() { if (SCREEN === 'drill' || SCREEN === 'drills' || SCREEN === 'lane') host.keepScroll(); }, onStatus: () => status() });
+  prefs.loadLocal(); decks.loadLocal(); fc.loadLocal(); cp.loadLocal(); cm.loadLocal(); at.loadLocal(); dr.loadLocal();
 
   // ---- theme (this device only)
   const THEME_KEY = APP + ':theme';
@@ -193,7 +200,8 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
         secs.map(s => { const d = s.kind === 'Deck' && deckById(s.deck), st = d && deckStats(d), sim = s.kind === 'Simulation' && SIMS[s.route], simOn = sim && showFor(sim.B);
           return '<div class="secrow" id="' + esc(l.id + '-' + s.id) + '"><div class="top"><b>' + esc(s.title) + '</b><span class="k">' + esc(s.kind) + '</span></div><div class="items">' +
             (d ? itemRow('#deck-' + d.id, d.title + ' deck', vis(d.lessons).length + ' lessons at your levels · ' + st.right + ' of ' + st.n + ' right', 'Draft')
-              : simOn ? itemRow(s.route, sim.B.title, sim.meta(), sim.B.status, sim.B.levels) : hiddenNote(1)) + '</div></div>'; }).join('') + '</div></section>' : '') +
+              : simOn ? itemRow(s.route, sim.B.title, sim.meta(), sim.B.status, sim.B.levels)
+              : s.kind === 'Drills' ? itemRow(s.route, s.title, drillMeta(), 'Draft') : hiddenNote(1)) + '</div></div>'; }).join('') + '</div></section>' : '') +
       (plan.length ? '<section aria-labelledby="pl-h"><div class="section-h"><h2 id="pl-h">Planned</h2><span class="hint">Not built yet</span></div><div class="card" style="padding-block:4px">' +
         plan.map(p => '<div class="secrow planrow"><div class="top"><b>' + esc(p.title) + '</b><span class="soon">Phase ' + p.phase + '</span></div><span class="k">' + esc(p.kind) + '</span></div>').join('') + '</div></section>' : '') +
       foot() + '</main>';
@@ -338,7 +346,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
   }
 
   // ---- Shared bits for the Phase 2a sims
-  const simBack = route => { const p = prefs.get('lane'); return p && laneById(p.v) && (SECTIONS[p.v] || []).some(s => s.route === route) ? p.v : 'sales'; };
+  const simBack = route => { const p = prefs.get('lane'), has = id => (SECTIONS[id] || []).some(s => s.route === route); if (p && laneById(p.v) && has(p.v)) return p.v; const l = LANES.find(x => x.active && has(x.id)); return l ? l.id : 'sales'; };
   const statRow = (id, rows) => '<div class="stat" id="' + id + '">' + rows.map(x => '<div><span class="v">' + esc(x[1]) + '</span><span class="l">' + esc(x[0]) + '</span></div>').join('') + '</div>';
   const pct = (x, k) => (100 * x).toFixed(k === undefined ? 2 : k) + '%';
   const readNext = B => '<h3 class="k">Read next</h3><ul>' + B.links.map(l => LESSONS[l[0]] ? '<li><a href="#lesson-' + esc(l[0]) + '">' + esc(l[1]) + '</a></li>' : '').join('') + B.outside.map(x => '<li><a href="' + esc(x[1]) + '" target="_blank" rel="noopener">' + esc(x[0]) + '</a></li>').join('') + '</ul>' +
@@ -416,7 +424,84 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       '<article class="card prose" style="display:grid;gap:10px"><h2 class="ttl" style="font-size:18px">What the numbers say</h2>' + CMB.lesson.map(p => '<p>' + esc(p) + '</p>').join('') + readNext(CMB) + '</article>' +
       '<div class="row"><button class="btn btn-primary" data-act="cm-again">Try another plan</button><a class="btn" href="#lane-' + esc(simBack('#run-rtn-3')) + '">Back to the lane</a></div>' + foot() + '</main>';
   }
-  const SIMS = { '#run-rtn-1': { B: FCB, meta: () => fcMeta() }, '#run-rtn-2': { B: CPB, meta: () => cpMeta() }, '#run-rtn-3': { B: CMB, meta: () => cmMeta() } };
+
+  // ---- The attribution puzzle (RTN-4, app-side engine math/attribution.js; Phase 2b, approved Nov 28)
+  const AT_RV = 1, atCur = v => v && v.rv === AT_RV ? v : undefined, AC = AE.credit(ATD);
+  const chName = id => (ATD.channels.find(c => c.id === id) || {}).label || id, mName = id => (ATD.models.find(m => m.id === id) || {}).label || id;
+  const atDraft = () => { const g = atCur(at.get('game')), o = { predict: {}, pick: {} };
+    if (g) { for (const m of AE.MODELS) if (g.predict && ATD.channels.some(c => c.id === g.predict[m])) o.predict[m] = g.predict[m];
+      for (const q of ATD.questions) if (g.pick && AE.MODELS.indexOf(g.pick[q.id]) !== -1) o.pick[q.id] = g.pick[q.id]; }
+    return o; };
+  const atMeta = () => { const b = atCur(at.get('best')); return ATD.opps.length + ' deals · 6 models' + (b ? ' · best ' + b.score : ''); };
+  const atLeft = o => AE.MODELS.filter(m => !o.predict[m]).length + ATD.questions.filter(q => !o.pick[q.id]).length;
+  const pathText = o => o.touches.map((t, i) => chName(t[0]) + ' ' + t[1] + 'd' + (i === o.lead ? ' (L)' : i === o.opp ? ' (O)' : '')).join(' → ');
+  function renderAt() {
+    const last = atCur(at.get('last'));
+    if (VIEW.debrief && last) return renderAtDebrief(last);
+    const o = atDraft(), ex = ATD.opps[0], left = atLeft(o);
+    app.innerHTML = host.header(ATB.title, 'lane', simBack('#run-rtn-4'), 'Back to the lane', 'Draft') + '<main class="wrap" style="display:grid;gap:12px">' + briefCard(ATB) +
+      '<section aria-labelledby="atx-h"><div class="section-h"><h2 id="atx-h">How the models split one deal</h2><span class="hint">' + esc(ex.account) + ' · ' + usd(ex.amount) + '</span></div><div class="card scroll" style="padding:4px 8px"><table class="t" id="at-example"><thead><tr><th>Touch</th><th>Days</th>' + AE.MODELS.map(m => '<th>' + esc(mName(m)) + '</th>').join('') + '</tr></thead><tbody>' +
+      ex.touches.map((t, i) => '<tr><td>' + esc(chName(t[0])) + (i === ex.lead ? ' <span class="k">L</span>' : i === ex.opp ? ' <span class="k">O</span>' : '') + '</td><td>' + t[1] + '</td>' + AE.MODELS.map(m => '<td>' + pct(AE.shares(ATD, ex, m)[i], 0) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div></section>' +
+      '<section aria-labelledby="atd-h"><div class="section-h"><h2 id="atd-h">The ' + ATD.opps.length + ' deals</h2><span class="hint">Days before close · L lead · O opportunity</span></div><div class="card" id="at-deals" style="display:grid;gap:10px">' +
+      ATD.opps.map(x => '<div class="dealpath"><b>' + esc(x.account) + '</b> · ' + usd(x.amount) + '<p class="note" style="margin:2px 0 0">' + esc(pathText(x)) + '</p></div>').join('') + '</div></section>' +
+      '<section aria-labelledby="atp-h" style="display:grid;gap:10px"><div class="section-h"><h2 id="atp-h">1. Predict the top channel</h2><span class="hint">' + ATD.points.predict + ' points each</span></div>' +
+      AE.MODELS.map(m => '<div class="card" style="display:grid;gap:8px"><h3 class="ttl" style="font-size:16px">' + esc(mName(m)) + '</h3><div class="choices" role="group" aria-label="' + esc(mName(m)) + '">' +
+        ATD.channels.map(c => '<button class="tog" data-act="at-pred" data-m="' + m + '" data-c="' + c.id + '" aria-pressed="' + (o.predict[m] === c.id) + '">' + esc(c.label) + '</button>').join('') + '</div></div>').join('') + '</section>' +
+      '<section aria-labelledby="atq-h" style="display:grid;gap:10px"><div class="section-h"><h2 id="atq-h">2. Pick the model for each question</h2><span class="hint">' + ATD.points.pick + ' points each</span></div>' +
+      ATD.questions.map((q, i) => '<div class="card" style="display:grid;gap:8px"><p><b>' + (i + 1) + '.</b> ' + esc(q.text) + '</p><div class="choices" role="group" aria-label="Question ' + (i + 1) + '">' +
+        AE.MODELS.map(m => '<button class="tog" data-act="at-pick" data-q="' + q.id + '" data-m="' + m + '" aria-pressed="' + (o.pick[q.id] === m) + '">' + esc(mName(m)) + '</button>').join('') + '</div></div>').join('') + '</section>' +
+      '<section class="card" style="display:grid;gap:8px"><p class="left" id="at-left">' + (left ? left + ' answer' + (left === 1 ? '' : 's') + ' still to give.' : 'Every answer is given.') + '</p>' +
+      '<div class="row"><button class="btn btn-primary" data-act="at-submit">Submit and see the credit</button>' + (last ? '<button class="btn" data-act="at-debrief">Last answers\' debrief</button>' : '') + '</div><p class="note" id="at-saved">' + esc(at.statusText()) + '</p></section>' + foot() + '</main>';
+  }
+  function renderAtDebrief(last) {
+    const r = AE.score(ATD, AC, last), best = atCur(at.get('best')), T = AC.total;
+    const nP = r.predict.filter(x => x.ok).length, nK = r.pick.filter(x => x.ok).length;
+    app.innerHTML = host.header('Debrief · ' + ATB.title, 'lane', simBack('#run-rtn-4'), 'Back to the lane', r.score + ' of ' + r.max) + '<main class="wrap" style="display:grid;gap:12px">' +
+      '<section class="card" style="display:grid;gap:10px"><div class="row">' + draftChip(ATB) + '</div>' + statRow('at-score', [['Your score', r.score + ' / ' + r.max], ['Predictions right', nP + ' of ' + r.predict.length], ['Models picked right', nK + ' of ' + r.pick.length], ['Your best so far', best ? String(best.score) : '—']]) + '</section>' +
+      '<section aria-labelledby="atc-h"><div class="section-h"><h2 id="atc-h">Credit by channel</h2><span class="hint">Share of ' + usd(T) + ' · top in bold</span></div><div class="card scroll" style="padding:4px 8px"><table class="t" id="at-credit"><thead><tr><th>Channel</th>' + AE.MODELS.map(m => '<th>' + esc(mName(m)) + '</th>').join('') + '</tr></thead><tbody>' +
+      ATD.channels.map(c => '<tr><td>' + esc(c.label) + '</td>' + AE.MODELS.map(m => { const v = pct(AC.models[m].credit[c.id] / T, 1); return '<td>' + (AC.models[m].top === c.id ? '<b>' + v + '</b>' : v) + '</td>'; }).join('') + '</tr>').join('') + '</tbody></table></div></section>' +
+      '<section aria-labelledby="atr-h" style="display:grid;gap:8px"><div class="section-h"><h2 id="atr-h">Your predictions</h2></div><div class="card" id="at-preds" style="display:grid;gap:6px">' +
+      r.predict.map(x => '<p>' + (x.ok ? '✓ ' : '✗ ') + '<b>' + esc(mName(x.m)) + ':</b> you said ' + esc(x.said ? chName(x.said) : 'nothing') + '; the top channel is ' + esc(chName(x.top)) + ' at ' + pct(AC.models[x.m].credit[x.top] / T, 1) + '.</p>').join('') + '</div></section>' +
+      '<section aria-labelledby="atk-h" style="display:grid;gap:8px"><div class="section-h"><h2 id="atk-h">Your model picks</h2><span class="hint">Explanations are this simulation\'s reasoning</span></div><div id="at-picks" style="display:grid;gap:8px">' +
+      r.pick.map((x, i) => { const q = ATD.questions[i]; return '<div class="card" style="display:grid;gap:6px"><p>' + (x.ok ? '✓ ' : '✗ ') + esc(q.text) + '</p><p class="note">You picked ' + esc(x.said ? mName(x.said) : 'nothing') + '. ' + esc(ATB.why[q.id]) + '</p></div>'; }).join('') + '</div></section>' +
+      '<section class="card scroll" style="padding:4px 8px"><table class="t" id="at-compare"><thead><tr><th>Answers</th><th>Score</th></tr></thead><tbody>' +
+      [['You', r.score], ['Everything right', ATB.ref[0].score], ['Last touch everywhere', ATB.ref[1].score]].sort((a, b) => b[1] - a[1]).map(x => '<tr' + (x[0] === 'You' ? ' style="font-weight:700"' : '') + '><td>' + esc(x[0]) + '</td><td>' + x[1] + '</td></tr>').join('') + '</tbody></table></section>' +
+      '<article class="card prose" style="display:grid;gap:10px"><h2 class="ttl" style="font-size:18px">What the numbers say</h2>' + ATB.lesson.map(p => '<p>' + esc(p) + '</p>').join('') + readNext(ATB) + '</article>' +
+      '<div class="row"><button class="btn btn-primary" data-act="at-again">Try again</button><a class="btn" href="#lane-' + esc(simBack('#run-rtn-4')) + '">Back to the lane</a></div>' + foot() + '</main>';
+  }
+
+  // ---- Drills RTD-1..8 (Phase 2b decisions 6A and 7A): answer, then the model answer and a four-line self-score
+  const DR_MARKS = [['0', 'Missed'], ['1', 'Partly'], ['2', 'Met']];
+  const drillById = id => DRILLS.find(x => x.id === id);
+  const drRec = id => { const v = dr.get(id); return v && typeof v === 'object' ? v : null; };
+  const drScore = rec => rec && Array.isArray(rec.marks) && rec.marks.length === 4 && rec.marks.every(m => m === 0 || m === 1 || m === 2) ? rec.marks.reduce((a, b) => a + b, 0) : null;
+  const drillMeta = () => { const vs = vis(DRILLS), sc = vs.filter(x => drScore(drRec(x.id)) !== null).length; return vs.length + ' drills at your levels · ' + sc + ' scored'; };
+  const drillLane = () => (LANES.find(l => (SECTIONS[l.id] || []).some(s => s.kind === 'Drills')) || {}).id || 'revops';
+  function renderDrills() {
+    const vs = vis(DRILLS);
+    app.innerHTML = host.header('Sales ops diagnosis drills', 'lane', drillLane(), 'Back to the lane', 'Draft') + '<main class="wrap" style="display:grid;gap:12px">' +
+      '<section class="card prose" style="display:grid;gap:8px"><div class="row"><span class="cchip draft">Draft</span><span class="lvchip">Drills</span></div><p>Eight cases from RevOps analyst, sales ops manager and deal desk interviews. Read the data, write your answer, then open the model answer and score yourself on four lines. Nothing here is graded by Claude.</p></section>' + levelFilter() +
+      '<section aria-labelledby="drl-h"><div class="section-h"><h2 id="drl-h">Drills</h2><span class="hint">Your answers save to your account when signed in</span></div><div class="items" id="drill-list">' +
+      vs.map(x => { const rec = drRec(x.id), sc = drScore(rec); return itemRow('#drill-' + x.id.toLowerCase(), x.id + ' · ' + x.title, sc !== null ? 'Scored ' + sc + ' of 8' : rec && rec.text ? 'Answer saved' : 'Not started', x.status, x.levels); }).join('') + hiddenNote(DRILLS.length - vs.length) + '</div></section>' + foot() + '</main>';
+  }
+  function renderDrill() {
+    const x = drillById(VIEW.id); if (!x) return host.go('drills', {});
+    const rec = drRec(x.id) || {}, text = VIEW.text !== undefined ? VIEW.text : (rec.text || ''), shown = !!rec.shown, sc = drScore(rec);
+    app.innerHTML = host.header(x.id + ' · ' + x.title, 'drills', '', 'Back to the drills', 'Draft') + '<main class="wrap" style="display:grid;gap:12px">' +
+      '<section class="card prose" style="display:grid;gap:10px"><div class="row">' + draftChip(x) + '<span class="lvchip">Drill</span>' + lvChips(x.levels) + '</div><p>' + esc(x.situation) + '</p></section>' +
+      '<section class="card scroll" style="padding:4px 8px"><table class="t" id="drill-table"><thead><tr>' + x.table.cols.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>' +
+      x.table.rows.map(r => '<tr>' + r.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></section>' +
+      '<section class="card" style="display:grid;gap:8px"><label for="drill-text"><b>' + esc(x.ask) + '</b></label><textarea id="drill-text" rows="8" maxlength="5000" placeholder="Write your answer here before you open the model answer.">' + esc(text) + '</textarea>' +
+      '<div class="row"><button class="btn" data-act="drill-save" data-id="' + x.id + '">Save my answer</button>' + (shown ? '' : '<button class="btn btn-primary" data-act="drill-show" data-id="' + x.id + '">Show the model answer</button>') + '</div><p class="note" id="dr-saved">' + esc(dr.statusText()) + '</p></section>' +
+      (shown ? '<article class="card prose" style="display:grid;gap:10px" id="drill-model"><h2 class="ttl" style="font-size:18px">Model answer</h2>' + x.model.map(p => '<p>' + esc(p) + '</p>').join('') + '</article>' +
+        '<section class="card" style="display:grid;gap:10px" id="drill-rubric"><h2 class="ttl" style="font-size:18px">Score yourself</h2>' +
+        x.rubric.map((line, i) => '<div style="display:grid;gap:6px"><p>' + (i + 1) + '. ' + esc(line) + '</p><div class="toggles" role="group" aria-label="Rubric line ' + (i + 1) + '">' +
+          DR_MARKS.map(m => '<button class="tog" data-act="drill-mark" data-id="' + x.id + '" data-i="' + i + '" data-v="' + m[0] + '" aria-pressed="' + (Array.isArray(rec.marks) && rec.marks[i] === +m[0]) + '">' + m[1] + '</button>').join('') + '</div></div>').join('') +
+        '<p class="left" id="drill-score">' + (sc !== null ? 'Your score: ' + sc + ' of 8.' : 'Mark all four lines to see your score.') + '</p></section>' +
+        '<section class="card prose"><h3 class="k">Read next</h3><ul>' + x.links.map(l => LESSONS[l[0]] ? '<li><a href="#lesson-' + esc(l[0]) + '">' + esc(l[1]) + '</a></li>' : '').join('') + x.outside.map(o => '<li><a href="' + esc(o[1]) + '" target="_blank" rel="noopener">' + esc(o[0]) + '</a></li>').join('') + '</ul></section>' : '') +
+      '<div class="row"><a class="btn" href="#drills-' + esc(drillLane()) + '">All drills</a></div>' + foot() + '</main>';
+  }
+  const SIMS = { '#run-rtn-1': { B: FCB, meta: () => fcMeta() }, '#run-rtn-2': { B: CPB, meta: () => cpMeta() }, '#run-rtn-3': { B: CMB, meta: () => cmMeta() }, '#run-rtn-4': { B: ATB, meta: () => atMeta() } };
 
   function foot() {
     const t = theme();
@@ -424,7 +509,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       '<p>Engines: study-kit ' + esc(BANK.kitVersion) + '. Claude grading and role-plays work when this page is open in Claude; everything else works without it.</p></footer>';
   }
 
-  const SCREENS = Object.assign({ home: renderHome, lane: renderLane, deck: renderDeck, lesson: renderLesson, practice: renderPractice, cards: renderCards, fc: renderFc, cp: renderCp, cm: renderCm }, craft.screens, sims.screens);
+  const SCREENS = Object.assign({ home: renderHome, lane: renderLane, deck: renderDeck, lesson: renderLesson, practice: renderPractice, cards: renderCards, fc: renderFc, cp: renderCp, cm: renderCm, at: renderAt, drills: renderDrills, drill: renderDrill }, craft.screens, sims.screens);
   const ACT = Object.assign({
     home() { history.replaceState(null, '', location.pathname + location.search); host.go('home', {}); },
     lane(t) { const l = laneById(t.dataset.id); if (!l || !l.active) return; prefs.put('lane', { ts: Date.now(), v: l.id }); history.replaceState(null, '', '#lane-' + l.id); host.go('lane', { id: l.id }); },
@@ -461,7 +546,22 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
       const r = ME.play(CMD, o), sc = ME.score(CMD, r, CMB.bestPpr), b = cmCur(cm.get('best'));
       cm.put('last', { ts: Date.now(), rv: CM_RV, plan: o }); if (!b || sc > b.score) cm.put('best', { ts: Date.now(), rv: CM_RV, score: sc }); host.go('cm', { debrief: true }); },
     'cm-debrief'() { host.go('cm', { debrief: true }); },
-    'cm-again'() { host.go('cm', {}); }
+    'cm-again'() { host.go('cm', {}); },
+    'at-pred'(t) { const o = atDraft(); o.predict[t.dataset.m] = t.dataset.c; at.put('game', { ts: Date.now(), rv: AT_RV, predict: o.predict, pick: o.pick }); host.keepScroll(); },
+    'at-pick'(t) { const o = atDraft(); o.pick[t.dataset.q] = t.dataset.m; at.put('game', { ts: Date.now(), rv: AT_RV, predict: o.predict, pick: o.pick }); host.keepScroll(); },
+    'at-submit'() { const o = atDraft(); if (atLeft(o)) return host.toast('Give every answer first.');
+      const sc = AE.score(ATD, AC, o).score, b = atCur(at.get('best'));
+      at.put('last', { ts: Date.now(), rv: AT_RV, predict: o.predict, pick: o.pick }); if (!b || sc > b.score) at.put('best', { ts: Date.now(), rv: AT_RV, score: sc }); host.go('at', { debrief: true }); },
+    'at-debrief'() { host.go('at', { debrief: true }); },
+    'at-again'() { host.go('at', {}); },
+    drills() { history.replaceState(null, '', '#drills-' + drillLane()); host.go('drills', {}); },
+    'drill-save'(t) { const id = t.dataset.id, rec = drRec(id) || {}, el = document.getElementById('drill-text'), text = el ? el.value.slice(0, 5000) : (VIEW.text || '');
+      dr.put(id, Object.assign({}, rec, { ts: Date.now(), text })); VIEW.text = undefined; host.toast('Answer saved.'); host.keepScroll(); },
+    'drill-show'(t) { const id = t.dataset.id, rec = drRec(id) || {}, el = document.getElementById('drill-text'), text = el ? el.value.slice(0, 5000) : (rec.text || '');
+      if (!text.trim()) return host.toast('Write your answer first.');
+      dr.put(id, Object.assign({}, rec, { ts: Date.now(), text, shown: true })); VIEW.text = undefined; host.keepScroll(); },
+    'drill-mark'(t) { const id = t.dataset.id, rec = drRec(id) || {}, el = document.getElementById('drill-text'), marks = Array.isArray(rec.marks) && rec.marks.length === 4 ? rec.marks.slice() : [null, null, null, null];
+      marks[+t.dataset.i] = +t.dataset.v; dr.put(id, Object.assign({}, rec, { ts: Date.now(), marks }, el && el.value !== rec.text ? { text: el.value.slice(0, 5000) } : {})); VIEW.text = undefined; host.keepScroll(); }
   }, craft.actions, sims.actions);
   function render() { (SCREENS[SCREEN] || renderHome)(); }
 
@@ -476,10 +576,13 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     if (h === '#run-rtn-1') { host.go('fc', { sel: {} }); return true; }
     if (h === '#run-rtn-2') { host.go('cp', {}); return true; }
     if (h === '#run-rtn-3') { host.go('cm', {}); return true; }
+    if (h === '#run-rtn-4') { host.go('at', {}); return true; }
+    if ((m = /^#drills-([a-z0-9-]+)$/.exec(h || '')) && (SECTIONS[m[1]] || []).some(s => s.kind === 'Drills')) { host.go('drills', {}); return true; }
+    if ((m = /^#drill-rtd-(\d+)$/.exec(h || '')) && drillById('RTD-' + m[1])) { host.go('drill', { id: 'RTD-' + m[1] }); return true; }
     return craft.route(h) || sims.route(h);
   }
   document.addEventListener('click', e => { const t = e.target.closest('[data-act]'); if (!t || t.disabled) return; const fn = ACT[t.dataset.act]; if (fn) fn(t, e); });
-  document.addEventListener('input', e => { craft.onInput(e) || sims.onInput(e); });
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'drill-text') { VIEW.text = e.target.value; return; } craft.onInput(e) || sims.onInput(e); });
   document.addEventListener('toggle', e => { craft.onToggle(e); }, true);
   window.addEventListener('pagehide', () => craft.onPageHide());
   window.addEventListener('hashchange', () => route(location.hash));
@@ -494,10 +597,10 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     try { const fn = await C.use('sample'); if (typeof fn === 'function') { SAMPLE = fn; if (['craft', 'packet', 'stage', 'sims', 'run', 'rp'].indexOf(SCREEN) !== -1) host.keepScroll(); } } catch (e) { /* not granted */ }
     try {
       const db = await C.use('db'), user = await C.use('user'), uid = user && await user.id();
-      if (db && uid) { prefs.attach(db, uid); decks.attach(db, uid); fc.attach(db, uid); cp.attach(db, uid); cm.attach(db, uid); craft.attach(db, uid); sims.attach(db, uid); if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }
+      if (db && uid) { prefs.attach(db, uid); decks.attach(db, uid); fc.attach(db, uid); cp.attach(db, uid); cm.attach(db, uid); at.attach(db, uid); dr.attach(db, uid); craft.attach(db, uid); sims.attach(db, uid); if (SCREEN === 'home' || SCREEN === 'lane') host.keepScroll(); }
     } catch (e) { /* saved on this device only */ }
   })();
-  window.__rr = { craft, sims, prefs, decks, fc, cp, cm, host };
+  window.__rr = { craft, sims, prefs, decks, fc, cp, cm, at, dr, host };
 })();
 </script>
 </body>

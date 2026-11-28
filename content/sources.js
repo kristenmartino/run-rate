@@ -35,5 +35,23 @@ module.exports = {
   sbiCoach: ['SBI: 5 Deal Coaching Questions Every Sales Manager Should Ask (Ray Makela, Jun 16, 2014)', 'https://sbigrowth.com/blog/5-deal-coaching-questions-every-sales-manager-should-ask', 'Read'],
   treeline: ['Treeline: on the difference between a Chief Revenue Officer and a Chief Sales Officer (Dan Fantasia, Nov 5, 2024)', 'https://www.treelineinc.com/blog/cro-or-cso-whats-the-difference/', 'Read'],
   sfCso: ['Salesforce: What Is a Chief Sales Officer? (Erin Hueffner, Apr 17, 2025; modified Aug 28, 2026)', 'https://www.salesforce.com/sales/chief-sales-officer-cso/', 'Read'],
-  hsLifecycle: ['HubSpot Knowledge Base: Use contact and company lifecycle stages (updated Oct 20, 2026)', 'https://knowledge.hubspot.com/records/use-lifecycle-stages', 'Read']
+  hsLifecycle: ['HubSpot Knowledge Base: Use contact and company lifecycle stages (updated Oct 20, 2026)', 'https://knowledge.hubspot.com/records/use-lifecycle-stages', 'Read'],
+  // Phase 2b (opened Nov 28, 2026)
+  hsAttribution: ['HubSpot Knowledge Base: Understand attribution reporting (updated Oct 20, 2026)', 'https://knowledge.hubspot.com/reports/understand-attribution-reporting', 'Read'],
+  callrailSra: ['CallRail: What you need to know about self-reported attribution (Emily Popson, Jan 24, 2024)', 'https://www.callrail.com/blog/what-you-need-to-know-about-self-reported-attribution', 'Read'],
+  sfObjects: ['Salesforce Trailhead: Get Started with Salesforce CRM (standard objects and lead conversion)', 'https://trailhead.salesforce.com/content/learn/modules/lex_implementation_basics/lex_implementation_basics_welcome', 'Read'],
+  sfLeadsQuick: ['Salesforce Trailhead: Track Prospects with Salesforce Leads (seen in search results only)', 'https://trailhead.salesforce.com/content/learn/modules/prospect-tracking-with-salesforce-leads-quick-look/track-prospects-with-salesforce-leads', 'Relayed'],
+  msRouting: ['Microsoft Learn: Understand lead distributions in assignment rules (Dynamics 365 Sales, updated Nov 6, 2025)', 'https://learn.microsoft.com/en-us/dynamics365/sales/understand-lead-distributions-assignment-rules', 'Read'],
+  hsSla: ['HubSpot Skill Up podcast: How to Create a Sales and Marketing SLA (seen in search results only)', 'https://www.hubspot.com/podcasts/skill-up/s02/e08-how-to-create-a-sales-and-marketing-sla', 'Relayed'],
+  hbrLeads: ['Oldroyd, McElheran and Elkington: The Short Life of Online Sales Leads, Harvard Business Review 89(3), 2011 (catalog record; the article is paywalled, so no figure from it is stated)', 'https://scholarsarchive.byu.edu/facpub/9711', 'Read'],
+  sfDup: ['Salesforce Trailhead: Duplicate Management, unit 2 (matching rules and duplicate rules)', 'https://trailhead.salesforce.com/content/learn/modules/sales_admin_duplicate_management/sales_admin_duplicate_management_unit_2', 'Read'],
+  sfValid: ['Salesforce Trailhead: Validation Rules, Implement Best Practices', 'https://trailhead.salesforce.com/content/learn/modules/validation-rules/implement-best-practices', 'Read'],
+  sfHistory: ['Salesforce Trailhead: Enable Account Field History Tracking (seen in search results only)', 'https://trailhead.salesforce.com/content/learn/projects/customize-a-salesforce-object/account-field-history-tracking', 'Relayed'],
+  slMerger: ['Salesloft newsroom: Clari and Salesloft Complete Merger and Appoint Steve Cox as CEO (Dec 3, 2025)', 'https://salesloft.com/company/newsroom/clari-salesloft-merger', 'Read'],
+  sfCpqEos: ['Salesforce: Navigating the Future of Salesforce CPQ, end of sale, not end of life (Annie Wright; seen in search results only)', 'https://www.salesforce.com/sales/cpq/end-of-life/', 'Relayed'],
+  ziGtm: ['ZoomInfo investor relations: new Nasdaq trading symbol GTM from May 13, 2025 (seen in search results only)', 'https://ir.zoominfo.com/node/14916/pdf', 'Relayed'],
+  gongArr: ['Gong press release: ARR tops $500M (May 12, 2026; seen in search results only)', 'https://www.gong.io/press/gong-growth-accelerates-past-55-yoy-arr-tops-500m', 'Relayed'],
+  outreachSn: ['Outreach press release: integration with ServiceNow (Business Wire, May 6, 2026; seen in search results only)', 'https://www.businesswire.com/news/home/20260506329963/en/', 'Relayed'],
+  sfDealDesk: ['Salesforce: What Is a Deal Desk? (Victoria Loumiet, Mar 3, 2025)', 'https://www.salesforce.com/blog/sales/deal-desk/', 'Read'],
+  fPlan: ['Forrester: Don\'t Skimp On Annual Sales Planning (Phil Harrell, Sep 23, 2021)', 'https://www.forrester.com/blogs/dont-skimp-on-annual-sales-planning', 'Read']
 };
