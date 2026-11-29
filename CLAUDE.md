@@ -78,6 +78,12 @@ Revenue study app: sales leadership (including Chief Sales Officer), revenue ope
 - Numbers: `math/numbers.js` group `cr`.
 - Blind check record: `docs/blind-check-phase4a.md`.
 
+## Content (Phase 4b, Draft): Craft packets and role-plays
+- Craft packets RT-1..3 (`craft-stages.js`, `craft-src/rt-*.md`; section `chief-revenue-officer-cases`): about to miss the quarter, next year's revenue plan from a board target, comp redesign after a reorg. Numbers from `math/numbers.js` group `rt`.
+- Role-plays RTL-1..4 (`sims-roleplay.js`; section `chief-revenue-officer-role-plays`): the CEO challenges the forecast, a rep defends a slipping deal, an at-risk renewal with the economic buyer, marketing and sales dispute lead quality. Numbers group `rl`.
+- Both on study-kit's engines, validated by `loadCraft` and `validateSims`, as in Throughput. Halyard Analytics throughout.
+- Blind check record: `docs/blind-check-phase4b.md`.
+
 ## Build and test
 ```sh
 node build.js        # build/index.html (runs the JS/Python cross-check, under a second)

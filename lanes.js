@@ -85,15 +85,15 @@ module.exports = {
       { id: 'gtm', title: 'Choosing a go-to-market motion', kind: 'Deck', phase: 4, deck: 'gm1' },
       { id: 'alignment', title: 'Aligning sales, marketing and customer success', kind: 'Deck', phase: 4, deck: 'al1' },
       { id: 'unit-economics', title: 'Unit economics for the revenue leader', kind: 'Deck', phase: 4, deck: 'ue1' },
-      { id: 'org', title: 'Org design and span of control', kind: 'Deck', phase: 4, deck: 'og1' }
+      { id: 'org', title: 'Org design and span of control', kind: 'Deck', phase: 4, deck: 'og1' },
+      { id: 'cases', title: 'Craft packets', kind: 'Craft packets', phase: 4 },
+      { id: 'role-plays', title: 'Role-plays', kind: 'Role-plays', phase: 4 }
     ]
   },
   // Planned topics shown on a lane screen until they are built. Text only: no link ids. From the plan's lane list and
   // phases (Read, claude/revenue-cro-app-plan.md). Built topics move to sections.
   planned: {
-    'chief-revenue-officer': [
-      { title: 'Craft packets and role-plays', kind: 'Practice', phase: 4 }
-    ]
+    'chief-revenue-officer': []
   },
   exam: {
     marketing: 'AMA PCM Marketing Management: 150 multiple-choice questions in three hours, 70% overall to pass with no minimum per domain; exam only $249 for members, $349 otherwise (AMA certification page, Read Nov 28). AMA\'s eLearning catalog page states 80% (Read Nov 28). Decks follow the eight domain weights; lessons are drawn from OpenStax Principles of Marketing, since AMA does not publish its Body of Knowledge subtopics.'

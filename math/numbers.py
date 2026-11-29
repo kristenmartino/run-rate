@@ -325,7 +325,146 @@ def values():
     q["blgap"] = q["blpb"] - 18
     for k, v in q.items():
         out["cr." + k] = float(v)
+    out.update(craft_numbers())
+    out.update(roleplay_numbers())
     return out
+
+
+def roleplay_numbers():
+    """Phase 4b role-plays RTL-1..4, written separately from the JS: exact fractions from the named inputs."""
+    from fractions import Fraction as F
+    plan, closed, best, corvane = 2_000_000, 1_150_000, 600_000, 250_000
+    commit_deals = {"aldine": 300_000, "kestrel": 200_000}       # the two Commit deals
+    slipped_deals = {"slipA": 200_000, "slipB": 150_000}         # slipped to next quarter
+    commit = sum(commit_deals.values())
+    commit_f = closed + commit
+    amt, disc = 240_000, F(1, 4)
+    seats, price, active, floor = 200, 900, 120, 170
+    # RTL-4 by source: (MQLs, never contacted, opportunities)
+    src = {"demo": (120, 6, 24), "web": (240, 54, 6), "cont": (180, 50, 12), "evt": (60, 10, 6)}
+    mqls = sum(r[0] for r in src.values())
+    never = sum(r[1] for r in src.values())
+    opps = sum(r[2] for r in src.values())
+    assert (mqls, never, opps) == (600, 120, 48), "RTL-4 source rows must total 600, 120, 48"
+    v = {"f1plan": plan, "f1week": 10, "f1weeks": 13, "f1closed": closed, "f1commit": commit, "f1best": best,
+         "f1corvane": corvane, "f1cfo": 1_600_000, "f1commitF": commit_f, "f1gap": plan - commit_f,
+         "f1hi": commit_f + corvane, "f1gapHi": plan - (commit_f + corvane), "f1slipped": sum(slipped_deals.values()),
+         "d2amt": amt, "d2slips": 2, "d2weeks": 5, "d2review": 6, "d2disc": disc, "d2band": F(1, 10), "d2net": amt - amt * disc,
+         "r3seats": seats, "r3price": price, "r3active": active, "r3floor": floor, "r3days": 60, "r3comp": F(3, 10),
+         "r3target": F(15, 100), "r3arr": seats * price, "r3floorArr": floor * price, "r3cut": F(seats - floor, seats),
+         "r3use": F(active, seats),
+         "l4mqls": mqls, "l4never": never, "l4opps": opps, "l4sla": 24, "l4worked": mqls - never,
+         "l4allRate": F(opps, mqls), "l4oppRate": F(opps, mqls - never), "l4neverRate": F(never, mqls)}
+    v.update({"f1" + k: x for k, x in commit_deals.items()})
+    v.update({"f1" + k: x for k, x in slipped_deals.items()})
+    for k, (m, n, o) in src.items():
+        v.update({"l4" + k + "M": m, "l4" + k + "N": n, "l4" + k + "O": o, "l4" + k + "Rate": F(o, m - n)})
+    return {"rl." + k: float(x) for k, x in v.items()}
+
+
+def craft_numbers():
+    """Phase 4b Craft packets RT-1..3, written separately: exact fractions, sums over lists of deals and reps."""
+    from fractions import Fraction as F
+    import math as _m
+    v = {}
+    # RT-1: stages as rows (name, deals, value, rate); lost deals listed one by one with their last stage.
+    stages = [("D", 14, 980_000, F(8, 100)), ("S", 9, 760_000, F(22, 100)), ("P", 6, 640_000, F(45, 100)), ("N", 4, 420_000, F(70, 100))]
+    rate = {s[0]: s[3] for s in stages}
+    lost = [("P", 60_000)] * 3 + [("N", 60_000)] * 2
+    target, won, commit, best = 1_500_000, 420_000, 560_000, 380_000
+    v.update({"aT": target, "aClosed": won, "aWeek": 7, "aWeeks": 13, "aLeft": 13 - 7, "aCommit": commit, "aBest": best,
+              "aL1n": sum(1 for s, _ in lost if s == "P"), "aL1v": sum(a for s, a in lost if s == "P"),
+              "aL2n": sum(1 for s, _ in lost if s == "N"), "aL2v": sum(a for s, a in lost if s == "N"),
+              "aKes": 210_000, "aPine": 150_000, "aArb": 180_000, "aArbDisc": F(35, 100), "aDeskMax": F(1, 5),
+              "aSab": 140_000, "aQuill": 90_000})
+    weighted = 0
+    for name, n, val, r in stages:
+        v["a%sn" % name], v["a%sv" % name], v["a%sr" % name], v["a%sw" % name] = n, val, r, val * r
+        weighted += val * r
+    open_val = sum(s[2] for s in stages)
+    to_go = target - won
+    expected = won + weighted
+    lost_w = sum(a * rate[s] for s, a in lost)
+    v.update({"aGap": to_go, "aOpenN": sum(s[1] for s in stages), "aOpen": open_val, "aW": weighted, "aExp": expected,
+              "aExpPct": F(expected) / target, "aMiss": target - expected, "aLow": won + commit, "aHigh": won + commit + best,
+              "aLowShort": target - won - commit, "aHighShort": target - won - commit - best,
+              "aLostN": len(lost), "aLostV": sum(a for _, a in lost), "aLostW": lost_w, "aDeck": expected + lost_w,
+              "aDeckPct": (expected + lost_w) / target, "aCovWrong": F(open_val, target), "aCovRight": F(open_val, to_go),
+              "aEarly": 980_000 + 760_000, "aEarlyShare": F(980_000 + 760_000, open_val),
+              "aEarlyW": v["aDw"] + v["aSw"], "aLateW": v["aPw"] + v["aNw"], "aCommitNoKes": won + commit - 210_000,
+              "aArbNet": 180_000 * F(65, 100), "aArbGive": 180_000 * F(35, 100), "aPull": 230_000,
+              "aHighPull": won + commit + best + 230_000, "aLowPull": won + commit + 230_000})
+    # RT-2: capacity summed rep by rep over four quarters (ramp by quarter on staff; leavers gone after quarter 2).
+    ramp = [F(0), F(2, 5), F(4, 5), F(1)]
+    per_year, quota, att = 800_000 * F(3, 4), 800_000, F(3, 4)
+    per_q = per_year / 4
+    start, end_, churn, exp_share = 30_000_000, 39_000_000, 3_600_000, F(2, 5)
+    gross = (end_ - start) + churn
+    new_logo = gross * (1 - exp_share)
+    reps = [("stay", 0)] * 8 + [("leave", 0)] * 2 + [("hire", 0)] * 4 + [("hire", 2)] * 2
+    quarters = []
+    for qi in range(4):
+        rre = F(0)
+        for kind, start_q in reps:
+            if kind == "stay" or (kind == "leave" and qi < 2):
+                rre += 1
+            elif kind == "hire" and qi >= start_q:
+                rre += ramp[qi - start_q]
+        quarters.append(rre * per_q)
+    cap = sum(quarters)
+    hire1 = sum(ramp) / 4
+    hire3 = sum(ramp[:2]) / 4
+    gap = new_logo - cap
+    extra = _m.ceil(gap / (hire1 * per_year))
+    v.update({"bStart": start, "bEnd": end_, "bChurn": churn, "bExpSh": exp_share, "bAes": 10, "bQuota": quota, "bAtt": att,
+              "bLeavers": 2, "bH1": 4, "bH3": 2, "bR1": ramp[0], "bR2": ramp[1], "bR3": ramp[2], "bR4": ramp[3],
+              "bOte": 200_000, "bAtt2": F(4, 5), "bPrice": F(1, 20), "bNet": end_ - start, "bGrowth": F(end_ - start, start),
+              "bChurnPct": F(churn, start), "bGross": gross, "bExp": gross * exp_share, "bNew": new_logo,
+              "bNewSh": 1 - exp_share, "bNewWrong": (end_ - start) * (1 - exp_share), "bNewUnder": churn * (1 - exp_share),
+              "bProd": per_year, "bProdQ": per_q, "bH1yr": hire1, "bH3yr": hire3, "bRamped": 10 * per_year,
+              "bLeaveLoss": 2 * per_year / 2, "bH1add": 4 * hire1 * per_year, "bH3add": 2 * hire3 * per_year,
+              "bCap": cap, "bGap": gap, "bRre": cap / per_year, "bHeads": sum(1 for k, _ in reps if k != "leave"),
+              "bCapWrong": len(reps) * per_year, "bCushWrong": len(reps) * per_year - (end_ - start) * (1 - exp_share),
+              "bQ1": quarters[0], "bQ2": quarters[1], "bQ3": quarters[2], "bQ4": quarters[3], "bH1cap": quarters[0] + quarters[1],
+              "bH1share": (quarters[0] + quarters[1]) / cap, "bEven": new_logo / 4, "bQ1short": new_logo / 4 - quarters[0],
+              "bPerHire": hire1 * per_year, "bExtra": extra, "bExtraWrong": _m.ceil(gap / per_year),
+              "bExtraAdd": extra * hire1 * per_year, "bExtraCost": extra * 200_000, "bExtraSpare": extra * hire1 * per_year - gap,
+              "bProd2": 800_000 * F(4, 5), "bProdLift": cap / per_year * 800_000 * (F(4, 5) - att), "bPriceAdd": cap / 20,
+              "bExpNew": gross * exp_share + gap, "bExpUp": gap / (gross * exp_share)})
+    # RT-3: pay built as a rate schedule per rep (rate to quota, double rate above), summed over expected attainment lists.
+    def pay(ote, var_share, q, a):
+        base, ti = ote * (1 - var_share), ote * var_share
+        r = ti / q
+        booked = q * a
+        return base + r * min(booked, q) + 2 * r * max(booked - q, 0), booked
+    hunters = [F(60, 100)] * 3 + [F(90, 100)] * 4 + [F(120, 100)] * 2 + [F(160, 100)]
+    managers = [F(70, 100)] * 2 + [F(1)] * 3 + [F(130, 100)]
+    h_ote, h_var, h_q, m_ote, m_var, m_q = 200_000, F(1, 2), 900_000, 160_000, F(3, 10), 600_000
+    hp = [pay(h_ote, h_var, h_q, a) for a in hunters]
+    mp = [pay(m_ote, m_var, m_q, a) for a in managers]
+    for i, a in enumerate(sorted(set(hunters))):
+        v["cHn%d" % i], v["cHa%d" % i], v["cHp%d" % i] = hunters.count(a), a, pay(h_ote, h_var, h_q, a)[0]
+    for i, a in enumerate(sorted(set(managers))):
+        v["cMn%d" % i], v["cMa%d" % i], v["cMp%d" % i] = managers.count(a), a, pay(m_ote, m_var, m_q, a)[0]
+    h_pay, h_book = sum(p for p, _ in hp), sum(b for _, b in hp)
+    m_pay, m_book = sum(p for p, _ in mp), sum(b for _, b in mp)
+    kicker = 13_500_000 * F(1, 100)
+    budget = F(26, 100)
+    draw = h_ote * h_var / 4 * F(3, 5)
+    v.update({"cAes": 16, "cHunt": len(hunters), "cAm": len(managers), "cOldOte": 200_000, "cOldVar": F(1, 2),
+              "cOldQuota": 800_000, "cAccel": 2, "cKick": F(1, 100), "cRenewed": 13_500_000, "cHOte": h_ote, "cHVar": h_var,
+              "cHQuota": h_q, "cMOte": m_ote, "cMVar": m_var, "cMQuota": m_q, "cBudget": budget, "cDrawPct": F(3, 5),
+              "cInFlight": 90, "cOldTi": 100_000, "cOldRate": F(100_000, 800_000), "cKickPaid": kicker,
+              "cHBase": h_ote * (1 - h_var), "cHTi": h_ote * h_var, "cHRate": h_ote * h_var / h_q, "cHRatio": F(h_q, h_ote),
+              "cMBase": m_ote * (1 - m_var), "cMTi": m_ote * m_var, "cMRate": m_ote * m_var / m_q, "cMRatio": F(m_q, m_ote),
+              "cHPay": h_pay, "cHBook": h_book, "cMPay": m_pay, "cMBook": m_book,
+              "cHAtt": h_book / (len(hunters) * h_q), "cMAtt": m_book / (len(managers) * m_q),
+              "cHCos": h_pay / h_book, "cMCos": m_pay / m_book, "cPay": h_pay + m_pay, "cBook": h_book + m_book,
+              "cCos": (h_pay + m_pay) / (h_book + m_book), "cCosDraft": (h_pay + m_pay + kicker) / (h_book + m_book),
+              "cRoom": budget * (h_book + m_book) - (h_pay + m_pay), "cOver": kicker - (budget * (h_book + m_book) - (h_pay + m_pay)),
+              "cHQtrTi": h_ote * h_var / 4, "cDraw": draw, "cDrawMax": draw * len(hunters),
+              "cLowQ": min(hunters) * h_ote * h_var / 4})
+    return {"rt." + k: float(x) for k, x in v.items()}
 
 
 def fmt(v, f):
