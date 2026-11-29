@@ -321,7 +321,8 @@ def values():
               "arrgrowth": Q(added - churned, base)})
     a_g, a_f, b_g, b_f = Q(1, 2), Q(-15, 100), Q(1, 5), Q(1, 4)
     q.update({"ag": a_g, "af": a_f, "bg": b_g, "bf": b_f, "ar40": a_g + a_f, "br40": b_g + b_f, "ar40w": a_g - a_f,
-              "mspend": 4_000_000, "marr": 1_500_000, "mbm": Q(4, Q(3, 2))})
+              "mspend": 4_000_000, "marr": 1_500_000, "mbm": Q(4, Q(3, 2)), "mmn": Q(3, 8)})
+    q["blgap"] = q["blpb"] - 18
     for k, v in q.items():
         out["cr." + k] = float(v)
     return out

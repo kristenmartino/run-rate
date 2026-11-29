@@ -274,7 +274,7 @@ function compute() {
   cr.netnew = cr.grossnew - cr.churned; cr.bm = cr.burn / cr.netnew; cr.bmgross = cr.burn / cr.grossnew; cr.bminv = cr.netnew / cr.burn;
   cr.arrgrowth = cr.netnew / cr.arrstart;
   cr.ag = 0.50; cr.af = -0.15; cr.bg = 0.20; cr.bf = 0.25; cr.ar40 = cr.ag + cr.af; cr.br40 = cr.bg + cr.bf; cr.ar40w = cr.ag - cr.af;
-  cr.mspend = 4000000; cr.marr = 1500000; cr.mbm = cr.mspend / cr.marr;
+  cr.mspend = 4000000; cr.marr = 1500000; cr.mbm = cr.mspend / cr.marr; cr.mmn = cr.marr / cr.mspend; cr.blgap = cr.blpb - 18;
   return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss, lf, sl, dp, mx, pl, dk, cs, mk, mp, mc, cr, d1, d2, d3, d4, d5, d6, d7, d8 };
 }
 function flat(o, pre, out) {

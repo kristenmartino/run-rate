@@ -72,6 +72,12 @@ Revenue study app: sales leadership (including Chief Sales Officer), revenue ope
 - The mock defaults to the held-out pool; deck questions stay a choice.
 - Blind check record: `docs/blind-check-phase3c.md`.
 
+## Content (Phase 4a, Draft): the Chief Revenue Officer lane decks
+- Decks (outline `claude/run-rate-phase4-proposal.md`, approved Nov 29): `content/ar1.js` building the annual revenue plan; `gm1.js` choosing a go-to-market motion; `al1.js` aligning sales, marketing and customer success; `ue1.js` unit economics for the revenue leader; `og1.js` org design and span of control. Sections `chief-revenue-officer-plan`, `-gtm`, `-alignment`, `-unit-economics`, `-org`.
+- ue1 teaches reading and acting on the metrics; every formula stays in Dry Run (FN-06..08, SM-08, SM-10..12; decision 4A).
+- Numbers: `math/numbers.js` group `cr`.
+- Blind check record: `docs/blind-check-phase4a.md`.
+
 ## Build and test
 ```sh
 node build.js        # build/index.html (runs the JS/Python cross-check, under a second)
