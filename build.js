@@ -36,7 +36,7 @@ for (const ln of L.lanes) {
   for (const t of [ln.name, ln.short, ln.blurb]) if (bareAcronym(t)) errors.push('lane ' + ln.id + ': bare colliding acronym in "' + t + '"');
 }
 if (laneIds.join() !== ORDER) errors.push('lanes are ' + ORDER + ' in that order (got ' + laneIds.join() + ')');
-if (L.lanes.filter(l => l.active).map(l => l.id).join() !== 'sales,revops,customer-success,chief-revenue-officer') errors.push('Phase 3a: Sales leadership, RevOps, Customer success and Chief Revenue Officer lanes are open');
+if (L.lanes.filter(l => l.active).map(l => l.id).join() !== 'sales,revops,customer-success,marketing,chief-revenue-officer') errors.push('Phase 3b: all five lanes are open');
 const levelIds = (L.levels || []).map(l => l.id);
 if (levelIds.join() !== 'director,vp,c-level') errors.push('levels are director, vp, c-level');
 const badLevels = v => !Array.isArray(v) || !v.length || v.some(x => levelIds.indexOf(x) === -1);
@@ -50,6 +50,7 @@ for (const lane in L.sections) {
     if (s.kind === 'Deck' && !fs.existsSync(path.join(here, 'content', s.deck + '.js'))) errors.push('section ' + id + ': deck ' + s.deck + ' has no content file');
     if (s.kind === 'Simulation' && ['#run-rtn-1', '#run-rtn-2', '#run-rtn-3', '#run-rtn-4', '#run-rtn-5'].indexOf(s.route) === -1) errors.push('section ' + id + ': a simulation needs a known route');
     if (s.kind === 'Drills' && s.route !== '#drills-' + lane) errors.push('section ' + id + ': drills route is #drills-' + lane);
+    if (s.kind === 'Mock exam' && s.route !== '#mock-' + lane) errors.push('section ' + id + ': mock route is #mock-' + lane);
     if (bareAcronym(s.title)) errors.push('section ' + id + ': bare colliding acronym');
   }
 }
@@ -80,15 +81,25 @@ const OUTLINE = { fc1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, rc1: { counts:
   // ch1 5/12/10, qb1 4/10/8, cv1 5/12/10, cc1 4/10/8.
   ob1: { counts: [3, 3, 2, 2, 2], cards: 10 }, hs1: { counts: [3, 3, 2, 2, 2], cards: 10 }, rn1: { counts: [3, 3, 2, 2, 2], cards: 10 },
   ch1: { counts: [3, 3, 2, 2, 2], cards: 10 }, qb1: { counts: [3, 3, 2, 2], cards: 8 }, cv1: { counts: [3, 3, 2, 2, 2], cards: 10 },
-  cc1: { counts: [3, 3, 2, 2], cards: 8 } };
+  cc1: { counts: [3, 3, 2, 2], cards: 8 },
+  // Phase 3b (same approval): questions follow the PCM domain weights over 150 (largest remainder), plus 10 for xm1;
+  // two cards per lesson.
+  ms1: { counts: [3, 3, 3, 3, 3], cards: 10 }, ge1: { counts: [4, 3, 3, 3, 3], cards: 10 }, mi1: { counts: [4, 4, 4, 4, 4, 3], cards: 12 },
+  bm1: { counts: [5, 5, 4, 4, 4, 4], cards: 12 }, of1: { counts: [5, 5, 5, 5, 4, 4, 4], cards: 14 }, pr1: { counts: [3, 3, 2, 2], cards: 8 },
+  dl1: { counts: [3, 3, 3, 3], cards: 8 }, cn1: { counts: [4, 3, 3, 3, 3], cards: 10 }, xm1: { counts: [3, 3, 2, 2], cards: 8 } };
 const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 const outLink = k => { if (!OUT[k]) { errors.push('unknown outside link ' + k); return null; } return OUT[k]; };
 const deckIds = [].concat(...Object.values(L.sections).map(a => a.filter(s => s.kind === 'Deck').map(s => s.deck)));
+// Draft check for decks not yet placed in a lane: DECKCHECK=ms1,ge1 node build.js checks them and writes nothing.
+const DECKCHECK = (process.env.DECKCHECK || '').split(',').filter(Boolean);
+for (const id of DECKCHECK) if (deckIds.indexOf(id) === -1) deckIds.push(id);
 const DECKS = deckIds.map(id => {
   const src = require('./content/' + id + '.js'), d = src.deck, o = OUTLINE[d.id], w = 'deck ' + d.id;
+  // A deck may carry its own sources (Phase 3b): merged into SRC, never overriding a shared key.
+  for (const k in (src.sources || {})) { if (SRC[k]) errors.push(w + ': source key ' + k + ' already exists'); else SRC[k] = src.sources[k]; if (bareAcronym(src.sources[k][0])) errors.push(w + ': bare colliding acronym in source ' + k); }
   const sec = [].concat(...Object.keys(L.sections).map(lane => L.sections[lane].filter(s => s.deck === d.id).map(s => Object.assign({ lane }, s))))[0] || {};
   if (!o) errors.push(w + ': no approved outline');
-  if (sec.lane !== d.lane) errors.push(w + ': its lane is ' + d.lane + ' but its section is in ' + sec.lane);
+  if (sec.lane !== d.lane && DECKCHECK.indexOf(d.id) === -1) errors.push(w + ': its lane is ' + d.lane + ' but its section is in ' + sec.lane);
   if (!ID.test(d.id) || d.prefix !== d.id) errors.push(w + ': bad id or prefix');
   claim('deck-' + d.id, w);
   const lv = (x, xw) => { if (badLevels(x.levels)) errors.push(xw + ': levels must be a non-empty list of ' + levelIds.join(', ')); return x.levels; };
@@ -367,14 +378,36 @@ const sims = validateSims({ runs: [], roleplays: [], runPrefix: PREFIX.run, rpPr
 errors.push(...sims.errors);
 for (const id of [].concat(craft.ids, sims.ids, [FC.id, CPC.id, CMC.id, ATC.id, REC.id])) if (TAKEN.some(p => new RegExp('^' + p + '-\\d').test(id))) errors.push(id + ': starts with a prefix another app uses');
 
+// ---- Timed mock (Phase 3 decisions 5A and 6A, approved Nov 28): AMA PCM Marketing Management. AMA: 150 questions in
+// three hours, 70% overall to pass, no per-domain minimum (Read, certification page); the eLearning catalog page says 80%
+// (Read). 3b draws every question of the eight exam decks once; deck sizes follow AMA's weights (largest remainder).
+const MOCK = (() => {
+  const secs = (L.sections.marketing || []).filter(x => x.kind === 'Deck' && x.weight), draw = {}, weight = {};
+  secs.forEach(x => { const d = DECKS.find(k => k.id === x.deck); draw[x.deck] = d ? d.questions.length : 0; weight[x.deck] = x.weight; });
+  const total = Object.values(draw).reduce((a, b) => a + b, 0);
+  if (secs.length && total !== 150) errors.push('marketing mock: draw totals ' + total + ', not 150');
+  if (secs.length && secs.reduce((a, x) => a + x.weight, 0) !== 100) errors.push('marketing mock: weights do not total 100');
+  { const raw = secs.map(x => 150 * x.weight / 100), base = raw.map(Math.floor); let left = 150 - base.reduce((a, b) => a + b, 0);
+    raw.map((v, i) => [v - base[i], secs[i].weight, i]).sort((a, b) => b[0] - a[0] || b[1] - a[1]).forEach(([, , i]) => { if (left > 0) { base[i]++; left--; } });
+    secs.forEach((x, i) => { if (draw[x.deck] !== base[i]) errors.push('marketing mock: ' + x.deck + ' has ' + draw[x.deck] + ' questions, its weight gives ' + base[i]); }); }
+  return { id: 'pcm-mock', title: 'PCM timed mock', status: 'Draft', minutes: 180, total, draw, weight, order: secs.map(x => x.deck), pass: 0.7,
+    lane: 'marketing', laneShort: 'Marketing', exam: 'AMA PCM Marketing Management', dur: '3 h', route: '#mock-marketing', secLabel: 'Domain',
+    intro: '150 questions in three hours, as on the exam, split across the eight domains by AMA\'s published weights.',
+    deckNote: 'Deck questions: every practice question from the eight exam decks, so you have probably seen them. A new order each run. A held-out pool of questions you have not seen comes in a later phase.',
+    scoring: 'AMA\'s certification page sets the pass mark at 70% overall, with no minimum per domain; its eLearning catalog page says 80%. This mock marks the 70% line from the exam\'s own page. AMA has not published how questions are scored beyond that, so treat the line as a rough guide.',
+    sources: ['amaCert', 'amaCatalog'].map(k => SRC[k]) };
+})();
+if (MOCK.order.length) claim(MOCK.id, 'mock');
+
 // Published link ids: the build refuses to drop any.
 const PUB = path.join(here, 'published-ids.json');
 const pub = JSON.parse(fs.readFileSync(PUB, 'utf8'));
 const now = { lanes: laneIds, sections: sectionIds, craft: craft.ids, sims: sims.ids,
   lessons: [].concat(...DECKS.map(d => d.lessons.map(l => l.id))), questions: [].concat(...DECKS.map(d => d.questions.map(q => q.id))),
-  cards: [].concat(...DECKS.map(d => d.cards.map(c => c.id))), decks: DECKS.map(d => d.id), games: [FC.id, CPC.id, CMC.id, ATC.id, REC.id], drills: drills.map(x => x.id) };
+  cards: [].concat(...DECKS.map(d => d.cards.map(c => c.id))), decks: DECKS.map(d => d.id), games: [FC.id, CPC.id, CMC.id, ATC.id, REC.id], drills: drills.map(x => x.id), mocks: MOCK.order.length ? [MOCK.id] : [] };
 for (const k of Object.keys(pub)) if (k !== 'note' && !(k in now)) errors.push('published-ids.json has an unknown kind ' + k);
 for (const k of Object.keys(now)) for (const id of (pub[k] || [])) if (now[k].indexOf(id) === -1) errors.push('published ' + k + ' id ' + id + ' is missing; links depend on it');
+if (DECKCHECK.length) { const e = errors.filter(x => DECKCHECK.some(id => x.toLowerCase().indexOf(id) !== -1) || /bare colliding|unfilled|unknown (source|outside)/.test(x)); console.log(e.length ? e.join('\n') : 'deck check clean: ' + DECKCHECK.join(', ')); process.exit(e.length ? 1 : 0); }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 if (process.argv.includes('--record')) {
   const rec = { note: pub.note };
@@ -385,7 +418,7 @@ if (process.argv.includes('--record')) {
 
 const read = f => fs.readFileSync(path.join(here, f), 'utf8');
 const kitVersion = read('vendor/study-kit/VERSION').split('\n')[0].trim();
-const bank = { levels: L.levels, lanes: L.lanes, sections: L.sections, planned: L.planned, exam: L.exam, craft: craft.packets, runs: sims.runs, roleplays: sims.roleplays, kitVersion, prefix: PREFIX, decks: DECKS, forecast, capacity, comp, attribution, drills, retention };
+const bank = { levels: L.levels, lanes: L.lanes, sections: L.sections, planned: L.planned, exam: L.exam, craft: craft.packets, runs: sims.runs, roleplays: sims.roleplays, kitVersion, prefix: PREFIX, decks: DECKS, forecast, capacity, comp, attribution, drills, retention, mock: MOCK };
 const LS = String.fromCharCode(0x2028), PS = String.fromCharCode(0x2029);
 const json = JSON.stringify(bank).replace(/<\//g, '<\\/').split(LS).join('\\u2028').split(PS).join('\\u2029');
 const tpl = read('index.src.html');
