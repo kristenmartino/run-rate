@@ -1,0 +1,133 @@
+// Communicating the value offering (cn1), Marketing lane (AMA PCM domain). Phase 3b outline approved by Kristen Nov 28,
+// 2026. Main source: OpenStax, Principles of Marketing (2023), chapters 13 to 16, sections opened Nov 29, 2026. Inbound,
+// content, SEO and social depth lives in Going Concern. Numbers come from math/numbers.js (group mk).
+'use strict';
+const D = 'Draft', DIR = 'director', VP = 'vp';
+const OS = 'https://openstax.org/books/principles-marketing/pages/';
+module.exports = {
+  deck: { id: 'cn1', lane: 'marketing', title: 'Communicating the value offering', prefix: 'cn1', qPrefix: 'CN1', cPrefix: 'CN1C' },
+  sources: {
+    cn1a: ['OpenStax, Principles of Marketing (2023), 13.1 The Promotion Mix and Its Elements', OS + '13-1-the-promotion-mix-and-its-elements', 'Read'],
+    cn1b: ['OpenStax, Principles of Marketing (2023), 13.2 The Communication Process', OS + '13-2-the-communication-process', 'Read'],
+    cn1c: ['OpenStax, Principles of Marketing (2023), 13.3 Integrated Marketing Communications', OS + '13-3-integrated-marketing-communications', 'Read'],
+    cn1d: ['OpenStax, Principles of Marketing (2023), 13.4 Steps in the IMC Planning Process', OS + '13-4-steps-in-the-imc-planning-process', 'Read'],
+    cn1e: ['OpenStax, Principles of Marketing (2023), 14.2 Major Decisions in Developing an Advertising Plan', OS + '14-2-major-decisions-in-developing-an-advertising-plan', 'Read'],
+    cn1f: ['OpenStax, Principles of Marketing (2023), 14.4 Public Relations and Its Role in the Promotion Mix', OS + '14-4-public-relations-and-its-role-in-the-promotion-mix', 'Read'],
+    cn1g: ['OpenStax, Principles of Marketing (2023), 15.1 Personal Selling and Its Role in the Promotion Mix', OS + '15-1-personal-selling-and-its-role-in-the-promotion-mix', 'Read'],
+    cn1h: ['OpenStax, Principles of Marketing (2023), 15.3 Steps in the Personal Selling Process', OS + '15-3-steps-in-the-personal-selling-process', 'Read'],
+    cn1i: ['OpenStax, Principles of Marketing (2023), 15.5 Sales Promotion and Its Role in the Promotion Mix', OS + '15-5-sales-promotion-and-its-role-in-the-promotion-mix', 'Read'],
+    cn1j: ['OpenStax, Principles of Marketing (2023), 15.6 Main Types of Sales Promotion', OS + '15-6-main-types-of-sales-promotion', 'Read'],
+    cn1k: ['OpenStax, Principles of Marketing (2023), 16.1 Traditional Direct Marketing', OS + '16-1-traditional-direct-marketing', 'Read'],
+    cn1l: ['OpenStax, Principles of Marketing (2023), 16.2 Social Media and Mobile Marketing', OS + '16-2-social-media-and-mobile-marketing', 'Read'],
+    cn1m: ['OpenStax, Principles of Marketing (2023), 16.3 Metrics Used to Evaluate the Success of Online Marketing', OS + '16-3-metrics-used-to-evaluate-the-success-of-online-marketing', 'Read']
+  },
+  lessons: [
+    { id: 'cn1-1', title: 'IMC, the promotion mix and the communication process', status: D, levels: [DIR, VP], sources: ['cn1a', 'cn1b', 'cn1c'], links: [], body: [
+      'OpenStax\'s promotion mix has six elements: advertising (paid, nonpersonal, from an identified source), sales promotion (short-term incentives), personal selling (one-on-one persuasion), public relations (unpaid promotion, often through the media), direct marketing (tailored mail, email or text) and digital marketing (often two-way, at many touchpoints). (Read, OpenStax 13.1)',
+      'Integrated marketing communications (IMC) uses several of these methods to send one consistent message. Buyers take in information in different ways and need to hear a message many times before they act; without integration, teams send conflicting messages and buyers do not know what to do. (Read, OpenStax 13.3)',
+      'The communication process: a sender encodes an idea into a message, a medium carries it, and the receiver decodes it and gives feedback, while noise interferes along the way. OpenStax says the marketer controls the sender, encoding, message and medium, and that, because of noise, a receiver is commonly believed to need 7 to 10 exposures on average before acting. (Read, OpenStax 13.2)',
+      'Personal selling gives the richest feedback, since the seller sees the buyer react, and OpenStax ties it to complex, customizable, high-priced and B2B products. That is why enterprise software leans on sales teams and self-serve products lean on digital channels. (Read, OpenStax 13.1 and 13.2; Inferred for the software example)'
+    ] },
+    { id: 'cn1-2', title: 'Planning the campaign: objectives, budgets, push and pull', status: D, levels: [DIR, VP], sources: ['cn1d', 'cn1e', 'cn1i', 'cn1j'], links: [], body: [
+      'OpenStax\'s seven IMC planning steps: identify the target audience, set communication objectives, design the message, create the content, set the budget, develop strategies and tactics, and select the promotional tools. Objectives should be measurable and time-bound so results can be judged. (Read, OpenStax 13.4)',
+      'Budget methods: objective and task (cost out what it takes to reach the objectives; OpenStax calls it the best and the least used), top down, percent of sales, affordable (whatever is left over) and competitive parity (match the nearest rival). The advertising chapter adds return on investment. At {{mk.pct|%0}} of {{mk.sales|$m}} in sales, a percent-of-sales budget is {{mk.budget|$}}. (Read, OpenStax 13.4 and 14.2; Computed for the budget)',
+      'In chapter 15, a push strategy aims promotion at intermediaries such as wholesalers and retailers to move product through the channel, and a pull strategy aims it at end buyers, whose demand draws product through. Chapter 14 uses push and pull more loosely for advertising reach, so read exam stems closely. (Read, OpenStax 15.5, 15.6 and 14.2; Inferred for the caution)',
+      'In B2B software, partner incentives and reseller margins are push; content, search and events that bring buyers to ask for the product are pull. (Inferred)'
+    ] },
+    { id: 'cn1-3', title: 'Advertising and public relations', status: D, levels: [DIR, VP], sources: ['cn1e', 'cn1f'], links: [], body: [
+      'OpenStax names four advertising objectives: informative (mostly at launch), persuasive (convince buyers, often through emotion), comparative (show advantages over a named rival) and reminder (keep a mature product top of mind). (Read, OpenStax 14.2)',
+      'Media decisions weigh reach (how many potential customers), frequency (how often each one sees the ad), impact and engagement, across print, broadcast, outdoor and digital; within a fixed budget, reach and frequency trade off. Ads are pretested with portfolio, jury and theater tests and posttested with aided and unaided recall, attitude, inquiry and sales tests. (Read, OpenStax 14.2)',
+      'Public relations builds and keeps a favorable public image, and publicity is its earned, unpaid result. Its tools include press relations, public affairs, lobbying, events and sponsorships, digital and social media, and crisis communication. The firm sends the press release; the media decides whether it runs. (Read, OpenStax 14.4)'
+    ] },
+    { id: 'cn1-4', title: 'Personal selling and sales promotion', status: D, levels: [DIR, VP], sources: ['cn1g', 'cn1h', 'cn1i', 'cn1j'], links: [], body: [
+      'Personal selling fits products that are high-priced, customizable, complex or new, or that need follow-up, and it is the main promotional tool in B2B. Relationship selling casts the seller as a trusted advisor. (Read, OpenStax 15.1)',
+      'OpenStax\'s seven selling steps: prospecting and qualifying, pre-approach (research the prospect), approach, presentation, handling objections, closing (a trial close tests readiness) and follow-up. The Sales leadership lane covers how leaders run this process at scale. (Read, OpenStax 15.3; Inferred for the pointer)',
+      'Sales promotion is a short-term incentive that asks for an immediate purchase; its aims include short-term sales, trial, awareness and steadier volume. Consumer (pull) tools include coupons, samples, premiums, contests, sweepstakes, loyalty programs, point-of-purchase displays and rebates. Trade (push) tools include allowances and discounts, cooperative advertising, cash bonuses, credit terms and dealer conferences. (Read, OpenStax 15.5 and 15.6)',
+      'A contest asks for skill; a sweepstakes is a drawing by chance. (Read, OpenStax 15.6)'
+    ] },
+    { id: 'cn1-5', title: 'Direct, online, social and mobile marketing', status: D, levels: [DIR, VP], sources: ['cn1k', 'cn1l', 'cn1m'], links: ['gc-inbound', 'gc-content', 'gc-seo', 'gc-social'], body: [
+      'Direct marketing speaks to individuals to prompt a specific action: direct mail, catalogs, telemarketing (outbound and inbound), direct-response TV and permission-based email. In the US the Do Not Call Registry limits telemarketing, and promotional email and texts need consent. (Read, OpenStax 16.1)',
+      'Social media marketing is precisely targeted, two-way and easy to measure, and it costs the brand control of the message and steady effort. LinkedIn is the platform OpenStax singles out for B2B. Mobile marketing rests on responsive design, mobile-friendly email, apps, SMS and push notifications. Going Concern\'s inbound, content, SEO and social decks go deeper. (Read, OpenStax 16.2; Inferred for the pointer)',
+      'OpenStax\'s online metrics include traffic by source (organic and paid search, paid social, email, affiliates), conversions, bounce rate, click-through rate, cost per click (campaign cost ÷ clicks) and cost per acquisition (campaign cost ÷ conversions). (Read, OpenStax 16.3)',
+      'An invented search campaign: {{mk.spend|$}} buys {{mk.imps}} impressions, {{mk.clicks}} clicks and {{mk.convs}} orders. Click-through rate is {{mk.ctr|%0}}, cost per click ${{mk.cpc|2}} and cost per acquisition {{mk.cpa|$}}. Each {{mk.order|$}} order at a {{mk.margin|%0}} margin earns {{mk.profit|$}}, so a first order loses {{mk.gapOrder|$}} unless repeat purchases make up the gap. (Computed)'
+    ] }
+  ],
+  questions: [
+    { id: 'CN1-01', lesson: 'cn1-1', level: 'Remember', stem: 'Which promotion mix element is paid, nonpersonal and from an identified source?',
+      options: ['Advertising', 'Public relations', 'Personal selling', 'Sales promotion'], answer: 0,
+      why: 'OpenStax defines advertising as paid, nonpersonal communication from an identified source.',
+      whyNot: { 1: 'Public relations is unpaid promotion.', 2: 'Personal selling is one-on-one.', 3: 'Sales promotion is a short-term incentive.' } },
+    { id: 'CN1-02', lesson: 'cn1-1', level: 'Understand', stem: 'In the communication process, what is decoding?',
+      options: ['Turning an idea into words or symbols', 'The channel that carries the message', 'The receiver\'s reading of the message', 'Anything that interferes with the message'], answer: 2,
+      why: 'Decoding is how the receiver interprets the message.',
+      whyNot: { 0: 'That is encoding.', 1: 'That is the medium.', 3: 'That is noise.' } },
+    { id: 'CN1-03', lesson: 'cn1-1', level: 'Apply', stem: 'A prospect skims an ad while answering email and misses the offer. Which element is at work?',
+      options: ['Encoding', 'Noise', 'Feedback', 'Sender'], answer: 1,
+      why: 'Distraction that stops a receiver getting the message is noise.',
+      whyNot: { 0: 'Encoding is how the marketer shapes the message.', 2: 'Feedback is the receiver\'s response.', 3: 'The sender is the source of the message.' } },
+    { id: 'CN1-04', lesson: 'cn1-1', level: 'Evaluate', stem: 'Product marketing, demand generation and sales each describe the main benefit differently. What does IMC call for?',
+      options: ['Let each team keep its own message for its channel', 'Pick one channel and drop all of the others', 'Raise the budget so each message gets more exposure', 'Send one consistent message across every channel'], answer: 3,
+      why: 'IMC means one consistent message delivered through several methods.',
+      whyNot: { 0: 'Conflicting messages are what IMC prevents.', 1: 'IMC uses several methods.', 2: 'More exposure of conflicting messages adds confusion.' } },
+    { id: 'CN1-05', lesson: 'cn1-2', level: 'Remember', stem: 'Which budget method does OpenStax call the best but the least used?',
+      options: ['Objective and task', 'Percent of sales', 'Competitive parity', 'Affordable'], answer: 0,
+      why: 'Objective and task prices the work needed to reach the objectives.',
+      whyNot: { 1: 'Percent of sales ties spend to sales, which many other factors move.', 2: 'Competitive parity copies a rival and does not allow for gaining share.', 3: 'Affordable spends what is left and limits growth.' } },
+    { id: 'CN1-06', lesson: 'cn1-2', level: 'Apply', stem: 'Sales are {{mk.sales|$m}} and the firm sets promotion at {{mk.pct|%0}} of sales. What is the budget?',
+      options: ['{{mk.budgetTenth|$}}', '{{mk.budgetSlip|$}}', '{{mk.budget|$}}', '{{mk.budgetDiv|$}}'], answer: 2,
+      why: '{{mk.sales|$}} × {{mk.pct|%0}} = {{mk.budget|$}}.',
+      whyNot: { 0: 'That slips a decimal place down.', 1: 'That slips a decimal place up.', 3: 'That divides sales by 4.' } },
+    { id: 'CN1-07', lesson: 'cn1-2', level: 'Analyze', stem: 'A manufacturer funds retailer discounts and in-store displays for its partners. In chapter 15\'s terms, which strategy is this?',
+      options: ['Pull strategy aimed at end buyers', 'Push strategy aimed at intermediaries', 'Competitive parity budgeting', 'An objective-and-task budget'], answer: 1,
+      why: 'Incentives to channel members that move product toward buyers are push.',
+      whyNot: { 0: 'Pull targets end buyers directly.', 2: 'Competitive parity is a budget method.', 3: 'Objective and task is a budget method.' } },
+    { id: 'CN1-08', lesson: 'cn1-3', level: 'Understand', stem: 'Which advertising objective fits a mature product that buyers already know well?',
+      options: ['Informative advertising', 'Comparative advertising', 'Persuasive advertising', 'Reminder advertising'], answer: 3,
+      why: 'Reminder advertising keeps a mature product top of mind.',
+      whyNot: { 0: 'Informative ads mostly serve launches.', 1: 'Comparative ads set the product against a rival.', 2: 'Persuasive ads aim to convince buyers to switch or buy.' } },
+    { id: 'CN1-09', lesson: 'cn1-3', level: 'Apply', stem: 'A planner can buy six exposures each for 1 million people or two each for 3 million. Which trade-off is this?',
+      options: ['Pretest versus posttest', 'Push versus pull', 'Reach versus frequency', 'Aided versus unaided recall'], answer: 2,
+      why: 'More people seeing the ad is reach; more exposures per person is frequency.',
+      whyNot: { 0: 'Pretests and posttests evaluate ads.', 1: 'Push and pull concern whom promotion targets.', 3: 'Recall tests measure memory of an ad.' } },
+    { id: 'CN1-10', lesson: 'cn1-3', level: 'Analyze', stem: 'After a product recall reaches the news, which public relations tool should lead the response?',
+      options: ['Crisis communication', 'Lobbying', 'Public affairs', 'Sponsorship of events'], answer: 0,
+      why: 'Crisis communication handles events that could harm the brand\'s reputation.',
+      whyNot: { 1: 'Lobbying tries to shape law and policy.', 2: 'Public affairs engages officials on policy.', 3: 'Sponsorships build goodwill over time.' } },
+    { id: 'CN1-11', lesson: 'cn1-4', level: 'Remember', stem: 'In OpenStax\'s selling process, which step comes right after prospecting and qualifying?',
+      options: ['Approach', 'Pre-approach', 'Presentation', 'Handling objections'], answer: 1,
+      why: 'Pre-approach research on the prospect follows prospecting and qualifying.',
+      whyNot: { 0: 'The approach comes after the pre-approach.', 2: 'The presentation is step four.', 3: 'Handling objections is step five.' } },
+    { id: 'CN1-12', lesson: 'cn1-4', level: 'Apply', stem: 'A rep asks which start date suits delivery before asking the prospect for the order. What is this?',
+      options: ['Pre-approach research', 'A need/satisfaction presentation', 'Follow-up after the sale', 'A trial close'], answer: 3,
+      why: 'Talking through delivery or payment terms tests readiness to buy: a trial close.',
+      whyNot: { 0: 'Pre-approach research happens before contact.', 1: 'That format opens with questions to find needs.', 2: 'Follow-up happens after the sale.' } },
+    { id: 'CN1-13', lesson: 'cn1-4', level: 'Understand', stem: 'Which of these is a trade-oriented sales promotion?',
+      options: ['Cooperative advertising', 'A sweepstakes for shoppers', 'A loyalty program for buyers', 'Free samples in store aisles'], answer: 0,
+      why: 'Cooperative advertising is a manufacturer sharing ad costs with a reseller.',
+      whyNot: { 1: 'A sweepstakes targets consumers.', 2: 'A loyalty program targets consumers.', 3: 'Samples target consumers.' } },
+    { id: 'CN1-14', lesson: 'cn1-5', level: 'Apply', stem: 'A campaign spends {{mk.spend|$}} for {{mk.clicks}} clicks and {{mk.convs}} orders. What is the cost per acquisition?',
+      options: ['${{mk.cpc|2}}', '${{mk.cpaWrong}}', '{{mk.cpa|$}}', '{{mk.profit|$}}'], answer: 2,
+      why: '{{mk.spend|$}} ÷ {{mk.convs}} = {{mk.cpa|$}}.',
+      whyNot: { 0: 'That is cost per click.', 1: 'That is clicks per order with a dollar sign.', 3: 'That is the profit per order.' } },
+    { id: 'CN1-15', lesson: 'cn1-5', level: 'Evaluate', stem: 'Each order earns {{mk.profit|$}} of profit against a {{mk.cpa|$}} cost per acquisition. What follows?',
+      options: ['The campaign makes a profit on every first order', 'First orders lose money unless buyers come back', 'Cost per click is too high, so pause all search', 'Raise spend, since click-through rate is positive'], answer: 1,
+      why: 'Each first order loses {{mk.gapOrder|$}}; only repeat purchases can recover it.',
+      whyNot: { 0: 'The cost per acquisition is above the profit per order.', 2: 'The case turns on value per order, and pausing ignores repeat purchases.', 3: 'A positive click-through rate says nothing about profit.' } },
+    { id: 'CN1-16', lesson: 'cn1-5', level: 'Understand', stem: 'Which statement matches OpenStax on social media marketing?',
+      options: ['It gives the brand full control of its message', 'It is one-way, like broadcast advertising is', 'It is hard to measure, much like print ads', 'It is two-way but costs control of the message'], answer: 3,
+      why: 'OpenStax lists two-way communication as a benefit and loss of control as a challenge.',
+      whyNot: { 0: 'Loss of control is a named challenge.', 1: 'Social media allows two-way communication.', 2: 'OpenStax calls it easy to measure.' } }
+  ],
+  cards: [
+    { id: 'CN1C-01', front: 'The six promotion mix elements (OpenStax)', back: 'Advertising, sales promotion, personal selling, public relations, direct marketing, digital marketing.' },
+    { id: 'CN1C-02', front: 'The communication process', back: 'Sender, encoding, message, medium, receiver, decoding, feedback, with noise throughout. The marketer controls sender, encoding, message and medium.' },
+    { id: 'CN1C-03', front: 'IMC planning steps', back: 'Target audience, objectives, message design, content, budget, strategies and tactics, promotional tools.' },
+    { id: 'CN1C-04', front: 'Push vs pull (chapter 15)', back: 'Push: promotion aimed at intermediaries to move product through the channel. Pull: promotion aimed at end buyers whose demand draws product through.' },
+    { id: 'CN1C-05', front: 'Four advertising objectives', back: 'Informative (launch), persuasive, comparative (against a rival), reminder (maturity).' },
+    { id: 'CN1C-06', front: 'Public relations vs publicity', back: 'PR is the ongoing work of building a favorable image; publicity is the earned, unpaid coverage that results.' },
+    { id: 'CN1C-07', front: 'The seven selling steps', back: 'Prospecting and qualifying, pre-approach, approach, presentation, handling objections, closing, follow-up.' },
+    { id: 'CN1C-08', front: 'Consumer vs trade sales promotion', back: 'Consumer (pull): coupons, samples, premiums, contests, sweepstakes, loyalty, displays, rebates. Trade (push): allowances, co-op advertising, cash bonuses, credit terms, dealer conferences.' },
+    { id: 'CN1C-09', front: 'Cost per click and cost per acquisition', back: 'CPC = campaign cost ÷ clicks; CPA = campaign cost ÷ conversions. {{mk.spend|$}} for {{mk.clicks}} clicks and {{mk.convs}} orders: ${{mk.cpc|2}} and {{mk.cpa|$}}.' },
+    { id: 'CN1C-10', front: 'Budget methods', back: 'Objective and task (best, least used), top down, percent of sales, affordable, competitive parity; return on investment in the advertising chapter.' }
+  ]
+};

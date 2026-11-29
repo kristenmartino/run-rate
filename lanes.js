@@ -17,7 +17,7 @@ module.exports = {
       blurb: 'Funnel and lifecycle stages, CRM data model and hygiene, routing, attribution, the revenue tech stack, annual planning, deal desk.' },
     { id: 'customer-success', name: 'Customer success (including Chief Customer Officer)', short: 'Customer success', active: true, leveled: true, color: '--s-orange',
       blurb: 'Onboarding and time to value, health scores, renewals and expansion, churn, QBRs, coverage models.' },
-    { id: 'marketing', name: 'Marketing (including Chief Marketing Officer)', short: 'Marketing', active: false, leveled: true, color: '--s-pink',
+    { id: 'marketing', name: 'Marketing (including Chief Marketing Officer)', short: 'Marketing', active: true, leveled: true, color: '--s-pink',
       blurb: 'The eight AMA PCM Marketing Management domains with a timed mock, and the executive marketing chair: brand, budget, board reporting.' },
     { id: 'chief-revenue-officer', name: 'Chief Revenue Officer (CRO)', short: 'Chief Revenue Officer', active: true, leveled: true, color: '--s-lilac',
       blurb: 'Revenue operating cadence, the annual revenue plan, go-to-market motion, aligning sales, marketing and customer success, unit economics, org design.' }
@@ -64,6 +64,20 @@ module.exports = {
       { id: 'retention-sim', title: 'Retention over eight quarters', kind: 'Simulation', phase: 3, route: '#run-rtn-5' },
       { id: 'chief-customer-officer', title: 'The Chief Customer Officer', kind: 'Deck', phase: 3, deck: 'cc1' }
     ],
+    // Phase 3b (same approval): the eight AMA PCM Marketing Management domains with AMA's weights, the timed mock and the
+    // Chief Marketing Officer deck. Source: OpenStax Principles of Marketing (Kristen's choice, Nov 28).
+    marketing: [
+      { id: 'strategy', title: 'Marketing strategy', kind: 'Deck', phase: 3, deck: 'ms1', weight: 10 },
+      { id: 'global', title: 'Global, ethical and sustainable marketing', kind: 'Deck', phase: 3, deck: 'ge1', weight: 11 },
+      { id: 'insights', title: 'Managing information for marketing insights', kind: 'Deck', phase: 3, deck: 'mi1', weight: 15 },
+      { id: 'buyers', title: 'Buyers and markets', kind: 'Deck', phase: 3, deck: 'bm1', weight: 17 },
+      { id: 'offering', title: 'The offering: products and services', kind: 'Deck', phase: 3, deck: 'of1', weight: 21 },
+      { id: 'pricing', title: 'Pricing decisions', kind: 'Deck', phase: 3, deck: 'pr1', weight: 7 },
+      { id: 'delivery', title: 'Delivering the value offering', kind: 'Deck', phase: 3, deck: 'dl1', weight: 8 },
+      { id: 'communication', title: 'Communicating the value offering', kind: 'Deck', phase: 3, deck: 'cn1', weight: 11 },
+      { id: 'mock', title: 'PCM timed mock (150 questions, 3 h)', kind: 'Mock exam', phase: 3, route: '#mock-marketing' },
+      { id: 'chief-marketing-officer', title: 'The Chief Marketing Officer', kind: 'Deck', phase: 3, deck: 'xm1' }
+    ],
     'chief-revenue-officer': [
       { id: 'cadence', title: 'Revenue operating cadence', kind: 'Deck', phase: 1, deck: 'rc1' },
       { id: 'forecast-call', title: 'The forecast call', kind: 'Simulation', phase: 1, route: '#run-rtn-1' }
@@ -72,15 +86,12 @@ module.exports = {
   // Planned topics shown on a lane screen until they are built. Text only: no link ids. From the plan's lane list and
   // phases (Read, claude/revenue-cro-app-plan.md). Built topics move to sections.
   planned: {
-    marketing: [
-      { title: 'Eight PCM Marketing Management domain decks', kind: 'Decks', phase: 3 },
-      { title: 'Timed mock (150 questions, 3 h)', kind: 'Mock exam', phase: 3 },
-      { title: 'The Chief Marketing Officer’s job', kind: 'Deck', phase: 3 }
-    ],
     'chief-revenue-officer': [
       { title: 'Annual revenue plan, go-to-market motion, alignment, unit economics, org design', kind: 'Decks', phase: 4 },
       { title: 'Craft packets and role-plays', kind: 'Practice', phase: 4 }
     ]
   },
-  exam: {}
+  exam: {
+    marketing: 'AMA PCM Marketing Management: 150 multiple-choice questions in three hours, 70% overall to pass with no minimum per domain; exam only $249 for members, $349 otherwise (AMA certification page, Read Nov 28). AMA\'s eLearning catalog page states 80% (Read Nov 28). Decks follow the eight domain weights; lessons are drawn from OpenStax Principles of Marketing, since AMA does not publish its Body of Knowledge subtopics.'
+  }
 };

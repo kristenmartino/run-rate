@@ -187,7 +187,31 @@ function compute() {
   cs.upMul = cs.upVar * cs.upRate; cs.upAdd = cs.upVar + cs.upQuota; cs.upliftF = 1 + cs.uplift;          // wrong answers and the factor
   cs.mo = 0.05; cs.yr = 1 - Math.pow(1 - cs.mo, 12); cs.naive = cs.mo * 12; cs.kept = 1 - cs.yr;   // monthly churn over a year
   cs.renDown = cs.renew * (1 - cs.uplift); cs.renTenth = cs.renew * (1 + cs.uplift / 10); cs.renTen = cs.renew * (1 + cs.uplift * 10);
-  return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss, lf, sl, dp, mx, pl, dk, cs, d1, d2, d3, d4, d5, d6, d7, d8 };
+  // Phase 3b (Marketing lane; invented examples). pr1: cost-plus, markup, break-even, elasticity, skimming vs penetration.
+  const mk = { vc: 70, fixed: 120000, plan: 12000, mkup: 0.25, price: 100, p0: 100, p1: 90, q0: 1000, q1: 1250, skimP: 200, skimQ: 3000, penP: 120, penQ: 7000 };
+  mk.cost = mk.vc + mk.fixed / mk.plan;                                   // full cost per unit at the planned volume
+  mk.cpPrice = mk.cost * (1 + mk.mkup); mk.mkAmt = mk.cpPrice - mk.cost; mk.onPrice = mk.mkAmt / mk.cpPrice;
+  mk.priceOnPrice = mk.cost / (1 - mk.mkup);                              // a 25% markup on selling price (a wrong answer for cost)
+  mk.cpVar = mk.vc * (1 + mk.mkup);                                       // marking up variable cost only (a wrong answer)
+  mk.cm = mk.price - mk.vc; mk.cmr = mk.cm / mk.price; mk.beU = mk.fixed / mk.cm; mk.beD = mk.fixed / mk.cmr;
+  mk.beP = mk.fixed / mk.price; mk.beV = mk.fixed / mk.vc; mk.beDv = mk.beU * mk.vc;   // wrong answers
+  mk.pctQ = (mk.q1 - mk.q0) / mk.q0; mk.pctP = (mk.p1 - mk.p0) / mk.p0; mk.el = mk.pctQ / mk.pctP; mk.elAbs = Math.abs(mk.el); mk.elInv = Math.abs(mk.pctP / mk.pctQ);
+  mk.rev0 = mk.p0 * mk.q0; mk.rev1 = mk.p1 * mk.q1; mk.revChg = mk.rev1 - mk.rev0;
+  mk.skimRev = mk.skimP * mk.skimQ; mk.penRev = mk.penP * mk.penQ; mk.skimCm = mk.skimQ * (mk.skimP - mk.vc); mk.penCm = mk.penQ * (mk.penP - mk.vc);
+  mk.skimPer = mk.skimP - mk.vc; mk.penPer = mk.penP - mk.vc;
+  // mi1: a customer survey and a stratified sample.
+  mk.sent = 2000; mk.done = 360; mk.yes = 126; mk.n = 400; mk.shS = 0.60; mk.shM = 0.30; mk.shE = 0.10;
+  mk.rr = mk.done / mk.sent; mk.rrWrong = mk.done / (mk.sent - mk.done); mk.prop = mk.yes / mk.done; mk.propWrong = mk.yes / mk.sent;
+  mk.moe = 1.96 * Math.sqrt(mk.prop * (1 - mk.prop) / mk.done); mk.moeBig = 1.96 * Math.sqrt(mk.prop * (1 - mk.prop) / mk.sent);
+  mk.lo = mk.prop - mk.moe; mk.hi = mk.prop + mk.moe;
+  mk.nS = mk.n * mk.shS; mk.nM = mk.n * mk.shM; mk.nE = mk.n * mk.shE; mk.nEq = mk.n / 3;
+  // cn1: one paid search campaign and a percent-of-sales budget.
+  mk.spend = 6000; mk.imps = 400000; mk.clicks = 12000; mk.convs = 150; mk.order = 300; mk.margin = 0.10; mk.sales = 20000000; mk.pct = 0.04;
+  mk.ctr = mk.clicks / mk.imps; mk.cpc = mk.spend / mk.clicks; mk.cpa = mk.spend / mk.convs; mk.cvr = mk.convs / mk.clicks;
+  mk.cpaWrong = mk.clicks / mk.convs; mk.cpcWrong = mk.spend / mk.imps; mk.profit = mk.order * mk.margin; mk.gapOrder = mk.cpa - mk.profit;
+  mk.budget = mk.sales * mk.pct; mk.budgetTenth = mk.budget / 10; mk.budgetSlip = mk.budget * 10; mk.budgetDiv = mk.sales / 4;   // wrong answers
+  mk.costShare = mk.cost / mk.cpPrice;                                  // cost as a share of price (a wrong answer)
+  return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss, lf, sl, dp, mx, pl, dk, cs, mk, d1, d2, d3, d4, d5, d6, d7, d8 };
 }
 function flat(o, pre, out) {
   out = out || {};

@@ -190,6 +190,43 @@ def values():
                 "cs.bookFloor": math.floor(4.8 / 1.4), "cs.bookSlip": math.ceil(4.8 / 0.14), "cs.midAvg": 49})
     out.update({"cs.ttvSum": sum(days), "cs.simple": sum(v for v, _ in scores.values()) / len(scores), "cs.upMul": 40000 * 0.10,
                 "cs.upAdd": 40000 + 400000, "cs.upliftF": 1.07, "cs.renDown": 100000 * 0.93, "cs.renTenth": 100000 * 1.007, "cs.renTen": 100000 * 1.7})
+    # Phase 3b, written separately: exact fractions for the pricing and campaign arithmetic.
+    from fractions import Fraction as Fr
+    vc, fixed, plan, up = 70, 120000, 12000, Fr(1, 4)
+    full = vc + Fr(fixed, plan)
+    price_cp = full + full * up
+    m = {"vc": vc, "fixed": fixed, "plan": plan, "mkup": 0.25, "price": 100, "p0": 100, "p1": 90, "q0": 1000, "q1": 1250,
+         "skimP": 200, "skimQ": 3000, "penP": 120, "penQ": 7000, "cost": full, "cpPrice": price_cp, "mkAmt": price_cp - full,
+         "onPrice": (price_cp - full) / price_cp, "priceOnPrice": full / (1 - up), "cpVar": vc + vc * up}
+    unit_margin = 100 - vc
+    be_units = Fr(fixed, unit_margin)
+    m.update({"cm": unit_margin, "cmr": Fr(unit_margin, 100), "beU": be_units, "beD": be_units * 100,
+              "beP": Fr(fixed, 100), "beV": Fr(fixed, vc), "beDv": be_units * vc})
+    dq, dp = Fr(1250 - 1000, 1000), Fr(90 - 100, 100)
+    m.update({"pctQ": dq, "pctP": dp, "el": dq / dp, "elAbs": abs(dq / dp), "elInv": abs(dp / dq),
+              "rev0": 100 * 1000, "rev1": 90 * 1250, "revChg": 90 * 1250 - 100 * 1000})
+    launches = {"skim": (200, 3000), "pen": (120, 7000)}
+    for k, (p, q) in launches.items():
+        m[k + "Rev"] = p * q
+        m[k + "Cm"] = sum([p - vc] * q)
+        m[k + "Per"] = p - vc
+    sent, done, yes = 2000, 360, 126
+    p_hat = Fr(yes, done)
+    var = float(p_hat * (1 - p_hat))
+    moe = 1.96 * (var / done) ** 0.5
+    m.update({"sent": sent, "done": done, "yes": yes, "n": 400, "shS": 0.60, "shM": 0.30, "shE": 0.10,
+              "rr": Fr(done, sent), "rrWrong": Fr(done, sent - done), "prop": p_hat, "propWrong": Fr(yes, sent),
+              "moe": moe, "moeBig": 1.96 * (var / sent) ** 0.5, "lo": float(p_hat) - moe, "hi": float(p_hat) + moe,
+              "nS": 400 * Fr(6, 10), "nM": 400 * Fr(3, 10), "nE": 400 * Fr(1, 10), "nEq": Fr(400, 3)})
+    spend, imps, clicks, convs = 6000, 400000, 12000, 150
+    m.update({"spend": spend, "imps": imps, "clicks": clicks, "convs": convs, "order": 300, "margin": 0.10, "sales": 20000000, "pct": 0.04,
+              "ctr": Fr(clicks, imps), "cpc": Fr(spend, clicks), "cpa": Fr(spend, convs), "cvr": Fr(convs, clicks),
+              "cpaWrong": Fr(clicks, convs), "cpcWrong": Fr(spend, imps), "profit": Fr(300 * 10, 100),
+              "gapOrder": Fr(spend, convs) - 30, "budget": 20000000 * Fr(4, 100)})
+    m.update({"budgetTenth": 20000000 * Fr(4, 1000), "budgetSlip": 20000000 * Fr(40, 100), "budgetDiv": Fr(20000000, 4),
+              "costShare": full / price_cp})
+    for k, v in m.items():
+        out["mk." + k] = float(v)
     return out
 
 

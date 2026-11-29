@@ -22,7 +22,7 @@ const BANK = JSON.parse(/const BANK = (.*?);<\/script>/s.exec(html)[1]);
 const FD = BANK.forecast.data, REF = k => BANK.forecast.ref.find(x => x.k === k);
 const CPB = BANK.capacity, CMB = BANK.comp, ATB = BANK.attribution, FC1 = BANK.decks.find(d => d.id === 'fc1');
 const ATC = AE.credit(ATB.data), AT_REFS = AE.refs(ATB.data);
-const REB = BANK.retention, RED = REB.data, RE_REFS = RE.refs(RED);
+const REB = BANK.retention, RED = REB.data, RE_REFS = RE.refs(RED), MOCK = BANK.mock;
 const NO_NATIVE = () => { for (const k of ['alert', 'confirm', 'prompt']) window[k] = () => { throw new Error('native ' + k + ' called'); }; };
 const BARE = t => /\b(CDO|CRO|CPO|CCO)\b/.test(String(t).replace(/\((CDO|CRO|CPO|CCO)\)/g, ''));
 
@@ -70,7 +70,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     const { ctx, page } = await newPage({ viewport: { width: w, height: 800 }, colorScheme: scheme });
     const tag = w + ' ' + scheme;
     await go(page, '', '.lanebtn'); await fit(page, tag + ' home');
-    for (const lane of ['sales', 'revops', 'customer-success', 'chief-revenue-officer']) { await go(page, '#lane-' + lane, '.secrow'); await fit(page, tag + ' lane ' + lane); }
+    for (const lane of ['sales', 'revops', 'customer-success', 'marketing', 'chief-revenue-officer']) { await go(page, '#lane-' + lane, '.secrow'); await fit(page, tag + ' lane ' + lane); }
     for (const d of BANK.decks) {
       await go(page, '#deck-' + d.id, '.itemrow'); await fit(page, tag + ' deck ' + d.id);
       await go(page, '#cards-' + d.id, '.flash'); await act(page, 'card-flip'); await fit(page, tag + ' cards ' + d.id);
@@ -93,13 +93,18 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await go(page, '#run-rtn-5', '[data-act="rt-step"]'); await fit(page, tag + ' retention sim');
     await page.evaluate(p => window.__rr.rt.put('game', { ts: Date.now(), rv: 1, plan: p }), RE_REFS.best.plan); await page.reload(); await page.waitForSelector('[data-act="rt-submit"]');
     await act(page, 'rt-submit'); await page.waitForSelector('#rt-score'); await fit(page, tag + ' retention debrief');
+    await go(page, '#mock-marketing', '[data-act="mock-start"]'); await fit(page, tag + ' mock start');
+    await act(page, 'mock-start'); await page.waitForSelector('#mq'); await fit(page, tag + ' mock question');
+    await act(page, 'mock-review'); await page.waitForSelector('.mgrid'); await fit(page, tag + ' mock review');
+    await act(page, 'mock-submit'); await page.waitForSelector('.cfm'); await page.locator('[data-cfm="ok"]').click(); await page.waitForSelector('#mock-score'); await fit(page, tag + ' mock result');
+    await page.locator('#mock-misses details').first().evaluate(d => { d.open = true; }); await fit(page, tag + ' mock result with a miss open');
     await go(page, '#drills-revops', '#drill-list'); await fit(page, tag + ' drills list');
     await go(page, '#drill-rtd-1', '#drill-text'); await page.fill('#drill-text', 'Mix shifted toward small business.'); await act(page, 'drill-show'); await page.waitForSelector('#drill-rubric'); await fit(page, tag + ' drill with model answer');
     await go(page, '#craft'); await page.waitForTimeout(100); await fit(page, tag + ' craft list');
     await go(page, '#sims'); await page.waitForTimeout(100); await fit(page, tag + ' sims list');
     await go(page, '', '.lanebtn'); await act(page, 'theme', scheme === 'dark' ? 'light' : 'dark');
     ok(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === (scheme === 'dark' ? 'light' : 'dark'), tag + ' theme switch sets data-theme');
-    for (const h of ['', '#lane-sales', '#deck-fc1', '#lesson-fc1-1', '#lesson-rc1-5', '#run-rtn-1', '#deck-tq1', '#lesson-ic1-2', '#run-rtn-2', '#run-rtn-3', '#lane-revops', '#lesson-mt1-2', '#run-rtn-4', '#drill-rtd-5', '#lane-customer-success', '#lesson-hs1-3', '#run-rtn-5']) { await go(page, h); await fit(page, tag + ' forced other theme ' + (h || 'home')); }
+    for (const h of ['', '#lane-sales', '#deck-fc1', '#lesson-fc1-1', '#lesson-rc1-5', '#run-rtn-1', '#deck-tq1', '#lesson-ic1-2', '#run-rtn-2', '#run-rtn-3', '#lane-revops', '#lesson-mt1-2', '#run-rtn-4', '#drill-rtd-5', '#lane-customer-success', '#lesson-hs1-3', '#run-rtn-5', '#lane-marketing', '#lesson-pr1-3', '#mock-marketing']) { await go(page, h); await fit(page, tag + ' forced other theme ' + (h || 'home')); }
     await ctx.close();
   }
 
@@ -109,9 +114,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await go(page, '', '.lanebtn');
     const lanes = await page.locator('.lanebtn').evaluateAll(b => b.map(x => ({ id: x.dataset.id, off: x.disabled, t: x.textContent })));
     ok(lanes.map(l => l.id).join() === 'sales,revops,customer-success,marketing,chief-revenue-officer', 'lane order');
-    ok(lanes.filter(l => !l.off).map(l => l.id).join() === 'sales,revops,customer-success,chief-revenue-officer', 'Sales leadership, RevOps, Customer success and Chief Revenue Officer are open');
-    ok(lanes.filter(l => l.off).length === 1 && lanes.filter(l => l.off).every(l => /Later$/.test(l.t)), 'the Marketing lane shows Later');
-    await go(page, '#lane-marketing', '.lanebtn'); ok(await page.locator('.secrow').count() === 0, 'route to a Later lane falls back to the lane picker');
+    ok(lanes.every(l => !l.off), 'all five lanes are open (Phase 3b)');
     await go(page, '#lane-sales', '.secrow');
     ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'sales-qualification,sales-methodology,sales-forecasting,sales-forecast-call,sales-strategy,sales-capacity,sales-capacity-plan,sales-comp,sales-comp-plan,sales-deal-reviews,sales-chief-sales-officer', 'sales sections and ids (Phase 1 and 2a)');
     ok(await page.locator('.planrow').count() === 0 && !(BANK.planned.sales || []).length, 'the Sales leadership lane has no planned topics left');
@@ -124,12 +127,17 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'customer-success-onboarding,customer-success-health,customer-success-renewals,customer-success-churn,customer-success-qbr,customer-success-coverage,customer-success-retention-sim,customer-success-chief-customer-officer', 'Customer success sections and ids (Phase 3a)');
     ok(await page.locator('.planrow').count() === 0 && !(BANK.planned['customer-success'] || []).length, 'the Customer success lane has no planned topics left');
     ok(await page.locator('a.itemrow[href="#run-rtn-5"]').count() === 1, 'Customer success lists the retention sim');
+    await go(page, '#lane-marketing', '.secrow');
+    ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'marketing-strategy,marketing-global,marketing-insights,marketing-buyers,marketing-offering,marketing-pricing,marketing-delivery,marketing-communication,marketing-mock,marketing-chief-marketing-officer', 'Marketing sections and ids (Phase 3b)');
+    ok(await page.locator('.planrow').count() === 0 && !(BANK.planned.marketing || []).length, 'the Marketing lane has no planned topics left');
+    ok(await page.locator('a.itemrow[href="#mock-marketing"]').count() === 1, 'Marketing lists the timed mock');
+    ok(/70% overall to pass/.test(await page.locator('main').textContent()) && /80%/.test(await page.locator('main').textContent()), 'the lane states both AMA pass marks');
     await go(page, '#lane-sales', '.secrow');
     await go(page, '#lane-chief-revenue-officer', '.secrow');
     ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'chief-revenue-officer-cadence,chief-revenue-officer-forecast-call', 'Chief Revenue Officer sections and ids');
     ok(await page.locator('a.itemrow[href="#run-rtn-1"]').count() === 1, 'the forecast call is listed in the Chief Revenue Officer lane');
     // deck shapes
-    for (const [id, n] of [['fc1', [6, 15, 12]], ['rc1', [5, 12, 10]], ['qf1', [6, 15, 12]], ['sm1', [5, 12, 10]], ['ss1', [5, 12, 10]], ['tq1', [6, 15, 12]], ['ic1', [5, 12, 10]], ['dv1', [5, 12, 10]], ['ld1', [4, 10, 8]], ['lf1', [5, 12, 10]], ['lr1', [4, 10, 8]], ['dm1', [5, 12, 10]], ['mt1', [4, 10, 8]], ['ts1', [5, 12, 10]], ['ap1', [4, 10, 8]], ['dd1', [5, 12, 10]], ['ob1', [5, 12, 10]], ['hs1', [5, 12, 10]], ['rn1', [5, 12, 10]], ['ch1', [5, 12, 10]], ['qb1', [4, 10, 8]], ['cv1', [5, 12, 10]], ['cc1', [4, 10, 8]]]) { const d = BANK.decks.find(x => x.id === id); ok(d.lessons.length === n[0] && d.questions.length === n[1] && d.cards.length === n[2], 'deck ' + id + ' has the approved shape ' + n.join('/')); }
+    for (const [id, n] of [['fc1', [6, 15, 12]], ['rc1', [5, 12, 10]], ['qf1', [6, 15, 12]], ['sm1', [5, 12, 10]], ['ss1', [5, 12, 10]], ['tq1', [6, 15, 12]], ['ic1', [5, 12, 10]], ['dv1', [5, 12, 10]], ['ld1', [4, 10, 8]], ['lf1', [5, 12, 10]], ['lr1', [4, 10, 8]], ['dm1', [5, 12, 10]], ['mt1', [4, 10, 8]], ['ts1', [5, 12, 10]], ['ap1', [4, 10, 8]], ['dd1', [5, 12, 10]], ['ob1', [5, 12, 10]], ['hs1', [5, 12, 10]], ['rn1', [5, 12, 10]], ['ch1', [5, 12, 10]], ['qb1', [4, 10, 8]], ['cv1', [5, 12, 10]], ['cc1', [4, 10, 8]], ['ms1', [5, 15, 10]], ['ge1', [5, 16, 10]], ['mi1', [6, 23, 12]], ['bm1', [6, 26, 12]], ['of1', [7, 32, 14]], ['pr1', [4, 10, 8]], ['dl1', [4, 12, 8]], ['cn1', [5, 16, 10]], ['xm1', [4, 10, 8]]]) { const d = BANK.decks.find(x => x.id === id); ok(d.lessons.length === n[0] && d.questions.length === n[1] && d.cards.length === n[2], 'deck ' + id + ' has the approved shape ' + n.join('/')); }
     // level filter: C-level only hides Director-only items and the sim (Director, VP)
     await go(page, '#deck-fc1', '.itemrow');
     await act(page, 'level', 'director'); await act(page, 'level', 'vp');
@@ -159,7 +167,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
       }
     }
     const nq = BANK.decks.reduce((a, d) => a + d.questions.length, 0);
-    ok(total === nq && right === nq && nq === 273, 'every keyed answer is marked Right (' + right + ' of ' + total + ', expected 273)');
+    ok(total === nq && right === nq && nq === 433, 'every keyed answer is marked Right (' + right + ' of ' + total + ', expected 433)');
     // a wrong pick shows its whyNot
     await go(page, '#lesson-fc1-1', '.opt'); await page.reload(); await page.waitForSelector('.opt');
     const q1 = FC1.questions[0], wrong = (q1.answer + 1) % 4;
@@ -330,6 +338,47 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await ctx.close();
   }
 
+  // ---- 3e. the timed mock
+  {
+    const { ctx, page } = await newPage();
+    ok(MOCK.total === 150 && MOCK.minutes === 180 && MOCK.pass === 0.7, 'mock: 150 questions, 3 hours, 70% line');
+    const W = { ms1: 10, ge1: 11, mi1: 15, bm1: 17, of1: 21, pr1: 7, dl1: 8, cn1: 11 };
+    ok(JSON.stringify(MOCK.order) === JSON.stringify(Object.keys(W)) && MOCK.order.every(id => MOCK.weight[id] === W[id] && MOCK.draw[id] === BANK.decks.find(d => d.id === id).questions.length), 'mock: AMA weights, one draw per deck question');
+    await go(page, '#mock-marketing', '[data-act="mock-start"]');
+    ok((await page.locator('#mock-draw tbody tr').count()) === 8 && /80%/.test(await page.locator('#mock-scoring').textContent()), 'mock: the start screen lists the eight domains and notes the 80% statement');
+    await act(page, 'mock-start'); await page.waitForSelector('#mq');
+    const ids = await page.evaluate(() => window.__rr.mock.get('run').ids);
+    const QS = {}; BANK.decks.forEach(d => d.questions.forEach(q => { QS[q.id] = Object.assign({ deck: d.id }, q); }));
+    ok(ids.length === 150 && new Set(ids).size === 150 && MOCK.order.every(id => ids.filter(x => QS[x].deck === id).length === MOCK.draw[id]), 'mock: a run draws all 150 deck questions, by domain');
+    // answer the first 120 right, the rest wrong, through the store; check the first pick and flag through the page
+    const first = QS[ids[0]];
+    await page.locator('[data-act="mock-pick"][data-j="' + first.answer + '"]').click(); await act(page, 'mock-flag');
+    await page.reload(); await page.waitForSelector('#mq');
+    const r1 = await page.evaluate(() => window.__rr.mock.get('run'));
+    ok(r1.picks[ids[0]] === first.answer && r1.flags[ids[0]] === 1, 'mock: a pick and a flag survive a reload');
+    const picks = {}; ids.forEach((id, k) => { picks[id] = k < 120 ? QS[id].answer : (QS[id].answer + 1) % 4; });
+    await page.evaluate(p => { const r = window.__rr.mock.get('run'); r.picks = p; r.ts = Date.now(); window.__rr.mock.put('run', r); }, picks);
+    await page.reload(); await page.waitForSelector('#mq'); await act(page, 'mock-review'); await page.waitForSelector('.mgrid');
+    ok((await page.locator('.mgrid button.ans').count()) === 150 && (await page.locator('.mgrid button.flg').count()) === 1, 'mock: the review grid shows 150 answered and one flagged');
+    await act(page, 'mock-submit'); await page.waitForSelector('#mock-score');
+    ok((await page.locator('#mock-score .v').first().textContent()).trim() === '120/150' && (await page.locator('#mock-score .v').nth(1).textContent()).trim() === '80%' && /Above/.test(await page.locator('#mock-score').textContent()), 'mock: 120 of 150 scores 80%, above the 70% line');
+    const by = {}; MOCK.order.forEach(id => { by[id] = [0, 0]; }); ids.forEach((id, k) => { by[QS[id].deck][1]++; if (k < 120) by[QS[id].deck][0]++; });
+    const rows = await page.locator('#mock-by tbody tr').evaluateAll(r => r.map(x => x.children[1].textContent));
+    ok(JSON.stringify(rows) === JSON.stringify(MOCK.order.map(id => by[id][0] + '/' + by[id][1])), 'mock: the domain table equals the picks');
+    ok((await page.locator('#mock-misses details').count()) === 30, 'mock: 30 misses listed');
+    // a run with no answers: submit asks first, abandon discards
+    await act(page, 'mock-start'); await page.waitForSelector('#mq'); await act(page, 'mock-review'); await act(page, 'mock-submit');
+    await page.waitForSelector('.cfm'); ok(/150 questions are unanswered/.test(await page.locator('.cfm').textContent()), 'mock: submitting with blanks asks in the page dialog');
+    await page.locator('[data-cfm="cancel"]').click(); await act(page, 'mock-quit'); await page.waitForSelector('.cfm'); await page.locator('[data-cfm="ok"]').click();
+    await page.waitForSelector('[data-act="mock-start"]');
+    ok(!(await page.evaluate(() => { const r = window.__rr.mock.get('run'); return r && !r.done; })) && (await page.evaluate(() => window.__rr.mock.get('last').right)) === 120, 'mock: abandon discards the run and keeps the last result');
+    // the clock: a run started 3 hours ago submits itself
+    await page.evaluate(() => { window.__rr.mock.put('run', { ts: Date.now(), pool: 'decks', ids: window.__rr.drawMock(), picks: {}, flags: {}, start: Date.now() - 3 * 3600000 - 1000, allowPause: false, pausedMs: 0, pausedAt: 0, i: 0 }); });
+    await go(page, '', '.lanebtn'); await go(page, '#mock-marketing', '#mock-score');
+    ok(/Time ran out/.test(await page.locator('main').textContent()) && (await page.locator('#mock-score .v').first().textContent()).trim() === '0/150', 'mock: a run past three hours submits itself');
+    await ctx.close();
+  }
+
   // ---- 4. idle-write check (study-kit's method): a database that returns keys sorted; no writes once idle
   {
     const STORE = {};
@@ -351,13 +400,14 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await go(page, '#run-rtn-3', '[data-act="cm-pick"]'); await page.locator('[data-act="cm-pick"][data-k="mix"][data-id="50"]').click();
     await go(page, '#run-rtn-4', '[data-act="at-pred"]'); await page.locator('[data-act="at-pred"][data-m="first"][data-c="paid"]').click();
     await go(page, '#run-rtn-5', '[data-act="rt-step"]'); await page.locator('[data-act="rt-step"][data-s="ent"][data-d="1"]').click();
+    await go(page, '#mock-marketing', '[data-act="mock-start"]'); await act(page, 'mock-start'); await page.waitForSelector('#mq');
     await go(page, '#drill-rtd-2', '#drill-text'); await page.fill('#drill-text', 'One source drove the growth.'); await act(page, 'drill-save');
     await go(page, '#run-rtn-1', '[data-act="fc-start"]'); await act(page, 'fc-start'); await page.waitForSelector('.deal'); await act(page, 'fc-reps'); await act(page, 'fc-lock'); await page.waitForSelector('.deal');
     await page.waitForTimeout(5000);
     const n = await page.evaluate(() => Object.assign({}, window.__sets));
     await page.waitForTimeout(3000);
     const n2 = await page.evaluate(() => Object.assign({}, window.__sets));
-    for (const doc of ['prefs', 'decks', 'fc', 'cp', 'cm', 'at', 'dr', 'rt']) ok((n['data/users/u_loop/' + doc] || 0) >= 1, 'idle-write: ' + doc + ' document written (' + JSON.stringify(n) + ')');
+    for (const doc of ['prefs', 'decks', 'fc', 'cp', 'cm', 'at', 'dr', 'rt', 'mock']) ok((n['data/users/u_loop/' + doc] || 0) >= 1, 'idle-write: ' + doc + ' document written (' + JSON.stringify(n) + ')');
     ok(JSON.stringify(n2) === JSON.stringify(n), 'idle-write: no further writes once idle (' + JSON.stringify(n) + ' then ' + JSON.stringify(n2) + ')');
     ok(!n['data/users/u_loop/craft'] && !n['data/users/u_loop/sims'], 'idle-write: empty Craft and Simulations documents are never written');
     const docs = await page.evaluate(() => window.__docs);
@@ -366,6 +416,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(docs['data/users/u_loop/cp'].cp.game.hires.join() === '1,0,0,0' && docs['data/users/u_loop/cm'].cm.game.plan.mix === '50', 'idle-write: the capacity and comp drafts are saved');
     ok(docs['data/users/u_loop/at'].at.game.predict.first === 'paid' && docs['data/users/u_loop/dr'].dr['RTD-2'].text === 'One source drove the growth.', 'idle-write: the attribution draft and a drill answer are saved');
     ok(docs['data/users/u_loop/rt'].rt.game.plan.ent === 1, 'idle-write: the retention draft is saved');
+    ok(docs['data/users/u_loop/mock'].mock.run.ids.length === 150, 'idle-write: the mock run in progress is saved');
     // a second device: the stored copy loads, and loading it writes nothing
     await page.evaluate(() => localStorage.clear()); await page.goto(URL + '#run-rtn-1'); await page.reload(); await page.waitForSelector('.deal'); await page.waitForTimeout(3000);
     ok(/Call 2 of/.test(await page.locator('.playtop .meta').textContent()), 'second device: the run in progress comes from the account');

@@ -62,5 +62,8 @@ module.exports = {
   gsQbr: ['Gainsight: The Essential Guide to Quarterly Business Reviews (modified Aug 22, 2025)', 'https://www.gainsight.com/essential-guide/quarterly-business-reviews/', 'Read'],
   cmCohort: ['ChartMogul Help: Cohort analysis (updated Nov 20, 2026)', 'https://help.chartmogul.com/hc/en-us/articles/213789989', 'Read'],
   ttCco: ['TechTarget: What is a chief customer officer (CCO)? (Ben Lutkevich, Jan 25, 2023)', 'https://www.techtarget.com/searchcustomerexperience/definition/chief-customer-officer-CCO', 'Read'],
+  // Phase 3b: the AMA PCM Marketing Management exam pages.
+  amaCert: ['AMA: Marketing Management certification (PCM): 150 questions, three hours, 70% to pass', 'https://www.ama.org/certifications/marketing-management-certification/', 'Read'],
+  amaCatalog: ['AMA eLearning catalog: PCM Marketing Management exam, domain weights and an 80% pass statement', 'https://elearning.ama.org/diweb/catalog/item?id=2238341', 'Read'],
   hsCsModel: ['HubSpot: Customer success models (seen in search results only)', 'https://blog.hubspot.com/service/customer-success-model', 'Relayed']
 };

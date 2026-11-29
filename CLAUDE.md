@@ -43,8 +43,28 @@ Revenue study app: sales leadership (including Chief Sales Officer), revenue ope
 - Saved document: `rt` (draft, last, best).
 - Blind check record: `docs/blind-check-phase3a.md`.
 
+## Content (Phase 3b, Draft): the Marketing lane
+- Decks (same approved outline): the eight AMA PCM Marketing Management domains, with questions per deck from AMA's weights over 150 (largest remainder):
+  - `content/ms1.js` marketing strategy (15 questions);
+  - `ge1.js` global, ethical and sustainable marketing (16);
+  - `mi1.js` managing information for marketing insights (23);
+  - `bm1.js` buyers and markets (26);
+  - `of1.js` the offering (32);
+  - `pr1.js` pricing (10);
+  - `dl1.js` delivering the value offering (12);
+  - `cn1.js` communicating the value offering (16);
+  - `xm1.js` the Chief Marketing Officer (10, not on the exam).
+- Sources: AMA does not publish its Body of Knowledge subtopics, so lessons come from OpenStax *Principles of Marketing* (Kristen's choice, Nov 28). Each deck carries its own `sources` (keys prefixed with the deck id); the build merges them and refuses a duplicate key.
+- Numbers: `math/numbers.js` group `mk`.
+- `DECKCHECK=<id,...> node build.js` checks draft decks before they are placed in a lane, and writes nothing.
+- The timed mock (`#mock-marketing`): adapted from Throughput's mock. All 150 exam-deck questions, in a new order each run, in three hours.
+  - The result marks AMA's 70% line from the certification page and notes the catalog page's 80%.
+  - Section rows carry `weight`; the build checks the draw against the weights.
+  - Saved in `mock` (run, last). 3c adds a held-out pool.
+- Blind check record: `docs/blind-check-phase3b.md`.
+
 ## Build and test
 ```sh
 node build.js        # build/index.html (runs the JS/Python cross-check, under a second)
-node test.js         # Playwright: every screen at 360/390/414 px in light and dark, decks, keyed answers, all five sims' runs against their engines, drills, level filter, confirm dialog, idle-write check
+node test.js         # Playwright: every screen at 360/390/414 px in light and dark, decks, keyed answers, all five sims' runs against their engines, the timed mock, drills, level filter, confirm dialog, idle-write check
 ```

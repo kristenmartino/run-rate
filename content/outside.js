@@ -38,6 +38,14 @@ module.exports = {
   'dr-b-124': ['Dry Run: Story prompt B-124, recommending what sales or finance did not want to hear', DR + '#st-b-124'],
   'gc-o2c': ['Going Concern: Order-to-cash deck (quote and contract, billing, receivables, collections, renewals)', GC + '#deck-o2c'],
   'gc-pricing': ['Going Concern: Pricing deck (approaches, value metrics, tiers, price tests)', GC + '#deck-pricing'],
+  // Phase 3b (marketing lane): deck keys Measured in going-concern tools/decks.py (a8707ae, Nov 28).
+  'gc-strategy': ['Going Concern: Strategy deck (five forces, generic strategies, moats, network effects, build or buy)', GC + '#deck-strategy'],
+  'gc-discovery': ['Going Concern: Customer discovery deck (problem interviews, validation, MVP scope)', GC + '#deck-discovery'],
+  'gc-gtm': ['Going Concern: Go-to-market deck (segments and ICP, positioning, channels, launch sequencing)', GC + '#deck-gtm'],
+  'gc-inbound': ['Going Concern: Inbound deck (methodology, personas and journeys, conversion paths, nurturing)', GC + '#deck-inbound'],
+  'gc-content': ['Going Concern: Content marketing deck (strategy, topic clusters, distribution, quality)', GC + '#deck-content'],
+  'gc-seo': ['Going Concern: SEO deck (how search works, keywords and intent, on-page and technical SEO)', GC + '#deck-seo'],
+  'gc-social': ['Going Concern: Social media deck (strategy, calendar, community, measurement, disclosures)', GC + '#deck-social'],
   // Phase 3a (checked Nov 28, 2026): Dry Run card ids in decks/decks.json and items in stats/stats.json (dbe6654), routes
   // #dk-(lc|sav|en)-NN and #sx-sm-NN in app/index.html.
   'dr-lc-03': ['Dry Run: The six MRR movement types (LC-03)', DR + '#dk-lc-03'],
