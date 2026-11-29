@@ -52,10 +52,33 @@
   "chief-revenue-officer-gtm",
   "chief-revenue-officer-alignment",
   "chief-revenue-officer-unit-economics",
-  "chief-revenue-officer-org"
+  "chief-revenue-officer-org",
+  "chief-revenue-officer-cases",
+  "chief-revenue-officer-role-plays"
  ],
- "craft": [],
- "sims": [],
+ "craft": [
+  "RT-1",
+  "RT-1.1",
+  "RT-1.2",
+  "RT-1.3",
+  "RT-1.4",
+  "RT-2",
+  "RT-2.1",
+  "RT-2.2",
+  "RT-2.3",
+  "RT-2.4",
+  "RT-3",
+  "RT-3.1",
+  "RT-3.2",
+  "RT-3.3",
+  "RT-3.4"
+ ],
+ "sims": [
+  "RTL-1",
+  "RTL-2",
+  "RTL-3",
+  "RTL-4"
+ ],
  "lessons": [
   "fc1-1",
   "fc1-2",
