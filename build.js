@@ -377,11 +377,32 @@ const retention = (() => {
   return Object.assign(out, { data: RED, v0: R.v0, vb: R.vb, ref: ['best', 'entOnly', 'full', 'none', 'everyone'].map(k => ({ k, plan: R[k].plan, text: text(R[k].plan), endArr: R[k].endArr, cost: R[k].cost, score: R[k].score })) });
 })();
 
-// Engines: no Craft packets, kit runs or role-plays yet (Phase 4).
-const craft = loadCraft([], { dir: path.join(here, 'build', 'craft'), idPrefix: PREFIX.craft, takenIds: new Set() });
+// Engines (Phase 4b, outline approved Nov 29): Craft packets RT-n (craft-stages.js + craft-src/*.md, numbers filled
+// from math/ into build/craft/) and role-plays RTL-n (sims-roleplay.js), validated by study-kit's tools, as in
+// Throughput. Each item also carries lane, section and levels; each stage carries the level it practises.
+const craftDefs = fs.existsSync(path.join(here, 'craft-stages.js')) ? require('./craft-stages.js') : [];
+const craftDir = path.join(here, 'build', 'craft'); fs.mkdirSync(craftDir, { recursive: true });
+for (const d of craftDefs) {
+  try { fs.writeFileSync(path.join(craftDir, d.file), fill(fs.readFileSync(path.join(here, 'craft-src', d.file), 'utf8'), 'packet ' + d.id)); } catch (e) { errors.push('packet ' + d.id + ': ' + e.message); }
+  for (const st of d.stages) st.checklist = st.checklist.map(x => fill(x, 'stage ' + st.id));
+}
+const craft = loadCraft(craftDefs, { dir: craftDir, idPrefix: PREFIX.craft, lessonIds: lessonIdSet, takenIds: new Set() });
 errors.push(...craft.errors);
-const sims = validateSims({ runs: [], roleplays: [], runPrefix: PREFIX.run, rpPrefix: PREFIX.rp, takenIds: new Set(craft.ids.concat([FC.id, CPC.id, CMC.id, ATC.id, REC.id])) });
+const rpDefs = fs.existsSync(path.join(here, 'sims-roleplay.js')) ? require('./sims-roleplay.js')(fill) : [];
+const sims = validateSims({ runs: [], roleplays: rpDefs, runPrefix: PREFIX.run, rpPrefix: PREFIX.rp, lessonIds: lessonIdSet, takenIds: new Set(craft.ids.concat([FC.id, CPC.id, CMC.id, ATC.id, REC.id])) });
 errors.push(...sims.errors);
+for (const x of [].concat(craftDefs, rpDefs)) {
+  if (sectionIds.indexOf(x.lane + '-' + x.section) === -1) errors.push(x.id + ': unknown section ' + x.lane + '-' + x.section);
+  if (badLevels(x.levels)) errors.push(x.id + ': levels must be a non-empty list of ' + levelIds.join(', '));
+  if (x.status !== 'Draft' && x.status !== '') errors.push(x.id + ': status must be Draft or empty');
+}
+for (const d of craftDefs) for (const st of d.stages) if (levelIds.indexOf(st.level) === -1) errors.push(st.id + ': stage level must be one of ' + levelIds.join(', '));
+for (const p of craft.packets) { const d = craftDefs.find(x => x.id === p.id); p.lane = d.lane; p.levels = d.levels; p.section = d.section; p.status = d.status; p.stages.forEach((st, i) => { st.level = d.stages[i].level; }); }
+const ptexts = [].concat(...craft.packets.map(p => [p.title, p.role, p.blurb, JSON.stringify(p.lead), JSON.stringify(p.sections), JSON.stringify(p.key), JSON.stringify(p.grading), p.taskLead, p.planted].concat(p.taskList, p.stages.map(st => JSON.stringify(st)))), sims.roleplays.map(r => JSON.stringify(r)));
+for (const t of ptexts) {
+  if (/\{\{|NaN|Infinity|undefined/.test(t)) errors.push('unfilled or bad number in a packet or role-play: ' + String(t).slice(0, 80));
+  if (bareAcronym(t)) errors.push('bare colliding acronym in a packet or role-play: ' + String(t).slice(0, 80));
+}
 for (const id of [].concat(craft.ids, sims.ids, [FC.id, CPC.id, CMC.id, ATC.id, REC.id])) if (TAKEN.some(p => new RegExp('^' + p + '-\\d').test(id))) errors.push(id + ': starts with a prefix another app uses');
 
 // ---- Timed mock (Phase 3 decisions 5A and 6A, approved Nov 28): AMA PCM Marketing Management. AMA: 150 questions in

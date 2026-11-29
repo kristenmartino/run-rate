@@ -208,6 +208,16 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
         '<span class="st">' + (l.active ? (last && last.v === l.id ? 'Open · last visited' : 'Open') : 'Later') + '</span></button>').join('') +
       '</div></section>' + foot() + '</main>';
   }
+  // Craft packets and role-plays listed in a lane section (Chief Revenue Officer lane, Phase 4b), as in Throughput.
+  const inSec = (arr, lane, sec) => arr.filter(x => x.lane === lane && x.section === sec);
+  const EXTRA = [
+    [BANK.craft, p => '#packet-' + p.id.toLowerCase(), p => 'Craft packet · ' + p.stages.length + ' stages · you are the ' + p.role],
+    [BANK.roleplays, r => '#rp-' + r.id.toLowerCase(), r => 'Role-play · Claude plays ' + r.role]
+  ];
+  function extraItems(lane, sec) {
+    for (const [arr, href, meta] of EXTRA) { const all = inSec(arr, lane, sec); if (all.length) { const on = vis(all); return on.map(x => itemRow(href(x), x.title, meta(x), x.status, x.levels)).join('') + hiddenNote(all.length - on.length); } }
+    return null;
+  }
   function renderLane() {
     const l = laneById(VIEW.id);
     if (!l || !l.active) return host.go('home', {});
@@ -221,7 +231,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
             (d ? itemRow('#deck-' + d.id, d.title + ' deck', vis(d.lessons).length + ' lessons at your levels · ' + st.right + ' of ' + st.n + ' right', 'Draft')
               : simOn ? itemRow(s.route, sim.B.title, sim.meta(), sim.B.status, sim.B.levels)
               : s.kind === 'Drills' ? itemRow(s.route, s.title, drillMeta(), 'Draft')
-              : s.kind === 'Mock exam' ? itemRow(MOCK.route, MOCK.title, mockMeta(), MOCK.status) : hiddenNote(1)) + '</div></div>'; }).join('') + '</div></section>' : '') +
+              : s.kind === 'Mock exam' ? itemRow(MOCK.route, MOCK.title, mockMeta(), MOCK.status) : (extraItems(l.id, s.id) || hiddenNote(1))) + '</div></div>'; }).join('') + '</div></section>' : '') +
       (plan.length ? '<section aria-labelledby="pl-h"><div class="section-h"><h2 id="pl-h">Planned</h2><span class="hint">Not built yet</span></div><div class="card" style="padding-block:4px">' +
         plan.map(p => '<div class="secrow planrow"><div class="top"><b>' + esc(p.title) + '</b><span class="soon">Phase ' + p.phase + '</span></div><span class="k">' + esc(p.kind) + '</span></div>').join('') + '</div></section>' : '') +
       foot() + '</main>';
