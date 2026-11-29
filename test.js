@@ -346,10 +346,12 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(JSON.stringify(MOCK.order) === JSON.stringify(Object.keys(W)) && MOCK.order.every(id => MOCK.weight[id] === W[id] && MOCK.draw[id] === BANK.decks.find(d => d.id === id).questions.length), 'mock: AMA weights, one draw per deck question');
     await go(page, '#mock-marketing', '[data-act="mock-start"]');
     ok((await page.locator('#mock-draw tbody tr').count()) === 8 && /80%/.test(await page.locator('#mock-scoring').textContent()), 'mock: the start screen lists the eight domains and notes the 80% statement');
+    ok(await page.locator('[data-act="mock-pool"][data-id="held"]').getAttribute('aria-pressed') === 'true' && /Held-out/.test(await page.locator('#mock-pool-note').textContent()), 'mock: held-out questions are the default');
+    await act(page, 'mock-pool', 'decks'); ok(/Deck questions/.test(await page.locator('#mock-pool-note').textContent()), 'mock: the deck-questions choice shows its note');
     await act(page, 'mock-start'); await page.waitForSelector('#mq');
     const ids = await page.evaluate(() => window.__rr.mock.get('run').ids);
     const QS = {}; BANK.decks.forEach(d => d.questions.forEach(q => { QS[q.id] = Object.assign({ deck: d.id }, q); }));
-    ok(ids.length === 150 && new Set(ids).size === 150 && MOCK.order.every(id => ids.filter(x => QS[x].deck === id).length === MOCK.draw[id]), 'mock: a run draws all 150 deck questions, by domain');
+    ok(ids.length === 150 && new Set(ids).size === 150 && ids.every(x => QS[x]) && MOCK.order.every(id => ids.filter(x => QS[x].deck === id).length === MOCK.draw[id]), 'mock: a deck-questions run draws all 150 deck questions, by domain');
     // answer the first 120 right, the rest wrong, through the store; check the first pick and flag through the page
     const first = QS[ids[0]];
     await page.locator('[data-act="mock-pick"][data-j="' + first.answer + '"]').click(); await act(page, 'mock-flag');
@@ -366,14 +368,31 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     const rows = await page.locator('#mock-by tbody tr').evaluateAll(r => r.map(x => x.children[1].textContent));
     ok(JSON.stringify(rows) === JSON.stringify(MOCK.order.map(id => by[id][0] + '/' + by[id][1])), 'mock: the domain table equals the picks');
     ok((await page.locator('#mock-misses details').count()) === 30, 'mock: 30 misses listed');
+    // a held-out run: all 150 pool questions, none of them in any deck
+    const POOL = {}; Object.values(MOCK.pool).forEach(l => l.forEach(q => { POOL[q.id] = q; }));
+    ok(Object.keys(POOL).length === 150 && MOCK.order.every(id => MOCK.pool[id].length === MOCK.draw[id]) && Object.keys(POOL).every(id => !QS[id] && /^RTM-[A-Z0-9]+-\d{2}$/.test(id)), 'mock: the held-out pool holds 150 questions by domain, none in the decks');
+    ok(Object.values(POOL).every(q => !BANK.decks.some(d => d.questions.some(x => x.stem === q.stem))), 'mock: no held-out stem repeats a deck stem');
+    await go(page, '', '.lanebtn'); await go(page, '#mock-marketing', '[data-act="mock-start"]'); await act(page, 'mock-start'); await page.waitForSelector('#mq');
+    const hid = await page.evaluate(() => window.__rr.mock.get('run').ids);
+    ok(hid.length === 150 && new Set(hid).size === 150 && hid.every(x => POOL[x]), 'mock: a held-out run uses every pool question once');
+    const hq = POOL[hid[0]]; ok((await page.locator('#mq .stem').textContent()) === hq.stem, 'mock: the held-out question shows on screen');
+    const hp = {}; hid.forEach((id, k) => { hp[id] = k < 105 ? POOL[id].answer : (POOL[id].answer + 1) % 4; });
+    await page.evaluate(p => { const r = window.__rr.mock.get('run'); r.picks = p; r.ts = Date.now(); window.__rr.mock.put('run', r); }, hp);
+    await page.reload(); await page.waitForSelector('#mq'); await act(page, 'mock-review'); await act(page, 'mock-submit'); await page.waitForSelector('#mock-score');
+    ok((await page.locator('#mock-score .v').first().textContent()).trim() === '105/150' && /Above/.test(await page.locator('#mock-score').textContent()) && /held-out questions/.test(await page.locator('main').textContent()), 'mock: 105 of 150 held-out is 70%, on the line, marked held-out');
+    const hrows = await page.locator('#mock-by tbody tr').evaluateAll(r => r.map(x => x.children[1].textContent));
+    const hby = {}; MOCK.order.forEach(id => { hby[id] = [0, 0]; }); hid.forEach((id, k) => { hby[POOL[id].deck][1]++; if (k < 105) hby[POOL[id].deck][0]++; });
+    ok(JSON.stringify(hrows) === JSON.stringify(MOCK.order.map(id => hby[id][0] + '/' + hby[id][1])), 'mock: the held-out domain table equals the picks');
+    await page.locator('#mock-misses details').first().evaluate(d => { d.open = true; });
+    ok(/Review the lesson/.test(await page.locator('#mock-misses details').first().textContent()), 'mock: a held-out miss links its lesson');
     // a run with no answers: submit asks first, abandon discards
     await act(page, 'mock-start'); await page.waitForSelector('#mq'); await act(page, 'mock-review'); await act(page, 'mock-submit');
     await page.waitForSelector('.cfm'); ok(/150 questions are unanswered/.test(await page.locator('.cfm').textContent()), 'mock: submitting with blanks asks in the page dialog');
     await page.locator('[data-cfm="cancel"]').click(); await act(page, 'mock-quit'); await page.waitForSelector('.cfm'); await page.locator('[data-cfm="ok"]').click();
     await page.waitForSelector('[data-act="mock-start"]');
-    ok(!(await page.evaluate(() => { const r = window.__rr.mock.get('run'); return r && !r.done; })) && (await page.evaluate(() => window.__rr.mock.get('last').right)) === 120, 'mock: abandon discards the run and keeps the last result');
+    ok(!(await page.evaluate(() => { const r = window.__rr.mock.get('run'); return r && !r.done; })) && (await page.evaluate(() => window.__rr.mock.get('last').right)) === 105, 'mock: abandon discards the run and keeps the last result');
     // the clock: a run started 3 hours ago submits itself
-    await page.evaluate(() => { window.__rr.mock.put('run', { ts: Date.now(), pool: 'decks', ids: window.__rr.drawMock(), picks: {}, flags: {}, start: Date.now() - 3 * 3600000 - 1000, allowPause: false, pausedMs: 0, pausedAt: 0, i: 0 }); });
+    await page.evaluate(() => { window.__rr.mock.put('run', { ts: Date.now(), pool: 'decks', ids: window.__rr.drawMock('held'), picks: {}, flags: {}, start: Date.now() - 3 * 3600000 - 1000, allowPause: false, pausedMs: 0, pausedAt: 0, i: 0 }); });
     await go(page, '', '.lanebtn'); await go(page, '#mock-marketing', '#mock-score');
     ok(/Time ran out/.test(await page.locator('main').textContent()) && (await page.locator('#mock-score .v').first().textContent()).trim() === '0/150', 'mock: a run past three hours submits itself');
     await ctx.close();

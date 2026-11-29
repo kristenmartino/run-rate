@@ -32,7 +32,7 @@ module.exports = {
     { id: 'bm1-2', title: 'What shapes consumer behavior', status: D, levels: [DIR, VP], sources: ['bm1b'], links: [], body: [
       'OpenStax groups the influences into five sets. Cultural: culture, subculture, social class and gender. Social: family, reference groups (including opinion leaders) and the roles and status a person holds. (Read, OpenStax 3.2)',
       'Personal: age and life-cycle stage, occupation, economic situation, lifestyle, and personality and self-concept. People tend to buy what fits their picture of themselves. (Read, OpenStax 3.2)',
-      'Psychological: motivation (explained with Maslow\'s hierarchy, from physiological and safety needs up through social and esteem needs to self-actualization), perception (selective attention, distortion and retention), learning, and beliefs and attitudes. (Read, OpenStax 3.2)',
+      'Psychological: motivation (explained with Maslow\'s hierarchy, from physiological and safety needs up through social and esteem needs to self-actualization), perception (selective attention, noticing only what seems relevant; selective distortion, reading information to fit what one already believes; selective retention, remembering messages that fit one\'s views), learning, and beliefs and attitudes. (Read, OpenStax 3.2)',
       'Situational: the store environment, crowding, who the shopper is with, the purpose of the trip, time pressure and mood. These are the factors a marketer can most often change at the point of sale. (Read, OpenStax 3.2; Inferred for the last sentence)'
     ] },
     { id: 'bm1-3', title: 'Business markets and the buying center', status: D, levels: [DIR, VP], sources: ['bm1d', 'bm1e'], links: [], body: [

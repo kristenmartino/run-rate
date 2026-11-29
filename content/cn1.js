@@ -36,7 +36,7 @@ module.exports = {
     ] },
     { id: 'cn1-3', title: 'Advertising and public relations', status: D, levels: [DIR, VP], sources: ['cn1e', 'cn1f'], links: [], body: [
       'OpenStax names four advertising objectives: informative (mostly at launch), persuasive (convince buyers, often through emotion), comparative (show advantages over a named rival) and reminder (keep a mature product top of mind). (Read, OpenStax 14.2)',
-      'Media decisions weigh reach (how many potential customers), frequency (how often each one sees the ad), impact and engagement, across print, broadcast, outdoor and digital; within a fixed budget, reach and frequency trade off. Ads are pretested with portfolio, jury and theater tests and posttested with aided and unaided recall, attitude, inquiry and sales tests. (Read, OpenStax 14.2)',
+      'Media decisions weigh reach (how many potential customers), frequency (how often each one sees the ad), impact and engagement, across print, broadcast, outdoor and digital; within a fixed budget, reach and frequency trade off. Ads are pretested with portfolio, jury and theater tests and posttested with aided recall (the audience gets cues), unaided recall (no hints), attitude, inquiry and sales tests. (Read, OpenStax 14.2)',
       'Public relations builds and keeps a favorable public image, and publicity is its earned, unpaid result. Its tools include press relations, public affairs, lobbying, events and sponsorships, digital and social media, and crisis communication. The firm sends the press release; the media decides whether it runs. (Read, OpenStax 14.4)'
     ] },
     { id: 'cn1-4', title: 'Personal selling and sales promotion', status: D, levels: [DIR, VP], sources: ['cn1g', 'cn1h', 'cn1i', 'cn1j'], links: [], body: [
