@@ -60,8 +60,17 @@ Revenue study app: sales leadership (including Chief Sales Officer), revenue ope
 - The timed mock (`#mock-marketing`): adapted from Throughput's mock. All 150 exam-deck questions, in a new order each run, in three hours.
   - The result marks AMA's 70% line from the certification page and notes the catalog page's 80%.
   - Section rows carry `weight`; the build checks the draw against the weights.
-  - Saved in `mock` (run, last). 3c adds a held-out pool.
-- Blind check record: `docs/blind-check-phase3b.md`.
+  - Saved in `mock` (run, last).
+- Additions (Kristen, Nov 29): gray markets and dumping, ethics in pricing, channel levels, reverse logistics, salesperson types, CPM and owned/paid/earned media. These are lesson paragraphs, cards and 16 practice questions with `mock: false`; the mock draws only mock-eligible questions, so its 150 still follow the weights.
+- Blind check record: `docs/blind-check-phase3b.md` (with an addendum for the additions).
+
+## Content (Phase 3c, Draft): the held-out mock pool
+- `content/pool/<deck>.js`: 150 original questions, mock only, in the same counts per domain as the decks. They never appear in lessons, practice or cards.
+- Item format: `[lesson, level, stem, right, [three wrong], why, [three why-nots]]`. The build places the right answer from a fixed cycle, started at a different point in each deck. Ids are `RTM-<DECK>-NN`.
+- `POOLCHECK=<id,...> node build.js` checks drafts. The build refuses a stem that repeats a deck stem.
+- Numbers: `math/numbers.js` group `mp`.
+- The mock defaults to the held-out pool; deck questions stay a choice.
+- Blind check record: `docs/blind-check-phase3c.md`.
 
 ## Build and test
 ```sh

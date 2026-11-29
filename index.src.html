@@ -560,9 +560,12 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
   // ---- Timed mock (#mock-marketing; Phase 3 decisions 5A and 6A, approved Nov 28). Adapted from Throughput's timed mock
   // (bb7e826). 3b draws the 150 deck questions of the eight exam decks; 3c adds a held-out pool. The clock runs from the
   // stored start time, so it survives a reload and another device; a tick only repaints the clock and never writes.
-  const MOCK = BANK.mock, MQ = id => QS[id];
+  const MOCK = BANK.mock, POOLQ = {};
+  if (MOCK.pool) Object.values(MOCK.pool).forEach(l => l.forEach(q => { POOLQ[q.id] = q; }));
+  const MQ = id => QS[id] || POOLQ[id];
+  const poolOf = v => MOCK.pool && !(v && v.pool === 'decks') ? 'held' : 'decks';
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  function drawMock() { return [].concat(...MOCK.order.map(id => shuffle(deckById(id).questions.map(q => q.id)).slice(0, MOCK.draw[id]))); }
+  function drawMock(pool) { return [].concat(...MOCK.order.map(id => shuffle(pool === 'held' ? MOCK.pool[id].map(q => q.id) : deckById(id).questions.filter(q => q.mock).map(q => q.id)).slice(0, MOCK.draw[id]))); }
   const runOf = () => { const v = mock.get('run'); return v && !v.done && Array.isArray(v.ids) ? JSON.parse(JSON.stringify(v)) : undefined; };
   const mrun = () => runOf(), mlast = () => mock.get('last');
   const putRun = r => { r.ts = Date.now(); mock.put('run', r); };
@@ -578,7 +581,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     MOCK.order.forEach(id => { by[id] = [0, 0]; });
     r.ids.forEach(id => { const q = MQ(id); if (!q || !by[q.deck]) return; by[q.deck][1]++; if (r.picks[id] === q.answer) by[q.deck][0]++; });
     const right = r.ids.filter(id => MQ(id) && r.picks[id] === MQ(id).answer).length;
-    mock.put('last', { ts: Date.now(), pool: 'decks', total: r.ids.length, right, by, ids: r.ids, picks: r.picks, flags: r.flags, usedMs: used, timedOut: msLeft(r) <= 0 });
+    mock.put('last', { ts: Date.now(), pool: r.pool === 'held' ? 'held' : 'decks', total: r.ids.length, right, by, ids: r.ids, picks: r.picks, flags: r.flags, usedMs: used, timedOut: msLeft(r) <= 0 });
     mock.put('run', { ts: Date.now(), done: true });
     host.go('mock', { results: true });
   }
@@ -602,7 +605,8 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     if (VIEW.results && last && last.total) return renderMockResults(last);
     app.innerHTML = host.header(MOCK.title, 'lane', MOCK.lane, 'Back to the ' + MOCK.laneShort + ' lane', 'Draft') + '<main class="wrap" style="display:grid;gap:12px">' +
       '<section class="card prose" style="display:grid;gap:10px"><div class="row"><span class="cchip draft">Draft</span><span class="lvchip">' + esc(MOCK.exam) + ' · ' + MOCK.total + ' questions · ' + MOCK.dur + '</span></div>' +
-      '<p>' + esc(MOCK.intro) + '</p><p class="note" id="mock-pool-note">' + esc(MOCK.deckNote) + '</p>' +
+      '<p>' + esc(MOCK.intro) + '</p>' + (MOCK.pool ? '<div class="row" role="radiogroup" aria-label="Question pool">' + [['held', 'Held-out questions'], ['decks', 'Deck questions']].map(([k, t]) => '<button class="tog" role="radio" data-act="mock-pool" data-id="' + k + '" aria-pressed="' + (poolOf(VIEW) === k) + '" aria-checked="' + (poolOf(VIEW) === k) + '">' + t + '</button>').join('') + '</div>' : '') +
+      '<p class="note" id="mock-pool-note">' + (poolOf(VIEW) === 'held' ? esc(MOCK.heldNote) : esc(MOCK.deckNote)) + '</p>' +
       '<div class="scroll"><table class="t" id="mock-draw"><thead><tr><th>' + MOCK.secLabel + '</th><th>Weight</th><th>Questions</th></tr></thead><tbody>' + MOCK.order.map(id => '<tr><td>' + esc(secTitle(id)) + '</td><td>' + MOCK.weight[id] + '%</td><td>' + MOCK.draw[id] + '</td></tr>').join('') + '</tbody></table></div>' +
       '<p>The clock keeps running if you close the page and comes back with your answers, on this device or, when saved to your account, another one. You can flag questions and see them all on a review screen before you submit. At 0:00:00 the mock submits itself.</p>' +
       '<p class="note" id="mock-scoring">' + esc(MOCK.scoring) + '</p>' +
@@ -649,7 +653,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
   function renderMockResults(last) {
     const misses = last.ids.filter(id => MQ(id) && last.picks[id] !== MQ(id).answer), passed = last.total && last.right / last.total >= MOCK.pass;
     app.innerHTML = host.header('Mock result', 'lane', MOCK.lane, 'Back to the ' + MOCK.laneShort + ' lane', 'Draft') + '<main class="wrap" style="display:grid;gap:12px">' +
-      '<section class="card" style="display:grid;gap:10px"><div class="row"><span class="cchip draft">Draft</span><span class="k">' + (last.timedOut ? 'Time ran out' : 'Submitted') + ' · ' + clock(last.usedMs) + ' used · deck questions</span></div>' +
+      '<section class="card" style="display:grid;gap:10px"><div class="row"><span class="cchip draft">Draft</span><span class="k">' + (last.timedOut ? 'Time ran out' : 'Submitted') + ' · ' + clock(last.usedMs) + ' used · ' + (last.pool === 'held' ? 'held-out questions' : 'deck questions') + '</span></div>' +
       '<div class="stat" id="mock-score"><div><span class="v">' + last.right + '/' + last.total + '</span><span class="l">right</span></div><div><span class="v">' + mpct(last.right, last.total) + '</span><span class="l">percent right</span></div><div><span class="v">' + (passed ? 'Above' : 'Below') + '</span><span class="l">the ' + Math.round(100 * MOCK.pass) + '% line</span></div></div>' +
       '<p class="note" id="mock-scoring">' + esc(MOCK.scoring) + '</p>' +
       '<div class="scroll"><table class="t" id="mock-by"><thead><tr><th>' + MOCK.secLabel + '</th><th>Right</th><th>%</th></tr></thead><tbody>' + MOCK.order.map(id => { const b = (last.by || {})[id] || [0, 0]; return '<tr><td><a href="#deck-' + esc(id) + '">' + esc(secTitle(id)) + '</a></td><td>' + b[0] + '/' + b[1] + '</td><td>' + mpct(b[0], b[1]) + '</td></tr>'; }).join('') + '</tbody></table></div></section>' +
@@ -722,7 +726,8 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
     'rt-debrief'() { host.go('rt', { debrief: true }); },
     'rt-again'() { host.go('rt', {}); },
     'mock-pause-opt'() { VIEW.allowPause = !VIEW.allowPause; host.keepScroll(); },
-    'mock-start'() { mock.put('run', { ts: Date.now(), pool: 'decks', ids: drawMock(), picks: {}, flags: {}, start: Date.now(), allowPause: !!VIEW.allowPause, pausedMs: 0, pausedAt: 0, i: 0 }); host.go('mock', {}); },
+    'mock-pool'(t) { VIEW.pool = t.dataset.id === 'decks' ? 'decks' : 'held'; host.keepScroll(); },
+    'mock-start'() { const pool = poolOf(VIEW); mock.put('run', { ts: Date.now(), pool, ids: drawMock(pool), picks: {}, flags: {}, start: Date.now(), allowPause: !!VIEW.allowPause, pausedMs: 0, pausedAt: 0, i: 0 }); host.go('mock', {}); },
     'mock-pick'(t) { const r = mrun(); if (!r || r.pausedAt) return; r.picks[t.dataset.id] = +t.dataset.j; putRun(r); host.keepScroll(); },
     'mock-flag'() { const r = mrun(); if (!r) return; const id = r.ids[r.i]; if (r.flags[id]) delete r.flags[id]; else r.flags[id] = 1; putRun(r); host.keepScroll(); },
     'mock-go'(t) { const r = mrun(); if (!r) return; r.i = Math.max(0, Math.min(r.ids.length - 1, +t.dataset.id)); putRun(r); VIEW.review = false; host.render(); window.scrollTo(0, 0); },

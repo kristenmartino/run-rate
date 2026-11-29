@@ -211,7 +211,42 @@ function compute() {
   mk.cpaWrong = mk.clicks / mk.convs; mk.cpcWrong = mk.spend / mk.imps; mk.profit = mk.order * mk.margin; mk.gapOrder = mk.cpa - mk.profit;
   mk.budget = mk.sales * mk.pct; mk.budgetTenth = mk.budget / 10; mk.budgetSlip = mk.budget * 10; mk.budgetDiv = mk.sales / 4;   // wrong answers
   mk.costShare = mk.cost / mk.cpPrice;                                  // cost as a share of price (a wrong answer)
-  return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss, lf, sl, dp, mx, pl, dk, cs, mk, d1, d2, d3, d4, d5, d6, d7, d8 };
+  // Phase 3c held-out mock pool (pr1, mi1; invented, values distinct from the deck examples).
+  // pr1-2: a markup on selling price from full cost.
+  const mp = { vc: 36, fixed: 96000, plan: 8000, up: 0.20 };
+  mp.cost = mp.vc + mp.fixed / mp.plan;
+  mp.onprice = mp.cost / (1 - mp.up); mp.oncost = mp.cost * (1 + mp.up);  // right; markup on cost (wrong)
+  mp.vconprice = mp.vc / (1 - mp.up); mp.less = mp.cost * (1 - mp.up);    // variable cost only; subtracting the markup (wrong)
+  // pr1-2: break-even in sales dollars.
+  mp.bp = 80; mp.bvc = 50; mp.bfixed = 90000;
+  mp.bcm = mp.bp - mp.bvc; mp.bcmr = mp.bcm / mp.bp; mp.beu = mp.bfixed / mp.bcm; mp.bed = mp.bfixed / mp.bcmr;
+  mp.bevr = mp.bfixed / (mp.bvc / mp.bp); mp.bevc = mp.beu * mp.bvc;      // wrong: divides by the variable cost ratio; units × variable cost
+  // pr1-3: a launch at a skim price or a penetration price.
+  mp.lvc = 30; mp.skimp = 100; mp.skimq = 4000; mp.penp = 55; mp.penq = 10000;
+  mp.skimcm = mp.skimq * (mp.skimp - mp.lvc); mp.pencm = mp.penq * (mp.penp - mp.lvc);
+  mp.penrev = mp.penp * mp.penq; mp.penvc = mp.penq * mp.lvc; mp.penper = mp.penp - mp.lvc;
+  // pr1-4: a price rise against inelastic demand.
+  mp.ep0 = 80; mp.ep1 = 88; mp.eq0 = 5000; mp.eq1 = 4800;
+  mp.epctp = (mp.ep1 - mp.ep0) / mp.ep0; mp.epctq = (mp.eq1 - mp.eq0) / mp.eq0; mp.el = mp.epctq / mp.epctp; mp.elabs = Math.abs(mp.el); mp.elinv = Math.abs(mp.epctp / mp.epctq);
+  mp.erev0 = mp.ep0 * mp.eq0; mp.erev1 = mp.ep1 * mp.eq1; mp.erevold = mp.ep0 * mp.eq1; mp.erevflat = mp.ep1 * mp.eq0;
+  // mi1-4: invitations needed for a target number of completes.
+  mp.target = 300; mp.exprr = 0.15;
+  mp.invites = mp.target / mp.exprr; mp.invmul = mp.target * mp.exprr; mp.invnon = mp.target / (1 - mp.exprr); mp.invadd = mp.target * (1 + mp.exprr);
+  // mi1-5: a 95% range for a proportion, and the sample size that halves the margin.
+  mp.n = 600; mp.yes = 240; mp.inv = 3000;
+  mp.p = mp.yes / mp.n; mp.se = Math.sqrt(mp.p * (1 - mp.p) / mp.n); mp.moe = 1.96 * mp.se;
+  mp.lo = mp.p - mp.moe; mp.hi = mp.p + mp.moe;
+  mp.loz = mp.p - mp.se; mp.hiz = mp.p + mp.se;                           // wrong: leaves out the 1.96
+  mp.moeinv = 1.96 * Math.sqrt(mp.p * (1 - mp.p) / mp.inv); mp.loinv = mp.p - mp.moeinv; mp.hiinv = mp.p + mp.moeinv;   // wrong: n = invited
+  mp.lo2 = mp.p - 2 * mp.moe; mp.hi2 = mp.p + 2 * mp.moe;                 // wrong: doubles the margin
+  mp.hn = 100; mp.hmoe = 1.96 * Math.sqrt(mp.p * (1 - mp.p) / mp.hn); mp.hhalf = mp.hmoe / 2;
+  mp.hn4 = mp.hn * 4; mp.hn2 = mp.hn * 2; mp.hnr2 = mp.hn * Math.SQRT2; mp.hn16 = mp.hn * 16;
+  // Phase 3b additions (cn1-5, Kristen Nov 29): cost per thousand impressions for an invented display campaign.
+  const mc = { spend: 9000, imps: 1200000 };
+  mc.cpm = mc.spend / mc.imps * 1000;                                     // right: cost per thousand impressions
+  mc.cpi = mc.spend / mc.imps; mc.cph = mc.spend / mc.imps * 100; mc.cpmil = mc.spend / mc.imps * 1e6;   // wrong: per impression, per hundred, per million
+  mc.kimps = mc.imps / 1000;                                              // impressions in thousands
+  return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss, lf, sl, dp, mx, pl, dk, cs, mk, mp, mc, d1, d2, d3, d4, d5, d6, d7, d8 };
 }
 function flat(o, pre, out) {
   out = out || {};

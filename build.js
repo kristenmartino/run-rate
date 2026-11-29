@@ -83,10 +83,12 @@ const OUTLINE = { fc1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, rc1: { counts:
   ch1: { counts: [3, 3, 2, 2, 2], cards: 10 }, qb1: { counts: [3, 3, 2, 2], cards: 8 }, cv1: { counts: [3, 3, 2, 2, 2], cards: 10 },
   cc1: { counts: [3, 3, 2, 2], cards: 8 },
   // Phase 3b (same approval): questions follow the PCM domain weights over 150 (largest remainder), plus 10 for xm1;
-  // two cards per lesson.
-  ms1: { counts: [3, 3, 3, 3, 3], cards: 10 }, ge1: { counts: [4, 3, 3, 3, 3], cards: 10 }, mi1: { counts: [4, 4, 4, 4, 4, 3], cards: 12 },
-  bm1: { counts: [5, 5, 4, 4, 4, 4], cards: 12 }, of1: { counts: [5, 5, 5, 5, 4, 4, 4], cards: 14 }, pr1: { counts: [3, 3, 2, 2], cards: 8 },
-  dl1: { counts: [3, 3, 3, 3], cards: 8 }, cn1: { counts: [4, 3, 3, 3, 3], cards: 10 }, xm1: { counts: [3, 3, 2, 2], cards: 8 } };
+  // two cards per lesson. Kristen's additions (Nov 29, 13:08 ET): gray markets and dumping (ge1-1), ethics in pricing
+  // (pr1-4), channel levels (dl1-1) and reverse logistics (dl1-3), salesperson types (cn1-4), CPM and owned, paid and
+  // earned media (cn1-5); their questions are mock: false, so the mock's 150 still follow AMA's weights.
+  ms1: { counts: [3, 3, 3, 3, 3], cards: 10 }, ge1: { counts: [8, 3, 3, 3, 3], cards: 12 }, mi1: { counts: [4, 4, 4, 4, 4, 3], cards: 12 },
+  bm1: { counts: [5, 5, 4, 4, 4, 4], cards: 12 }, of1: { counts: [5, 5, 5, 5, 4, 4, 4], cards: 14 }, pr1: { counts: [3, 3, 2, 5], cards: 9 },
+  dl1: { counts: [5, 3, 5, 3], cards: 10 }, cn1: { counts: [4, 3, 3, 5, 6], cards: 13 }, xm1: { counts: [3, 3, 2, 2], cards: 8 } };
 const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 const outLink = k => { if (!OUT[k]) { errors.push('unknown outside link ' + k); return null; } return OUT[k]; };
 const deckIds = [].concat(...Object.values(L.sections).map(a => a.filter(s => s.kind === 'Deck').map(s => s.deck)));
@@ -125,7 +127,8 @@ const DECKS = deckIds.map(id => {
     if (q.whyNot && q.whyNot[q.answer]) errors.push(qw + ': the answer has a whyNot');
     pos[q.answer]++;
     const levels = q.levels || (les && les.levels);
-    const out = { id: q.id, levels: lv({ levels }, qw), lesson: q.lesson, level: q.level, status: q.status === undefined ? 'Draft' : q.status, stem: fill(q.stem, qw), options: q.options.map(x => fill(x, qw)), answer: q.answer, why: fill(q.why, qw), whyNot: {} };
+    if (q.mock !== undefined && q.mock !== false) errors.push(qw + ': mock may only be false');
+    const out = { id: q.id, levels: lv({ levels }, qw), mock: q.mock !== false, lesson: q.lesson, level: q.level, status: q.status === undefined ? 'Draft' : q.status, stem: fill(q.stem, qw), options: q.options.map(x => fill(x, qw)), answer: q.answer, why: fill(q.why, qw), whyNot: {} };
     for (const j in q.whyNot) out.whyNot[j] = fill(q.whyNot[j], qw);
     if (new Set(out.options).size !== 4) errors.push(qw + ': two options print the same text: ' + out.options.join(' | '));
     return out;
@@ -383,7 +386,8 @@ for (const id of [].concat(craft.ids, sims.ids, [FC.id, CPC.id, CMC.id, ATC.id, 
 // (Read). 3b draws every question of the eight exam decks once; deck sizes follow AMA's weights (largest remainder).
 const MOCK = (() => {
   const secs = (L.sections.marketing || []).filter(x => x.kind === 'Deck' && x.weight), draw = {}, weight = {};
-  secs.forEach(x => { const d = DECKS.find(k => k.id === x.deck); draw[x.deck] = d ? d.questions.length : 0; weight[x.deck] = x.weight; });
+  // Questions marked mock: false (Phase 3b additions, Kristen Nov 29) are practice only and stay out of the draw.
+  secs.forEach(x => { const d = DECKS.find(k => k.id === x.deck); draw[x.deck] = d ? d.questions.filter(q => q.mock).length : 0; weight[x.deck] = x.weight; });
   const total = Object.values(draw).reduce((a, b) => a + b, 0);
   if (secs.length && total !== 150) errors.push('marketing mock: draw totals ' + total + ', not 150');
   if (secs.length && secs.reduce((a, x) => a + x.weight, 0) !== 100) errors.push('marketing mock: weights do not total 100');
@@ -393,20 +397,66 @@ const MOCK = (() => {
   return { id: 'pcm-mock', title: 'PCM timed mock', status: 'Draft', minutes: 180, total, draw, weight, order: secs.map(x => x.deck), pass: 0.7,
     lane: 'marketing', laneShort: 'Marketing', exam: 'AMA PCM Marketing Management', dur: '3 h', route: '#mock-marketing', secLabel: 'Domain',
     intro: '150 questions in three hours, as on the exam, split across the eight domains by AMA\'s published weights.',
-    deckNote: 'Deck questions: every practice question from the eight exam decks, so you have probably seen them. A new order each run. A held-out pool of questions you have not seen comes in a later phase.',
+    deckNote: 'Deck questions: every practice question from the eight exam decks, so you have probably seen them. A new order each run.',
+    heldNote: 'Held-out: 150 questions that appear only here, never in lessons, practice or cards, so the score is not inflated by questions you have already seen. Each run uses all of them, in a new order.',
     scoring: 'AMA\'s certification page sets the pass mark at 70% overall, with no minimum per domain; its eLearning catalog page says 80%. This mock marks the 70% line from the exam\'s own page. AMA has not published how questions are scored beyond that, so treat the line as a rough guide.',
     sources: ['amaCert', 'amaCatalog'].map(k => SRC[k]) };
 })();
 if (MOCK.order.length) claim(MOCK.id, 'mock');
+
+// ---- Held-out mock pool (Phase 3c; decision 6A, approved Nov 28). 150 original questions, mock only: they never appear in
+// lessons, practice, cards or deck progress. One file per deck, content/pool/<deck>.js, each holding exactly the mock's
+// draw for that domain, so a held-out run uses every pool question once. Ids RTM-<DECK>-NN (no other app uses RTM-,
+// Measured Nov 29). Each item: [lesson, level, stem, right answer, [three wrong options], why, [why not for each wrong
+// option in order]]; the right answer is placed from a fixed cycle, started at a different point in each deck (blind check,
+// Nov 29: one shared start gave every deck the same key sequence), so keys spread over A–D. POOLCHECK=ms1,... checks drafts.
+const POOLCHECK = (process.env.POOLCHECK || '').split(',').filter(Boolean);
+const CYCLE = [2, 0, 3, 1, 1, 3, 0, 2, 3, 1, 2, 0, 0, 2, 1, 3];
+function buildPool() {
+  const files = MOCK.order.filter(id => fs.existsSync(path.join(here, 'content', 'pool', id + '.js')));
+  if (!files.length) return null;
+  if (files.length !== MOCK.order.length && !POOLCHECK.length) errors.push('mock pool: files for ' + files.join(', ') + ' only; all eight are needed');
+  const out = {};
+  for (const id of files) {
+    const dk = DECKS.find(k => k.id === id), list = require('./content/pool/' + id + '.js'), w = 'mock pool ' + id, pos = [0, 0, 0, 0];
+    if (!Array.isArray(list) || list.length !== MOCK.draw[id]) errors.push(w + ': ' + MOCK.draw[id] + ' questions needed (the draw), has ' + (list.length || 0));
+    out[id] = (list || []).map((it, i) => {
+      const [lesson, level, stem, right, wrong, why, whyNot] = it, at = CYCLE[(i + 5 * MOCK.order.indexOf(id)) % CYCLE.length], qid = 'RTM-' + id.toUpperCase() + '-' + String(i + 1).padStart(2, '0'), qw = 'mock question ' + qid;
+      claim(qid, qw);
+      if (!dk || !dk.lessons.some(l => l.id === lesson)) errors.push(qw + ': unknown lesson ' + lesson);
+      if (BLOOM.indexOf(level) === -1) errors.push(qw + ': level must be one of ' + BLOOM.join(', '));
+      if (!Array.isArray(wrong) || wrong.length !== 3 || !Array.isArray(whyNot) || whyNot.length !== 3 || !right || !why || words(stem) < 6) { errors.push(qw + ': stem, a right answer, three wrong options, a why and three why-nots'); return null; }
+      const options = wrong.slice(); options.splice(at, 0, right);
+      const wn = {}; let k = 0; for (let j = 0; j < 4; j++) if (j !== at) wn[j] = fill(whyNot[k++], qw);
+      pos[at]++;
+      const les = dk && dk.lessons.find(l => l.id === lesson);
+      const o = { id: qid, deck: id, held: true, lesson, level, levels: les ? les.levels : [], status: 'Draft', stem: fill(stem, qw), options: options.map(x => fill(x, qw)), answer: at, why: fill(why, qw), whyNot: wn };
+      if (new Set(o.options).size !== 4) errors.push(qw + ': two options print the same text: ' + o.options.join(' | '));
+      const dup = dk && dk.questions.find(q => q.stem === o.stem); if (dup) errors.push(qw + ': same stem as deck question ' + dup.id);
+      const L = o.options.map(x => x.length), kk = L[o.answer], other = Math.max(...L.filter((x, j) => j !== o.answer));
+      if (kk > 1.3 * other) errors.push(qw + ': keyed option is ' + (kk / other).toFixed(2) + ' times the longest distractor (limit 1.3)');
+      o.longest = L.every((x, j) => j === o.answer || x < kk);
+      for (const t of [o.stem, o.why].concat(o.options, Object.values(o.whyNot))) { if (/\{\{|NaN|undefined|Infinity/.test(t)) errors.push(qw + ': unfilled or bad number'); if (bareAcronym(t)) errors.push(qw + ': bare colliding acronym'); }
+      return o;
+    }).filter(Boolean);
+    const n = out[id].length, lo = Math.floor(0.2 * n), hi = Math.ceil(0.3 * n), longest = out[id].filter(x => x.longest).length;
+    if (pos.some(x => x < lo || x > hi)) errors.push(w + ': keyed answers should spread over A–D, each ' + lo + '–' + hi + ' (got ' + pos.join('/') + ')');
+    if (longest > Math.floor(0.3 * n)) errors.push(w + ': keyed option is the longest in ' + longest + ' of ' + n + ' (limit ' + Math.floor(0.3 * n) + ')');
+    out[id].forEach(x => { delete x.longest; });
+  }
+  return out;
+}
+MOCK.pool = buildPool();
 
 // Published link ids: the build refuses to drop any.
 const PUB = path.join(here, 'published-ids.json');
 const pub = JSON.parse(fs.readFileSync(PUB, 'utf8'));
 const now = { lanes: laneIds, sections: sectionIds, craft: craft.ids, sims: sims.ids,
   lessons: [].concat(...DECKS.map(d => d.lessons.map(l => l.id))), questions: [].concat(...DECKS.map(d => d.questions.map(q => q.id))),
-  cards: [].concat(...DECKS.map(d => d.cards.map(c => c.id))), decks: DECKS.map(d => d.id), games: [FC.id, CPC.id, CMC.id, ATC.id, REC.id], drills: drills.map(x => x.id), mocks: MOCK.order.length ? [MOCK.id] : [] };
+  cards: [].concat(...DECKS.map(d => d.cards.map(c => c.id))), decks: DECKS.map(d => d.id), games: [FC.id, CPC.id, CMC.id, ATC.id, REC.id], drills: drills.map(x => x.id), mocks: MOCK.order.length ? [MOCK.id] : [], mockQuestions: MOCK.pool ? [].concat(...Object.values(MOCK.pool).map(l => l.map(q => q.id))) : [] };
 for (const k of Object.keys(pub)) if (k !== 'note' && !(k in now)) errors.push('published-ids.json has an unknown kind ' + k);
 for (const k of Object.keys(now)) for (const id of (pub[k] || [])) if (now[k].indexOf(id) === -1) errors.push('published ' + k + ' id ' + id + ' is missing; links depend on it');
+if (POOLCHECK.length) { const e = errors.filter(x => POOLCHECK.some(id => x.toLowerCase().indexOf('pool ' + id) !== -1 || x.indexOf('RTM-' + id.toUpperCase() + '-') !== -1) || /bare colliding|unfilled/.test(x)); console.log(e.length ? e.join('\n') : 'pool check clean: ' + POOLCHECK.join(', ')); process.exit(e.length ? 1 : 0); }
 if (DECKCHECK.length) { const e = errors.filter(x => DECKCHECK.some(id => x.toLowerCase().indexOf(id) !== -1) || /bare colliding|unfilled|unknown (source|outside)/.test(x)); console.log(e.length ? e.join('\n') : 'deck check clean: ' + DECKCHECK.join(', ')); process.exit(e.length ? 1 : 0); }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 if (process.argv.includes('--record')) {

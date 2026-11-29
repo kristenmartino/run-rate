@@ -227,6 +227,49 @@ def values():
               "costShare": full / price_cp})
     for k, v in m.items():
         out["mk." + k] = float(v)
+    # Phase 3c pool, written separately: exact fractions, a cost table, and a per-unit walk for the launch.
+    p = {}
+    unit_vc, fixed_c, units, markup = 36, 96000, 8000, Fr(20, 100)
+    unit_cost = Fr(fixed_c + unit_vc * units, units)          # total cost over planned units
+    p.update({"vc": unit_vc, "fixed": fixed_c, "plan": units, "up": markup, "cost": unit_cost,
+              "onprice": unit_cost / (1 - markup), "oncost": unit_cost + unit_cost * markup,
+              "vconprice": Fr(unit_vc) / (1 - markup), "less": unit_cost - unit_cost * markup})
+    price_b, vc_b, fixed_b = 80, 50, 90000
+    units_be = Fr(fixed_b, price_b - vc_b)
+    p.update({"bp": price_b, "bvc": vc_b, "bfixed": fixed_b, "bcm": price_b - vc_b, "bcmr": Fr(price_b - vc_b, price_b),
+              "beu": units_be, "bed": units_be * price_b, "bevr": fixed_b * Fr(price_b, vc_b), "bevc": units_be * vc_b})
+    lvc = 30
+    skim_margin = sum(100 - lvc for _ in range(4000))
+    pen_margin = sum(55 - lvc for _ in range(10000))
+    p.update({"lvc": lvc, "skimp": 100, "skimq": 4000, "penp": 55, "penq": 10000, "skimcm": skim_margin, "pencm": pen_margin,
+              "penrev": 55 * 10000, "penvc": 30 * 10000, "penper": 55 - 30})
+    dpct, dq = Fr(88 - 80, 80), Fr(4800 - 5000, 5000)
+    p.update({"ep0": 80, "ep1": 88, "eq0": 5000, "eq1": 4800, "epctp": dpct, "epctq": dq, "el": dq / dpct, "elabs": abs(dq / dpct),
+              "elinv": abs(dpct / dq), "erev0": 80 * 5000, "erev1": 88 * 4800, "erevold": 80 * 4800, "erevflat": 88 * 5000})
+    want, rate = 300, Fr(15, 100)
+    p.update({"target": want, "exprr": rate, "invites": want / rate, "invmul": want * rate, "invnon": want / (1 - rate),
+              "invadd": want + want * rate})
+    import math as _m
+    n_r, yes_r, inv_r = 600, 240, 3000
+    ph = Fr(yes_r, n_r)
+    se = _m.sqrt(float(ph * (1 - ph)) / n_r)
+    moe_r = 1.96 * se
+    moe_i = 1.96 * _m.sqrt(float(ph * (1 - ph)) / inv_r)
+    hmoe = 1.96 * _m.sqrt(float(ph * (1 - ph)) / 100)
+    p.update({"n": n_r, "yes": yes_r, "inv": inv_r, "p": ph, "se": se, "moe": moe_r, "lo": float(ph) - moe_r, "hi": float(ph) + moe_r,
+              "loz": float(ph) - se, "hiz": float(ph) + se, "moeinv": moe_i, "loinv": float(ph) - moe_i, "hiinv": float(ph) + moe_i,
+              "lo2": float(ph) - 2 * moe_r, "hi2": float(ph) + 2 * moe_r, "hn": 100, "hmoe": hmoe, "hhalf": hmoe / 2,
+              "hn4": 400, "hn2": 200, "hnr2": 100 * _m.sqrt(2), "hn16": 1600})
+    for k, v in p.items():
+        out["mp." + k] = float(v)
+    # Phase 3b additions (cn1-5), written separately: CPM as exact fractions, thousands counted by division.
+    budget, views = 9000, 1200000
+    per_view = Fr(budget, views)
+    thousands = Fr(views, 1000)
+    c = {"spend": budget, "imps": views, "cpm": Fr(budget) / thousands, "cpi": per_view, "cph": Fr(budget) / Fr(views, 100),
+         "cpmil": Fr(budget) / Fr(views, 1000000), "kimps": thousands}
+    for k, v in c.items():
+        out["mc." + k] = float(v)
     return out
 
 
