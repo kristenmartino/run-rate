@@ -134,10 +134,10 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(/70% overall to pass/.test(await page.locator('main').textContent()) && /80%/.test(await page.locator('main').textContent()), 'the lane states both AMA pass marks');
     await go(page, '#lane-sales', '.secrow');
     await go(page, '#lane-chief-revenue-officer', '.secrow');
-    ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'chief-revenue-officer-cadence,chief-revenue-officer-forecast-call', 'Chief Revenue Officer sections and ids');
+    ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'chief-revenue-officer-cadence,chief-revenue-officer-forecast-call,chief-revenue-officer-plan,chief-revenue-officer-gtm,chief-revenue-officer-alignment,chief-revenue-officer-unit-economics,chief-revenue-officer-org', 'Chief Revenue Officer sections and ids');
     ok(await page.locator('a.itemrow[href="#run-rtn-1"]').count() === 1, 'the forecast call is listed in the Chief Revenue Officer lane');
     // deck shapes
-    for (const [id, n] of [['fc1', [6, 15, 12]], ['rc1', [5, 12, 10]], ['qf1', [6, 15, 12]], ['sm1', [5, 12, 10]], ['ss1', [5, 12, 10]], ['tq1', [6, 15, 12]], ['ic1', [5, 12, 10]], ['dv1', [5, 12, 10]], ['ld1', [4, 10, 8]], ['lf1', [5, 12, 10]], ['lr1', [4, 10, 8]], ['dm1', [5, 12, 10]], ['mt1', [4, 10, 8]], ['ts1', [5, 12, 10]], ['ap1', [4, 10, 8]], ['dd1', [5, 12, 10]], ['ob1', [5, 12, 10]], ['hs1', [5, 12, 10]], ['rn1', [5, 12, 10]], ['ch1', [5, 12, 10]], ['qb1', [4, 10, 8]], ['cv1', [5, 12, 10]], ['cc1', [4, 10, 8]], ['ms1', [5, 15, 10]], ['ge1', [5, 20, 12]], ['mi1', [6, 23, 12]], ['bm1', [6, 26, 12]], ['of1', [7, 32, 14]], ['pr1', [4, 13, 9]], ['dl1', [4, 16, 10]], ['cn1', [5, 21, 13]], ['xm1', [4, 10, 8]]]) { const d = BANK.decks.find(x => x.id === id); ok(d.lessons.length === n[0] && d.questions.length === n[1] && d.cards.length === n[2], 'deck ' + id + ' has the approved shape ' + n.join('/')); }
+    for (const [id, n] of [['fc1', [6, 15, 12]], ['rc1', [5, 12, 10]], ['qf1', [6, 15, 12]], ['sm1', [5, 12, 10]], ['ss1', [5, 12, 10]], ['tq1', [6, 15, 12]], ['ic1', [5, 12, 10]], ['dv1', [5, 12, 10]], ['ld1', [4, 10, 8]], ['lf1', [5, 12, 10]], ['lr1', [4, 10, 8]], ['dm1', [5, 12, 10]], ['mt1', [4, 10, 8]], ['ts1', [5, 12, 10]], ['ap1', [4, 10, 8]], ['dd1', [5, 12, 10]], ['ob1', [5, 12, 10]], ['hs1', [5, 12, 10]], ['rn1', [5, 12, 10]], ['ch1', [5, 12, 10]], ['qb1', [4, 10, 8]], ['cv1', [5, 12, 10]], ['cc1', [4, 10, 8]], ['ms1', [5, 15, 10]], ['ge1', [5, 20, 12]], ['mi1', [6, 23, 12]], ['bm1', [6, 26, 12]], ['of1', [7, 32, 14]], ['pr1', [4, 13, 9]], ['dl1', [4, 16, 10]], ['cn1', [5, 21, 13]], ['xm1', [4, 10, 8]], ['ar1', [5, 12, 10]], ['gm1', [5, 12, 10]], ['al1', [4, 10, 8]], ['ue1', [5, 10, 10]], ['og1', [4, 10, 8]]]) { const d = BANK.decks.find(x => x.id === id); ok(d.lessons.length === n[0] && d.questions.length === n[1] && d.cards.length === n[2], 'deck ' + id + ' has the approved shape ' + n.join('/')); }
     // level filter: C-level only hides Director-only items and the sim (Director, VP)
     await go(page, '#deck-fc1', '.itemrow');
     await act(page, 'level', 'director'); await act(page, 'level', 'vp');
@@ -167,7 +167,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
       }
     }
     const nq = BANK.decks.reduce((a, d) => a + d.questions.length, 0);
-    ok(total === nq && right === nq && nq === 449, 'every keyed answer is marked Right (' + right + ' of ' + total + ', expected 449)');
+    ok(total === nq && right === nq && nq === 503, 'every keyed answer is marked Right (' + right + ' of ' + total + ', expected 503)');
     // a wrong pick shows its whyNot
     await go(page, '#lesson-fc1-1', '.opt'); await page.reload(); await page.waitForSelector('.opt');
     const q1 = FC1.questions[0], wrong = (q1.answer + 1) % 4;

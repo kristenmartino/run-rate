@@ -57,5 +57,15 @@ module.exports = {
   'dr-sav-10': ['Dry Run: The executive sponsor (SAV-10)', DR + '#dk-sav-10'],
   'dr-en-01': ['Dry Run: Activation rate (EN-01)', DR + '#dk-en-01'],
   'dr-sm-05': ['Dry Run: Logo churn against revenue churn (SM-05)', DR + '#sx-sm-05'],
+  // Phase 4a (unit economics; formulas stay in Dry Run, decision 4A): ids Measured in dry-run-app decks/pa_cards.py
+  // (FN-06..08) and stats/gc/saas.json (SM-08, SM-10..12), Nov 29.
+  'dr-fn-06': ['Dry Run: Fully loaded CAC (FN-06)', DR + '#dk-fn-06'],
+  'dr-fn-07': ['Dry Run: LTV and the LTV:CAC ratio (FN-07)', DR + '#dk-fn-07'],
+  'dr-fn-08': ['Dry Run: CAC payback (FN-08)', DR + '#dk-fn-08'],
+  'dr-sm-08': ['Dry Run: CAC payback in the SaaS deck (SM-08)', DR + '#sx-sm-08'],
+  'dr-sm-10': ['Dry Run: The Rule of 40 (SM-10)', DR + '#sx-sm-10'],
+  'dr-sm-11': ['Dry Run: Burn multiple (SM-11)', DR + '#sx-sm-11'],
+  'dr-sm-12': ['Dry Run: Magic number (SM-12)', DR + '#sx-sm-12'],
+  'gc-ma': ['Going Concern: Management accounting deck (budgeting and variances)', GC + '#deck-ma'],
   'dr-sm-14': ['Dry Run: Monthly churn compounded over a year (SM-14)', DR + '#sx-sm-14']
 };

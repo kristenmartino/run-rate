@@ -270,6 +270,61 @@ def values():
          "cpmil": Fr(budget) / Fr(views, 1000000), "kimps": thousands}
     for k, v in c.items():
         out["mc." + k] = float(v)
+    # Phase 4a (ar1, ue1), written separately: exact fractions; capacity summed rep by rep; quarters from a list.
+    from fractions import Fraction as Q
+    import math as _mm
+    q = {}
+    arr0, arr1, lost, renewing = 50_000_000, 65_000_000, 5_000_000, 42_000_000
+    exp_share = Q(35, 100)
+    gross_needed = (arr1 + lost) - arr0
+    expansion = gross_needed * exp_share
+    new_logo = gross_needed * (1 - exp_share)
+    q.update({"start": arr0, "end": arr1, "churn": lost, "expsh": exp_share, "renbase": renewing, "net": arr1 - arr0,
+              "gross": gross_needed, "exp": expansion, "newlogo": new_logo, "renewed": renewing - lost,
+              "renrate": Q(renewing - lost, renewing), "growth": Q(arr1 - arr0, arr0), "churnpct": Q(lost, arr0),
+              "newnet": (arr1 - arr0) * (1 - exp_share)})
+    per_rep, first_year = 650_000, Q(45, 100)
+    reps = [Q(1)] * 15 + [Q(1, 2)] * 3 + [first_year] * 8      # 15 stay all year, 3 leave at mid-year, 8 new hires
+    capacity = sum(r * per_rep for r in reps)
+    q.update({"aes": 18, "prod": per_rep, "leavers": 3, "hires": 8, "hireyr": first_year, "ramped": 18 * per_rep,
+              "leaveloss": 3 * per_rep / 2, "hireadd": sum([first_year * per_rep] * 8), "cap": capacity,
+              "capgap": capacity - new_logo, "capnoattr": capacity + 3 * per_rep / 2, "capfull": 26 * per_rep})
+    stretch_plan = new_logo * Q(115, 100)
+    short = stretch_plan - capacity
+    q.update({"stretch": Q(15, 100), "stplan": stretch_plan, "stgap": short,
+              "sthires": -(-short // (first_year * per_rep)), "sthiresw": -(-short // per_rep),
+              "cushion": Q(1, 5), "quota": new_logo * Q(6, 5)})
+    shares = [Q(15, 100), Q(22, 100), Q(25, 100), Q(38, 100)]
+    for i, sh in enumerate(shares, 1):
+        q["q%ds" % i] = sh
+        q["q%d" % i] = new_logo * sh
+    q["h2"] = shares[2] + shares[3]
+    even = new_logo / 4
+    q.update({"even": even, "q1act": 2_000_000, "q1even": 2_000_000 / even, "q1phase": 2_000_000 / (new_logo * shares[0])})
+    margin = Q(4, 5)
+    seg = {"smb": (720_000, 1_000_000), "ent": (2_250_000, 1_125_000)}
+    def payback(spend, arr, gm):
+        return Q(spend) / arr / gm * 12
+    q.update({"smbs": 720_000, "smba": 1_000_000, "ents": 2_250_000, "enta": 1_125_000, "gm": margin})
+    q["smbpb"] = payback(*seg["smb"], margin)
+    q["entpb"] = payback(*seg["ent"], margin)
+    tot_s = sum(v[0] for v in seg.values())
+    tot_a = sum(v[1] for v in seg.values())
+    q["blpb"] = payback(tot_s, tot_a, margin)
+    q.update({"smbmn": Q(1_000_000, 720_000), "entmn": Q(1_125_000, 2_250_000), "blmn": Q(tot_a, tot_s),
+              "blpbavg": (q["smbpb"] + q["entpb"]) / 2, "entpbnogm": Q(2_250_000, 1_125_000) * 12,
+              "entpbxgm": Q(2_250_000, 1_125_000) * margin * 12, "gm2": Q(7, 10), "entpbgm": payback(2_250_000, 1_125_000, Q(7, 10)),
+              "px": Q(1, 10), "entpbpx": payback(2_250_000, Q(1_125_000) * Q(11, 10), margin)})
+    added, churned, burned, base = 13_000_000, 3_000_000, 12_000_000, 40_000_000
+    q.update({"arrstart": base, "grossnew": added, "churned": churned, "burn": burned, "netnew": added - churned,
+              "bm": Q(burned, added - churned), "bmgross": Q(burned, added), "bminv": Q(added - churned, burned),
+              "arrgrowth": Q(added - churned, base)})
+    a_g, a_f, b_g, b_f = Q(1, 2), Q(-15, 100), Q(1, 5), Q(1, 4)
+    q.update({"ag": a_g, "af": a_f, "bg": b_g, "bf": b_f, "ar40": a_g + a_f, "br40": b_g + b_f, "ar40w": a_g - a_f,
+              "mspend": 4_000_000, "marr": 1_500_000, "mbm": Q(4, Q(3, 2)), "mmn": Q(3, 8)})
+    q["blgap"] = q["blpb"] - 18
+    for k, v in q.items():
+        out["cr." + k] = float(v)
     return out
 
 

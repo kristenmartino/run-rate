@@ -80,14 +80,18 @@ module.exports = {
     ],
     'chief-revenue-officer': [
       { id: 'cadence', title: 'Revenue operating cadence', kind: 'Deck', phase: 1, deck: 'rc1' },
-      { id: 'forecast-call', title: 'The forecast call', kind: 'Simulation', phase: 1, route: '#run-rtn-1' }
+      { id: 'forecast-call', title: 'The forecast call', kind: 'Simulation', phase: 1, route: '#run-rtn-1' },
+      { id: 'plan', title: 'Building the annual revenue plan', kind: 'Deck', phase: 4, deck: 'ar1' },
+      { id: 'gtm', title: 'Choosing a go-to-market motion', kind: 'Deck', phase: 4, deck: 'gm1' },
+      { id: 'alignment', title: 'Aligning sales, marketing and customer success', kind: 'Deck', phase: 4, deck: 'al1' },
+      { id: 'unit-economics', title: 'Unit economics for the revenue leader', kind: 'Deck', phase: 4, deck: 'ue1' },
+      { id: 'org', title: 'Org design and span of control', kind: 'Deck', phase: 4, deck: 'og1' }
     ]
   },
   // Planned topics shown on a lane screen until they are built. Text only: no link ids. From the plan's lane list and
   // phases (Read, claude/revenue-cro-app-plan.md). Built topics move to sections.
   planned: {
     'chief-revenue-officer': [
-      { title: 'Annual revenue plan, go-to-market motion, alignment, unit economics, org design', kind: 'Decks', phase: 4 },
       { title: 'Craft packets and role-plays', kind: 'Practice', phase: 4 }
     ]
   },
