@@ -88,7 +88,10 @@ const OUTLINE = { fc1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, rc1: { counts:
   // earned media (cn1-5); their questions are mock: false, so the mock's 150 still follow AMA's weights.
   ms1: { counts: [3, 3, 3, 3, 3], cards: 10 }, ge1: { counts: [8, 3, 3, 3, 3], cards: 12 }, mi1: { counts: [4, 4, 4, 4, 4, 3], cards: 12 },
   bm1: { counts: [5, 5, 4, 4, 4, 4], cards: 12 }, of1: { counts: [5, 5, 5, 5, 4, 4, 4], cards: 14 }, pr1: { counts: [3, 3, 2, 5], cards: 9 },
-  dl1: { counts: [5, 3, 5, 3], cards: 10 }, cn1: { counts: [4, 3, 3, 5, 6], cards: 13 }, xm1: { counts: [3, 3, 2, 2], cards: 8 } };
+  dl1: { counts: [5, 3, 5, 3], cards: 10 }, cn1: { counts: [4, 3, 3, 5, 6], cards: 13 }, xm1: { counts: [3, 3, 2, 2], cards: 8 },
+  // Phase 4a (outline claude/run-rate-phase4-proposal.md, approved Nov 29, all A): the Chief Revenue Officer lane.
+  ar1: { counts: [3, 3, 2, 2, 2], cards: 10 }, gm1: { counts: [3, 3, 2, 2, 2], cards: 10 }, al1: { counts: [3, 3, 2, 2], cards: 8 },
+  ue1: { counts: [2, 2, 2, 2, 2], cards: 10 }, og1: { counts: [3, 3, 2, 2], cards: 8 } };
 const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 const outLink = k => { if (!OUT[k]) { errors.push('unknown outside link ' + k); return null; } return OUT[k]; };
 const deckIds = [].concat(...Object.values(L.sections).map(a => a.filter(s => s.kind === 'Deck').map(s => s.deck)));

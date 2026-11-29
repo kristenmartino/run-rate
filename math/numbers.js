@@ -246,7 +246,36 @@ function compute() {
   mc.cpm = mc.spend / mc.imps * 1000;                                     // right: cost per thousand impressions
   mc.cpi = mc.spend / mc.imps; mc.cph = mc.spend / mc.imps * 100; mc.cpmil = mc.spend / mc.imps * 1e6;   // wrong: per impression, per hundred, per million
   mc.kimps = mc.imps / 1000;                                              // impressions in thousands
-  return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss, lf, sl, dp, mx, pl, dk, cs, mk, mp, mc, d1, d2, d3, d4, d5, d6, d7, d8 };
+  // Phase 4a (Chief Revenue Officer lane; invented examples). ar1: board target to bookings, capacity, stretch, phasing.
+  const cr = { start: 50000000, end: 65000000, churn: 5000000, expsh: 0.35, renbase: 42000000 };
+  cr.net = cr.end - cr.start; cr.gross = cr.net + cr.churn; cr.exp = cr.gross * cr.expsh; cr.newlogo = cr.gross - cr.exp;
+  cr.renewed = cr.renbase - cr.churn; cr.renrate = cr.renewed / cr.renbase; cr.growth = cr.net / cr.start; cr.churnpct = cr.churn / cr.start;
+  cr.newnet = cr.net * (1 - cr.expsh);                                     // wrong: splits net new, forgetting churn
+  cr.aes = 18; cr.prod = 650000; cr.leavers = 3; cr.hires = 8; cr.hireyr = 0.45;
+  cr.ramped = cr.aes * cr.prod; cr.leaveloss = cr.leavers * 0.5 * cr.prod; cr.hireadd = cr.hires * cr.hireyr * cr.prod;
+  cr.cap = cr.ramped - cr.leaveloss + cr.hireadd; cr.capgap = cr.cap - cr.newlogo;
+  cr.capnoattr = cr.ramped + cr.hireadd; cr.capfull = (cr.aes + cr.hires) * cr.prod;   // wrong: ignores leavers; hires at full output
+  cr.stretch = 0.15; cr.stplan = cr.newlogo * (1 + cr.stretch); cr.stgap = cr.stplan - cr.cap;
+  cr.sthires = Math.ceil(cr.stgap / (cr.hireyr * cr.prod)); cr.sthiresw = Math.ceil(cr.stgap / cr.prod);   // right; wrong (hires at full output)
+  cr.cushion = 0.20; cr.quota = cr.newlogo * (1 + cr.cushion);
+  cr.q1s = 0.15; cr.q2s = 0.22; cr.q3s = 0.25; cr.q4s = 0.38;
+  cr.q1 = cr.newlogo * cr.q1s; cr.q2 = cr.newlogo * cr.q2s; cr.q3 = cr.newlogo * cr.q3s; cr.q4 = cr.newlogo * cr.q4s; cr.h2 = cr.q3s + cr.q4s;
+  cr.even = cr.newlogo / 4; cr.q1act = 2000000; cr.q1even = cr.q1act / cr.even; cr.q1phase = cr.q1act / cr.q1;
+  // ue1: segment against blended efficiency (Dry Run's definitions: payback on prior-quarter S&M and gross margin; magic number
+  // = new ARR / prior-quarter S&M; burn multiple = net burn / net new ARR; Rule of 40 = ARR growth + FCF margin).
+  cr.smbs = 720000; cr.smba = 1000000; cr.ents = 2250000; cr.enta = 1125000; cr.gm = 0.80;
+  cr.smbpb = cr.smbs / cr.smba / cr.gm * 12; cr.entpb = cr.ents / cr.enta / cr.gm * 12;
+  cr.blpb = (cr.smbs + cr.ents) / (cr.smba + cr.enta) / cr.gm * 12;
+  cr.smbmn = cr.smba / cr.smbs; cr.entmn = cr.enta / cr.ents; cr.blmn = (cr.smba + cr.enta) / (cr.smbs + cr.ents);
+  cr.blpbavg = (cr.smbpb + cr.entpb) / 2;                                   // wrong: averages the two paybacks
+  cr.entpbnogm = cr.ents / cr.enta * 12; cr.entpbxgm = cr.ents / cr.enta * cr.gm * 12;   // wrong: no margin; multiplies by margin
+  cr.gm2 = 0.70; cr.entpbgm = cr.ents / cr.enta / cr.gm2 * 12; cr.px = 0.10; cr.entpbpx = cr.ents / (cr.enta * (1 + cr.px)) / cr.gm * 12;
+  cr.arrstart = 40000000; cr.grossnew = 13000000; cr.churned = 3000000; cr.burn = 12000000;
+  cr.netnew = cr.grossnew - cr.churned; cr.bm = cr.burn / cr.netnew; cr.bmgross = cr.burn / cr.grossnew; cr.bminv = cr.netnew / cr.burn;
+  cr.arrgrowth = cr.netnew / cr.arrstart;
+  cr.ag = 0.50; cr.af = -0.15; cr.bg = 0.20; cr.bf = 0.25; cr.ar40 = cr.ag + cr.af; cr.br40 = cr.bg + cr.bf; cr.ar40w = cr.ag - cr.af;
+  cr.mspend = 4000000; cr.marr = 1500000; cr.mbm = cr.mspend / cr.marr;
+  return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss, lf, sl, dp, mx, pl, dk, cs, mk, mp, mc, cr, d1, d2, d3, d4, d5, d6, d7, d8 };
 }
 function flat(o, pre, out) {
   out = out || {};
