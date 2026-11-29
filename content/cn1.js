@@ -1,6 +1,8 @@
 // Communicating the value offering (cn1), Marketing lane (AMA PCM domain). Phase 3b outline approved by Kristen Nov 28,
 // 2026. Main source: OpenStax, Principles of Marketing (2023), chapters 13 to 16, sections opened Nov 29, 2026. Inbound,
 // content, SEO and social depth lives in Going Concern. Numbers come from math/numbers.js (group mk).
+// Nov 29 additions (Kristen): salesperson types (cn1-4), CPM and paid, owned and earned media (cn1-5); numbers from group
+// mc; their questions are mock: false.
 'use strict';
 const D = 'Draft', DIR = 'director', VP = 'vp';
 const OS = 'https://openstax.org/books/principles-marketing/pages/';
@@ -19,7 +21,11 @@ module.exports = {
     cn1j: ['OpenStax, Principles of Marketing (2023), 15.6 Main Types of Sales Promotion', OS + '15-6-main-types-of-sales-promotion', 'Read'],
     cn1k: ['OpenStax, Principles of Marketing (2023), 16.1 Traditional Direct Marketing', OS + '16-1-traditional-direct-marketing', 'Read'],
     cn1l: ['OpenStax, Principles of Marketing (2023), 16.2 Social Media and Mobile Marketing', OS + '16-2-social-media-and-mobile-marketing', 'Read'],
-    cn1m: ['OpenStax, Principles of Marketing (2023), 16.3 Metrics Used to Evaluate the Success of Online Marketing', OS + '16-3-metrics-used-to-evaluate-the-success-of-online-marketing', 'Read']
+    cn1m: ['OpenStax, Principles of Marketing (2023), 16.3 Metrics Used to Evaluate the Success of Online Marketing', OS + '16-3-metrics-used-to-evaluate-the-success-of-online-marketing', 'Read'],
+    cn1n: ['OpenStax, Principles of Marketing (2023), 15.2 Classifications of Salespeople Involved in Personal Selling', OS + '15-2-classifications-of-salespeople-involved-in-personal-selling', 'Read'],
+    cn1o: ['Google Ads Help, Cost-per-thousand impressions (CPM): Definition', 'https://support.google.com/google-ads/answer/6310?hl=en', 'Read'],
+    cn1p: ['Wikipedia, Cost per impression', 'https://en.wikipedia.org/wiki/Cost_per_impression', 'Read'],
+    cn1q: ['Wikipedia, Earned media (paid, owned, earned and the PESO model)', 'https://en.wikipedia.org/wiki/Earned_media', 'Read']
   },
   lessons: [
     { id: 'cn1-1', title: 'IMC, the promotion mix and the communication process', status: D, levels: [DIR, VP], sources: ['cn1a', 'cn1b', 'cn1c'], links: [], body: [
@@ -39,17 +45,22 @@ module.exports = {
       'Media decisions weigh reach (how many potential customers), frequency (how often each one sees the ad), impact and engagement, across print, broadcast, outdoor and digital; within a fixed budget, reach and frequency trade off. Ads are pretested with portfolio, jury and theater tests and posttested with aided recall (the audience gets cues), unaided recall (no hints), attitude, inquiry and sales tests. (Read, OpenStax 14.2)',
       'Public relations builds and keeps a favorable public image, and publicity is its earned, unpaid result. Its tools include press relations, public affairs, lobbying, events and sponsorships, digital and social media, and crisis communication. The firm sends the press release; the media decides whether it runs. (Read, OpenStax 14.4)'
     ] },
-    { id: 'cn1-4', title: 'Personal selling and sales promotion', status: D, levels: [DIR, VP], sources: ['cn1g', 'cn1h', 'cn1i', 'cn1j'], links: [], body: [
+    { id: 'cn1-4', title: 'Personal selling and sales promotion', status: D, levels: [DIR, VP], sources: ['cn1g', 'cn1h', 'cn1i', 'cn1j', 'cn1n'], links: [], body: [
       'Personal selling fits products that are high-priced, customizable, complex or new, or that need follow-up, and it is the main promotional tool in B2B. Relationship selling casts the seller as a trusted advisor. (Read, OpenStax 15.1)',
       'OpenStax\'s seven selling steps: prospecting and qualifying, pre-approach (research the prospect), approach, presentation, handling objections, closing (a trial close tests readiness) and follow-up. The Sales leadership lane covers how leaders run this process at scale. (Read, OpenStax 15.3; Inferred for the pointer)',
       'Sales promotion is a short-term incentive that asks for an immediate purchase; its aims include short-term sales, trial, awareness and steadier volume. Consumer (pull) tools include coupons, samples, premiums, contests, sweepstakes, loyalty programs, point-of-purchase displays and rebates. Trade (push) tools include allowances and discounts, cooperative advertising, cash bonuses, credit terms and dealer conferences. (Read, OpenStax 15.5 and 15.6)',
-      'A contest asks for skill; a sweepstakes is a drawing by chance. (Read, OpenStax 15.6)'
+      'A contest asks for skill; a sweepstakes is a drawing by chance. (Read, OpenStax 15.6)',
+      'OpenStax sorts salespeople into three groups. Order takers process orders from buyers who have already decided: inside order takers work by phone, email or at a counter, and outside order takers visit regular accounts to check stock and reorder. Order getters find new buyers, persuade them and grow existing accounts, often over long sales cycles. Support staff help the sale without taking the order: missionary salespeople, also called detailers, call on buyers such as physicians for a manufacturer to inform them and build demand, and technical specialists advise on specifications, design and installation. (Read, OpenStax 15.2)',
+      'Team selling brings finance, engineering or other staff in behind the lead seller. In software, account executives are order getters, inside reps handling simple reorders lean toward order taking, and sales engineers play the technical specialist. (Read, OpenStax 15.2 for team selling; Inferred for the software mapping)'
     ] },
-    { id: 'cn1-5', title: 'Direct, online, social and mobile marketing', status: D, levels: [DIR, VP], sources: ['cn1k', 'cn1l', 'cn1m'], links: ['gc-inbound', 'gc-content', 'gc-seo', 'gc-social'], body: [
+    { id: 'cn1-5', title: 'Direct, online, social and mobile marketing', status: D, levels: [DIR, VP], sources: ['cn1k', 'cn1l', 'cn1m', 'cn1o', 'cn1p', 'cn1q', 'cn1f'], links: ['gc-inbound', 'gc-content', 'gc-seo', 'gc-social'], body: [
       'Direct marketing speaks to individuals to prompt a specific action: direct mail, catalogs, telemarketing (outbound and inbound), direct-response TV and permission-based email. In the US the Do Not Call Registry limits telemarketing, and promotional email and texts need consent. (Read, OpenStax 16.1)',
       'Social media marketing is precisely targeted, two-way and easy to measure, and it costs the brand control of the message and steady effort. LinkedIn is the platform OpenStax singles out for B2B. Mobile marketing rests on responsive design, mobile-friendly email, apps, SMS and push notifications. Going Concern\'s inbound, content, SEO and social decks go deeper. (Read, OpenStax 16.2; Inferred for the pointer)',
       'OpenStax\'s online metrics include traffic by source (organic and paid search, paid social, email, affiliates), conversions, bounce rate, click-through rate, cost per click (campaign cost ÷ clicks) and cost per acquisition (campaign cost ÷ conversions). (Read, OpenStax 16.3)',
-      'An invented search campaign: {{mk.spend|$}} buys {{mk.imps}} impressions, {{mk.clicks}} clicks and {{mk.convs}} orders. Click-through rate is {{mk.ctr|%0}}, cost per click ${{mk.cpc|2}} and cost per acquisition {{mk.cpa|$}}. Each {{mk.order|$}} order at a {{mk.margin|%0}} margin earns {{mk.profit|$}}, so a first order loses {{mk.gapOrder|$}} unless repeat purchases make up the gap. (Computed)'
+      'An invented search campaign: {{mk.spend|$}} buys {{mk.imps}} impressions, {{mk.clicks}} clicks and {{mk.convs}} orders. Click-through rate is {{mk.ctr|%0}}, cost per click ${{mk.cpc|2}} and cost per acquisition {{mk.cpa|$}}. Each {{mk.order|$}} order at a {{mk.margin|%0}} margin earns {{mk.profit|$}}, so a first order loses {{mk.gapOrder|$}} unless repeat purchases make up the gap. (Computed)',
+      'CPM is cost per thousand impressions; the M is Latin mille. Google Ads offers it as a bid type on its Display Network, with a viewable version that charges only for ads that could be seen. CPM is ad cost ÷ impressions × 1,000: {{mc.spend|$}} for {{mc.imps}} impressions is ${{mc.cpm|2}}. CPM prices exposure, so it fits awareness goals; cost per click and cost per acquisition price a response. (Read, Google Ads Help and Wikipedia, Cost per impression; Computed for the example; Inferred for the fit to goals)',
+      'Media can be sorted by who controls it. Paid media is bought space: ads, sponsored posts and advertorials. Owned media is what the firm publishes on channels it controls, such as its website and its own social accounts. Earned media is coverage others publish without payment: press articles, reviews, unpaid mentions and word of mouth, including the viral spread of a paid campaign. The PESO model adds shared media, content passed along on social platforms. (Read, Wikipedia, Earned media)',
+      'The firm controls paid and owned media and can only influence earned media, which is why publicity from public relations counts as earned. A launch often pairs paid media to draw attention, owned media to hold the detail and public relations to earn coverage. (Inferred, from the definitions above and OpenStax 14.4 on publicity)'
     ] }
   ],
   questions: [
@@ -116,7 +127,27 @@ module.exports = {
     { id: 'CN1-16', lesson: 'cn1-5', level: 'Understand', stem: 'Which statement matches OpenStax on social media marketing?',
       options: ['It gives the brand full control of its message', 'It is one-way, like broadcast advertising is', 'It is hard to measure, much like print ads', 'It is two-way but costs control of the message'], answer: 3,
       why: 'OpenStax lists two-way communication as a benefit and loss of control as a challenge.',
-      whyNot: { 0: 'Loss of control is a named challenge.', 1: 'Social media allows two-way communication.', 2: 'OpenStax calls it easy to measure.' } }
+      whyNot: { 0: 'Loss of control is a named challenge.', 1: 'Social media allows two-way communication.', 2: 'OpenStax calls it easy to measure.' } },
+    { id: 'CN1-17', lesson: 'cn1-4', level: 'Understand', mock: false, stem: 'Which salesperson type finds new buyers and persuades them to buy?',
+      options: ['An inside order taker', 'An order getter', 'A missionary salesperson', 'A technical specialist'], answer: 1,
+      why: 'OpenStax describes order getters as finding customers, persuading them and growing accounts.',
+      whyNot: { 0: 'Order takers process orders from buyers who have already decided.', 2: 'Missionary salespeople are support staff who inform buyers and build demand for a manufacturer.', 3: 'Technical specialists advise on specifications, design and installation.' } },
+    { id: 'CN1-18', lesson: 'cn1-4', level: 'Apply', mock: false, stem: 'A drug maker\'s rep visits physicians with product education and samples, and pharmacies fill the orders. Which role is this?',
+      options: ['An order getter who closes each sale', 'An outside order taker on a route', 'A technical specialist for installation', 'A missionary salesperson, or detailer'], answer: 3,
+      why: 'Missionary salespeople call on buyers for a manufacturer to inform them and build demand; OpenStax uses pharmaceutical reps as its example.',
+      whyNot: { 0: 'The physician places no order with the rep.', 1: 'Outside order takers restock regular accounts.', 2: 'Technical specialists advise on specifications, design and installation.' } },
+    { id: 'CN1-19', lesson: 'cn1-5', level: 'Apply', mock: false, stem: 'A display campaign costs {{mc.spend|$}} for {{mc.imps}} impressions. What is its CPM?',
+      options: ['${{mc.cpi|4}}', '${{mc.cph|2}}', '${{mc.cpm|2}}', '{{mc.cpmil|$}}'], answer: 2,
+      why: '{{mc.spend|$}} ÷ {{mc.kimps}} thousand impressions = ${{mc.cpm|2}}.',
+      whyNot: { 0: 'That is the cost per single impression.', 1: 'That is the cost per hundred impressions.', 3: 'That is the cost per million impressions.' } },
+    { id: 'CN1-20', lesson: 'cn1-5', level: 'Remember', mock: false, stem: 'A trade magazine reviews a product without being paid. Which media type is this?',
+      options: ['Earned media', 'Owned media', 'Paid media', 'Shared media'], answer: 0,
+      why: 'Coverage a third party publishes without payment is earned media.',
+      whyNot: { 1: 'Owned media is what the firm publishes on its own channels.', 2: 'Paid media is bought space.', 3: 'Shared media is content passed along on social platforms.' } },
+    { id: 'CN1-21', lesson: 'cn1-5', level: 'Analyze', mock: false, stem: 'A software firm boosts its own blog post with a sponsored LinkedIn placement, and an analyst then writes about it unpaid. Which order of media types is this?',
+      options: ['Paid, then owned, then earned', 'Earned, then paid, then owned', 'Owned, then earned, then paid', 'Owned, then paid, then earned'], answer: 3,
+      why: 'The blog post is owned, the sponsored placement is paid and the unpaid analyst piece is earned.',
+      whyNot: { 0: 'The blog post existed before the paid boost.', 1: 'The analyst piece came last.', 2: 'The sponsored placement came before the analyst piece.' } }
   ],
   cards: [
     { id: 'CN1C-01', front: 'The six promotion mix elements (OpenStax)', back: 'Advertising, sales promotion, personal selling, public relations, direct marketing, digital marketing.' },
@@ -128,6 +159,9 @@ module.exports = {
     { id: 'CN1C-07', front: 'The seven selling steps', back: 'Prospecting and qualifying, pre-approach, approach, presentation, handling objections, closing, follow-up.' },
     { id: 'CN1C-08', front: 'Consumer vs trade sales promotion', back: 'Consumer (pull): coupons, samples, premiums, contests, sweepstakes, loyalty, displays, rebates. Trade (push): allowances, co-op advertising, cash bonuses, credit terms, dealer conferences.' },
     { id: 'CN1C-09', front: 'Cost per click and cost per acquisition', back: 'CPC = campaign cost ÷ clicks; CPA = campaign cost ÷ conversions. {{mk.spend|$}} for {{mk.clicks}} clicks and {{mk.convs}} orders: ${{mk.cpc|2}} and {{mk.cpa|$}}.' },
-    { id: 'CN1C-10', front: 'Budget methods', back: 'Objective and task (best, least used), top down, percent of sales, affordable, competitive parity; return on investment in the advertising chapter.' }
+    { id: 'CN1C-10', front: 'Budget methods', back: 'Objective and task (best, least used), top down, percent of sales, affordable, competitive parity; return on investment in the advertising chapter.' },
+    { id: 'CN1C-11', front: 'Salesperson types (OpenStax 15.2)', back: 'Order takers (inside, outside) process orders; order getters find and persuade buyers; support staff are missionary salespeople (detailers) and technical specialists. Team selling adds functional staff behind the lead seller.' },
+    { id: 'CN1C-12', front: 'CPM', back: 'Cost per thousand impressions: ad cost ÷ impressions × 1,000. {{mc.spend|$}} for {{mc.imps}} impressions = ${{mc.cpm|2}}.' },
+    { id: 'CN1C-13', front: 'Paid, owned and earned media', back: 'Paid: bought space. Owned: the firm\'s own channels, such as its website and social accounts. Earned: unpaid coverage by others, such as press, reviews and word of mouth. PESO adds shared media.' }
   ]
 };

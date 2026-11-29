@@ -137,7 +137,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'chief-revenue-officer-cadence,chief-revenue-officer-forecast-call', 'Chief Revenue Officer sections and ids');
     ok(await page.locator('a.itemrow[href="#run-rtn-1"]').count() === 1, 'the forecast call is listed in the Chief Revenue Officer lane');
     // deck shapes
-    for (const [id, n] of [['fc1', [6, 15, 12]], ['rc1', [5, 12, 10]], ['qf1', [6, 15, 12]], ['sm1', [5, 12, 10]], ['ss1', [5, 12, 10]], ['tq1', [6, 15, 12]], ['ic1', [5, 12, 10]], ['dv1', [5, 12, 10]], ['ld1', [4, 10, 8]], ['lf1', [5, 12, 10]], ['lr1', [4, 10, 8]], ['dm1', [5, 12, 10]], ['mt1', [4, 10, 8]], ['ts1', [5, 12, 10]], ['ap1', [4, 10, 8]], ['dd1', [5, 12, 10]], ['ob1', [5, 12, 10]], ['hs1', [5, 12, 10]], ['rn1', [5, 12, 10]], ['ch1', [5, 12, 10]], ['qb1', [4, 10, 8]], ['cv1', [5, 12, 10]], ['cc1', [4, 10, 8]], ['ms1', [5, 15, 10]], ['ge1', [5, 16, 10]], ['mi1', [6, 23, 12]], ['bm1', [6, 26, 12]], ['of1', [7, 32, 14]], ['pr1', [4, 10, 8]], ['dl1', [4, 12, 8]], ['cn1', [5, 16, 10]], ['xm1', [4, 10, 8]]]) { const d = BANK.decks.find(x => x.id === id); ok(d.lessons.length === n[0] && d.questions.length === n[1] && d.cards.length === n[2], 'deck ' + id + ' has the approved shape ' + n.join('/')); }
+    for (const [id, n] of [['fc1', [6, 15, 12]], ['rc1', [5, 12, 10]], ['qf1', [6, 15, 12]], ['sm1', [5, 12, 10]], ['ss1', [5, 12, 10]], ['tq1', [6, 15, 12]], ['ic1', [5, 12, 10]], ['dv1', [5, 12, 10]], ['ld1', [4, 10, 8]], ['lf1', [5, 12, 10]], ['lr1', [4, 10, 8]], ['dm1', [5, 12, 10]], ['mt1', [4, 10, 8]], ['ts1', [5, 12, 10]], ['ap1', [4, 10, 8]], ['dd1', [5, 12, 10]], ['ob1', [5, 12, 10]], ['hs1', [5, 12, 10]], ['rn1', [5, 12, 10]], ['ch1', [5, 12, 10]], ['qb1', [4, 10, 8]], ['cv1', [5, 12, 10]], ['cc1', [4, 10, 8]], ['ms1', [5, 15, 10]], ['ge1', [5, 20, 12]], ['mi1', [6, 23, 12]], ['bm1', [6, 26, 12]], ['of1', [7, 32, 14]], ['pr1', [4, 13, 9]], ['dl1', [4, 16, 10]], ['cn1', [5, 21, 13]], ['xm1', [4, 10, 8]]]) { const d = BANK.decks.find(x => x.id === id); ok(d.lessons.length === n[0] && d.questions.length === n[1] && d.cards.length === n[2], 'deck ' + id + ' has the approved shape ' + n.join('/')); }
     // level filter: C-level only hides Director-only items and the sim (Director, VP)
     await go(page, '#deck-fc1', '.itemrow');
     await act(page, 'level', 'director'); await act(page, 'level', 'vp');
@@ -167,7 +167,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
       }
     }
     const nq = BANK.decks.reduce((a, d) => a + d.questions.length, 0);
-    ok(total === nq && right === nq && nq === 433, 'every keyed answer is marked Right (' + right + ' of ' + total + ', expected 433)');
+    ok(total === nq && right === nq && nq === 449, 'every keyed answer is marked Right (' + right + ' of ' + total + ', expected 449)');
     // a wrong pick shows its whyNot
     await go(page, '#lesson-fc1-1', '.opt'); await page.reload(); await page.waitForSelector('.opt');
     const q1 = FC1.questions[0], wrong = (q1.answer + 1) % 4;
@@ -343,7 +343,8 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     const { ctx, page } = await newPage();
     ok(MOCK.total === 150 && MOCK.minutes === 180 && MOCK.pass === 0.7, 'mock: 150 questions, 3 hours, 70% line');
     const W = { ms1: 10, ge1: 11, mi1: 15, bm1: 17, of1: 21, pr1: 7, dl1: 8, cn1: 11 };
-    ok(JSON.stringify(MOCK.order) === JSON.stringify(Object.keys(W)) && MOCK.order.every(id => MOCK.weight[id] === W[id] && MOCK.draw[id] === BANK.decks.find(d => d.id === id).questions.length), 'mock: AMA weights, one draw per deck question');
+    ok(JSON.stringify(MOCK.order) === JSON.stringify(Object.keys(W)) && MOCK.order.every(id => MOCK.weight[id] === W[id] && MOCK.draw[id] === BANK.decks.find(d => d.id === id).questions.filter(q => q.mock).length), 'mock: AMA weights, one draw per mock-eligible deck question');
+    ok(BANK.decks.reduce((a, d) => a + d.questions.filter(q => !q.mock).length, 0) === 16, 'mock: the 16 added practice questions stay out of the draw');
     await go(page, '#mock-marketing', '[data-act="mock-start"]');
     ok((await page.locator('#mock-draw tbody tr').count()) === 8 && /80%/.test(await page.locator('#mock-scoring').textContent()), 'mock: the start screen lists the eight domains and notes the 80% statement');
     ok(await page.locator('[data-act="mock-pool"][data-id="held"]').getAttribute('aria-pressed') === 'true' && /Held-out/.test(await page.locator('#mock-pool-note').textContent()), 'mock: held-out questions are the default');
@@ -351,7 +352,7 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await act(page, 'mock-start'); await page.waitForSelector('#mq');
     const ids = await page.evaluate(() => window.__rr.mock.get('run').ids);
     const QS = {}; BANK.decks.forEach(d => d.questions.forEach(q => { QS[q.id] = Object.assign({ deck: d.id }, q); }));
-    ok(ids.length === 150 && new Set(ids).size === 150 && ids.every(x => QS[x]) && MOCK.order.every(id => ids.filter(x => QS[x].deck === id).length === MOCK.draw[id]), 'mock: a deck-questions run draws all 150 deck questions, by domain');
+    ok(ids.length === 150 && new Set(ids).size === 150 && ids.every(x => QS[x] && QS[x].mock) && MOCK.order.every(id => ids.filter(x => QS[x].deck === id).length === MOCK.draw[id]), 'mock: a deck-questions run draws all 150 deck questions, by domain');
     // answer the first 120 right, the rest wrong, through the store; check the first pick and flag through the page
     const first = QS[ids[0]];
     await page.locator('[data-act="mock-pick"][data-j="' + first.answer + '"]').click(); await act(page, 'mock-flag');

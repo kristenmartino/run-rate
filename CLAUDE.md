@@ -61,7 +61,8 @@ Revenue study app: sales leadership (including Chief Sales Officer), revenue ope
   - The result marks AMA's 70% line from the certification page and notes the catalog page's 80%.
   - Section rows carry `weight`; the build checks the draw against the weights.
   - Saved in `mock` (run, last).
-- Blind check record: `docs/blind-check-phase3b.md`.
+- Additions (Kristen, Nov 29): gray markets and dumping, ethics in pricing, channel levels, reverse logistics, salesperson types, CPM and owned/paid/earned media. These are lesson paragraphs, cards and 16 practice questions with `mock: false`; the mock draws only mock-eligible questions, so its 150 still follow the weights.
+- Blind check record: `docs/blind-check-phase3b.md` (with an addendum for the additions).
 
 ## Content (Phase 3c, Draft): the held-out mock pool
 - `content/pool/<deck>.js`: 150 original questions, mock only, in the same counts per domain as the decks. They never appear in lessons, practice or cards.

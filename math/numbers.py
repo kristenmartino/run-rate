@@ -262,6 +262,14 @@ def values():
               "hn4": 400, "hn2": 200, "hnr2": 100 * _m.sqrt(2), "hn16": 1600})
     for k, v in p.items():
         out["mp." + k] = float(v)
+    # Phase 3b additions (cn1-5), written separately: CPM as exact fractions, thousands counted by division.
+    budget, views = 9000, 1200000
+    per_view = Fr(budget, views)
+    thousands = Fr(views, 1000)
+    c = {"spend": budget, "imps": views, "cpm": Fr(budget) / thousands, "cpi": per_view, "cph": Fr(budget) / Fr(views, 100),
+         "cpmil": Fr(budget) / Fr(views, 1000000), "kimps": thousands}
+    for k, v in c.items():
+        out["mc." + k] = float(v)
     return out
 
 

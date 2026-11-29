@@ -17,14 +17,21 @@ module.exports = {
     ge1g: ['OpenStax, Principles of Marketing (2023), 8.6 Ethical Issues in Diversity Marketing', OS + '8-6-ethical-issues-in-diversity-marketing', 'Read'],
     ge1h: ['OpenStax, Principles of Marketing (2023), 19.2 Traditional Marketing versus Sustainable Marketing', OS + '19-2-traditional-marketing-versus-sustainable-marketing', 'Read'],
     ge1i: ['OpenStax, Principles of Marketing (2023), 19.4 Sustainable Marketing Principles', OS + '19-4-sustainable-marketing-principles', 'Read'],
-    ge1j: ['OpenStax, Principles of Marketing (2023), 2.5 Ethical Issues in Developing a Marketing Strategy', OS + '2-5-ethical-issues-in-developing-a-marketing-strategy', 'Read']
+    ge1j: ['OpenStax, Principles of Marketing (2023), 2.5 Ethical Issues in Developing a Marketing Strategy', OS + '2-5-ethical-issues-in-developing-a-marketing-strategy', 'Read'],
+    ge1k: ['International Trademark Association (INTA), Fact Sheet: Parallel Imports / Gray Market Goods (read Nov 29, 2026)', 'https://www.inta.org/fact-sheets/parallel-imports-gray-market-goods/', 'Read'],
+    ge1l: ['World Trade Organization, Anti-dumping (read Nov 29, 2026)', 'https://www.wto.org/english/tratop_e/adp_e/adp_e.htm', 'Read'],
+    ge1m: ['World Trade Organization, Technical information on anti-dumping (read Nov 29, 2026)', 'https://www.wto.org/english/tratop_e/adp_e/adp_info_e.htm', 'Read']
   },
   lessons: [
-    { id: 'ge1-1', title: 'Entering global markets: entry modes and standardize or adapt', status: D, levels: [DIR, VP], sources: ['ge1b', 'ge1c'], links: [], body: [
+    { id: 'ge1-1', title: 'Entering global markets: entry modes and standardize or adapt', status: D, levels: [DIR, VP], sources: ['ge1b', 'ge1c', 'ge1k', 'ge1l', 'ge1m'], links: [], body: [
       'OpenStax lists six entry methods: exporting, franchising, licensing, joint venture, strategic alliance and direct foreign investment. Exporting needs the least investment and risk; direct investment, such as building a factory abroad, is the most involved and the riskiest. (Read, OpenStax 7.3)',
       'Franchising lets a franchisee run the whole business on the franchisor\'s brand and system for a fee. Licensing is narrower: another firm may use the name, brand or trademark on its own goods, with low financial risk but loss of brand control. A joint venture creates a new enterprise whose risks the partners share; a strategic alliance pools resources across countries without creating a new enterprise. (Read, OpenStax 7.3)',
       'A standardized global strategy uses the same approach everywhere and spreads marketing cost across regions; an adapted strategy varies it by market at a higher cost in each. For the product, OpenStax names straight product extension (the same product abroad), product adaptation (modified for local culture) and product invention (a new product built for the foreign market). Most promotion needs some local adaptation even when the core message stays. (Read, OpenStax 7.4)',
-      'Software firms often enter a region through resellers or a marketplace first, then open a local entity once revenue justifies it: low-commitment modes before direct investment. Localization of language, data residency and payment terms is product adaptation. (Inferred)'
+      'Software firms often enter a region through resellers or a marketplace first, then open a local entity once revenue justifies it: low-commitment modes before direct investment. Localization of language, data residency and payment terms is product adaptation. (Inferred)',
+      'A gray market, or parallel import, is genuine branded goods bought in one market and resold in another without the trademark owner\'s consent. The goods are made by or under license from the owner, sometimes packaged or formulated for the first market. Gray marketers use surplus stock, lower costs and favorable exchange rates to undercut authorized distributors; the owner loses revenue and goodwill, and buyers may get no manufacturer\'s warranty or recall notice. (Read, INTA fact sheet)',
+      'Whether an owner can block parallel imports depends on the exhaustion rule. Under national or regional exhaustion, as in the EU, rights end once the goods are first sold inside that country or region, so goods first sold outside it can be blocked. Under international exhaustion, a first sale anywhere ends the right to stop resale. (Read, INTA fact sheet)',
+      'Dumping is exporting a product at less than its normal value, which is usually the price the exporter charges at home. The WTO agreement governs how an importing government may respond to it. Where home sales are unusable, normal value can come from the price charged to a third country or from a constructed value: production cost plus selling and general expenses plus a reasonable profit. (Read, WTO anti-dumping pages)',
+      'An importing government may impose an anti-dumping duty, even above its bound tariff, once an investigation finds three things: dumping, material injury to the domestic industry making the like product, and a causal link between them. Duties normally end within five years unless a review finds that dumping and injury would likely return. For an exporter, a wide gap between home and export prices is what invites a case. (Read, WTO anti-dumping pages; Inferred for the last sentence)'
     ] },
     { id: 'ge1-2', title: 'The global marketing environment', status: D, levels: [DIR, VP], sources: ['ge1a'], links: [], body: [
       'OpenStax assesses a foreign market on four fronts. Economic: infrastructure, income, purchasing power, inflation and exchange rates. Political-legal: stability, trade rules, ownership limits and corruption. Sociocultural: values, customs, language and lifestyle. Technological: what buyers can access and what the firm can produce locally. (Read, OpenStax 7.2)',
@@ -112,7 +119,23 @@ module.exports = {
     { id: 'GE1-16', lesson: 'ge1-5', level: 'Evaluate', stem: 'A company publishes a sustainability pledge with no metrics or reporting behind it. How would OpenStax judge it?',
       options: ['Sufficient, because a public pledge builds credibility by itself', 'Weak: impact must be shown with authenticity and transparency', 'Strong, because ESG asks only for a statement of intent', 'Irrelevant, because shareholder return is the main duty'], answer: 1,
       why: 'The book says companies must demonstrate social impact; ESG develops metrics to measure it.',
-      whyNot: { 0: 'The book warns that claims alone do not count.', 2: 'ESG holds companies accountable with metrics.', 3: 'That is the traditional view the chapter contrasts.' } }
+      whyNot: { 0: 'The book warns that claims alone do not count.', 2: 'ESG holds companies accountable with metrics.', 3: 'That is the traditional view the chapter contrasts.' } },
+    { id: 'GE1-17', lesson: 'ge1-1', mock: false, level: 'Understand', stem: 'What does a gray market, also called a parallel import, involve?',
+      options: ['Genuine branded goods resold in another market without the owner\'s consent', 'Counterfeit goods that copy a brand\'s trademark, labels and packaging closely', 'Goods sold abroad below their home-market price to win share', 'Unbranded goods sold through unlicensed street vendors at a discount'], answer: 0,
+      why: 'Gray-market goods are genuine, made by or under license from the owner, and resold across markets without consent.',
+      whyNot: { 1: 'Counterfeits are fakes; gray-market goods are genuine.', 2: 'Exporting below the home price is dumping.', 3: 'Gray-market goods carry the owner\'s brand.' } },
+    { id: 'GE1-18', lesson: 'ge1-1', mock: false, level: 'Apply', stem: 'A distributor buys a brand\'s laptops cheaply abroad, where the currency is weak, and resells them at home below authorized dealers. Buyers get no manufacturer\'s warranty. What is this?',
+      options: ['Dumping, since the goods sell below the home price', 'Licensing the brand for local production', 'A gray market, or parallel import', 'Counterfeiting, since the warranty is missing'], answer: 2,
+      why: 'Genuine goods bought in one market and resold in another without consent are parallel imports; a missing warranty is a common sign.',
+      whyNot: { 0: 'Dumping is an exporter pricing below its own normal value; here a third party resells genuine goods.', 1: 'No license to produce is involved.', 3: 'The laptops are genuine; a missing warranty is a common gray-market sign.' } },
+    { id: 'GE1-19', lesson: 'ge1-1', mock: false, level: 'Remember', stem: 'How does the World Trade Organization define dumping?',
+      options: ['Selling below the price of the cheapest local competitor', 'Selling imported goods without the trademark owner\'s consent', 'Any export subsidy a government pays to its producers', 'Exporting below normal value, usually the home-market price'], answer: 3,
+      why: 'Dumping is exporting at less than normal value, which is usually the exporter\'s home-market price.',
+      whyNot: { 0: 'The comparison is with the exporter\'s own normal value.', 1: 'That describes gray-market goods.', 2: 'Subsidies are a separate trade issue.' } },
+    { id: 'GE1-20', lesson: 'ge1-1', mock: false, level: 'Analyze', stem: 'Investigators find export prices below home prices, yet the importing country\'s producers have rising sales and profits. What follows under the WTO agreement?',
+      options: ['Duties may be imposed at once, since dumping alone is enough', 'No duties: material injury and a causal link are not shown', 'Duties must be imposed, at a rate equal to the full margin', 'The exporter must raise its home price to the export level'], answer: 1,
+      why: 'A duty needs dumping, material injury to the domestic industry and a causal link; rising sales and profits do not show injury.',
+      whyNot: { 0: 'Dumping alone is not enough; injury and a causal link must also be found.', 2: 'Duties are optional, and a lesser duty is allowed.', 3: 'The agreement governs only the importing government\'s response.' } }
   ],
   cards: [
     { id: 'GE1C-01', front: 'Global entry methods (OpenStax)', back: 'Exporting (least involved), franchising, licensing, joint venture, strategic alliance, direct foreign investment (most involved).' },
@@ -124,6 +147,8 @@ module.exports = {
     { id: 'GE1C-07', front: 'AMA ethical values (current statement)', back: 'Honesty, responsibility, equity, transparency, citizenship.' },
     { id: 'GE1C-08', front: 'Multicultural vs sociodemographic marketing', back: 'Identity (race, ethnicity, culture) vs shared traits (age, gender, income, disability).' },
     { id: 'GE1C-09', front: 'Tokenism', back: 'Including someone from an underrepresented group mainly to deflect criticism.' },
-    { id: 'GE1C-10', front: 'Five sustainable marketing principles', back: 'Consumer-oriented, customer-value, innovative, mission, societal.' }
+    { id: 'GE1C-10', front: 'Five sustainable marketing principles', back: 'Consumer-oriented, customer-value, innovative, mission, societal.' },
+    { id: 'GE1C-11', front: 'Gray market (parallel imports)', back: 'Genuine branded goods bought in one market and resold in another without the trademark owner\'s consent; often no manufacturer\'s warranty.' },
+    { id: 'GE1C-12', front: 'Dumping and anti-dumping duties', back: 'Dumping: exporting below normal value, usually the home price. A duty needs dumping, material injury and a causal link; it normally ends within five years.' }
   ]
 };

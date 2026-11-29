@@ -83,10 +83,12 @@ const OUTLINE = { fc1: { counts: [3, 3, 3, 2, 2, 2], cards: 12 }, rc1: { counts:
   ch1: { counts: [3, 3, 2, 2, 2], cards: 10 }, qb1: { counts: [3, 3, 2, 2], cards: 8 }, cv1: { counts: [3, 3, 2, 2, 2], cards: 10 },
   cc1: { counts: [3, 3, 2, 2], cards: 8 },
   // Phase 3b (same approval): questions follow the PCM domain weights over 150 (largest remainder), plus 10 for xm1;
-  // two cards per lesson.
-  ms1: { counts: [3, 3, 3, 3, 3], cards: 10 }, ge1: { counts: [4, 3, 3, 3, 3], cards: 10 }, mi1: { counts: [4, 4, 4, 4, 4, 3], cards: 12 },
-  bm1: { counts: [5, 5, 4, 4, 4, 4], cards: 12 }, of1: { counts: [5, 5, 5, 5, 4, 4, 4], cards: 14 }, pr1: { counts: [3, 3, 2, 2], cards: 8 },
-  dl1: { counts: [3, 3, 3, 3], cards: 8 }, cn1: { counts: [4, 3, 3, 3, 3], cards: 10 }, xm1: { counts: [3, 3, 2, 2], cards: 8 } };
+  // two cards per lesson. Kristen's additions (Nov 29, 13:08 ET): gray markets and dumping (ge1-1), ethics in pricing
+  // (pr1-4), channel levels (dl1-1) and reverse logistics (dl1-3), salesperson types (cn1-4), CPM and owned, paid and
+  // earned media (cn1-5); their questions are mock: false, so the mock's 150 still follow AMA's weights.
+  ms1: { counts: [3, 3, 3, 3, 3], cards: 10 }, ge1: { counts: [8, 3, 3, 3, 3], cards: 12 }, mi1: { counts: [4, 4, 4, 4, 4, 3], cards: 12 },
+  bm1: { counts: [5, 5, 4, 4, 4, 4], cards: 12 }, of1: { counts: [5, 5, 5, 5, 4, 4, 4], cards: 14 }, pr1: { counts: [3, 3, 2, 5], cards: 9 },
+  dl1: { counts: [5, 3, 5, 3], cards: 10 }, cn1: { counts: [4, 3, 3, 5, 6], cards: 13 }, xm1: { counts: [3, 3, 2, 2], cards: 8 } };
 const words = s => String(s || '').trim().split(/\s+/).filter(Boolean).length;
 const outLink = k => { if (!OUT[k]) { errors.push('unknown outside link ' + k); return null; } return OUT[k]; };
 const deckIds = [].concat(...Object.values(L.sections).map(a => a.filter(s => s.kind === 'Deck').map(s => s.deck)));
@@ -125,7 +127,8 @@ const DECKS = deckIds.map(id => {
     if (q.whyNot && q.whyNot[q.answer]) errors.push(qw + ': the answer has a whyNot');
     pos[q.answer]++;
     const levels = q.levels || (les && les.levels);
-    const out = { id: q.id, levels: lv({ levels }, qw), lesson: q.lesson, level: q.level, status: q.status === undefined ? 'Draft' : q.status, stem: fill(q.stem, qw), options: q.options.map(x => fill(x, qw)), answer: q.answer, why: fill(q.why, qw), whyNot: {} };
+    if (q.mock !== undefined && q.mock !== false) errors.push(qw + ': mock may only be false');
+    const out = { id: q.id, levels: lv({ levels }, qw), mock: q.mock !== false, lesson: q.lesson, level: q.level, status: q.status === undefined ? 'Draft' : q.status, stem: fill(q.stem, qw), options: q.options.map(x => fill(x, qw)), answer: q.answer, why: fill(q.why, qw), whyNot: {} };
     for (const j in q.whyNot) out.whyNot[j] = fill(q.whyNot[j], qw);
     if (new Set(out.options).size !== 4) errors.push(qw + ': two options print the same text: ' + out.options.join(' | '));
     return out;
@@ -383,7 +386,8 @@ for (const id of [].concat(craft.ids, sims.ids, [FC.id, CPC.id, CMC.id, ATC.id, 
 // (Read). 3b draws every question of the eight exam decks once; deck sizes follow AMA's weights (largest remainder).
 const MOCK = (() => {
   const secs = (L.sections.marketing || []).filter(x => x.kind === 'Deck' && x.weight), draw = {}, weight = {};
-  secs.forEach(x => { const d = DECKS.find(k => k.id === x.deck); draw[x.deck] = d ? d.questions.length : 0; weight[x.deck] = x.weight; });
+  // Questions marked mock: false (Phase 3b additions, Kristen Nov 29) are practice only and stay out of the draw.
+  secs.forEach(x => { const d = DECKS.find(k => k.id === x.deck); draw[x.deck] = d ? d.questions.filter(q => q.mock).length : 0; weight[x.deck] = x.weight; });
   const total = Object.values(draw).reduce((a, b) => a + b, 0);
   if (secs.length && total !== 150) errors.push('marketing mock: draw totals ' + total + ', not 150');
   if (secs.length && secs.reduce((a, x) => a + x.weight, 0) !== 100) errors.push('marketing mock: weights do not total 100');

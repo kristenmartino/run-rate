@@ -46,3 +46,44 @@ One "not lower" contrast in a why-not was rewritten. No "rather than", "instead 
 
 ## After the fixes
 The build passes, with 40,396 values cross-checked. Playwright passes 2,371 of 2,371 (Measured).
+
+## Addendum, Nov 29: Kristen's additions
+Kristen asked for five topics the OpenStax sections had not covered (13:08 ET). They were added as lesson paragraphs, cards and 16 practice questions marked `mock: false`, so the mock's 150 stay on AMA's weights:
+
+| Topic | Lesson | Practice questions | Cards |
+|---|---|---|---|
+| Gray markets and dumping | ge1-1 | 4 | 2 |
+| Ethics and law in pricing | pr1-4 | 3 | 1 |
+| Channel levels | dl1-1 | 2 | 1 |
+| Reverse logistics | dl1-3 | 2 | 1 |
+| Salesperson types | cn1-4 | 2 | 1 |
+| CPM and owned, paid and earned media | cn1-5 | 3 | 2 |
+
+Sources opened:
+- the WTO's anti-dumping pages;
+- the International Trademark Association's (INTA) parallel imports fact sheet;
+- OpenStax 12.6 and 15.2;
+- the FTC's price-fixing and Robinson-Patman guides;
+- Google Ads Help on CPM;
+- Wikipedia (Distribution, Reverse logistics, Cost per impression, Earned media);
+- Lumen open-textbook pages.
+
+Wikipedia pages are tagged Read where they were opened. Where Wikipedia relays another author, the claim is tagged Relayed.
+
+## Blind check of the additions
+One Sonnet agent checked them, opening only `.scratch/blind3b-add/add.md`.
+- 16 of 16 answers equal the key (Measured).
+- The legal claims were checked against the WTO, FTC, INTA and OpenStax 12.6 pages; none is wrong.
+- CPM recomputed: $9,000 ÷ 1,200,000 × 1,000 = $7.50.
+
+Flags and what changed:
+1. **Channel levels.** The source relays Kotler, Keller and Burton, so the tag is now Relayed, with all three names.
+2. **cn1-5 cited OpenStax 14.4** without listing it. The source was added.
+3. **ge1-1 exhaustion.** Reworded so rights end once goods are first sold inside the country or region.
+4. **Predatory pricing.** "Often below cost" and "raised again" are not on OpenStax 12.6. The lesson and card now say prices so low rivals cannot compete, aiming at monopoly.
+5. **Reverse logistics.** "Roughly twice" is now "two to two and a half times", matching the source's 8–10% against about 20%.
+6. **Kept:**
+   - the "Computed" tier, which the build has always accepted for arithmetic;
+   - the optional FTC scope detail on leases and two purchasers.
+
+After the fixes: Playwright passes 2,381 of 2,381 (Measured).

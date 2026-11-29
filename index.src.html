@@ -565,7 +565,7 @@ table.t th { font-weight: 600; color: var(--muted); font-size: 13px; }
   const MQ = id => QS[id] || POOLQ[id];
   const poolOf = v => MOCK.pool && !(v && v.pool === 'decks') ? 'held' : 'decks';
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  function drawMock(pool) { return [].concat(...MOCK.order.map(id => shuffle(pool === 'held' ? MOCK.pool[id].map(q => q.id) : deckById(id).questions.map(q => q.id)).slice(0, MOCK.draw[id]))); }
+  function drawMock(pool) { return [].concat(...MOCK.order.map(id => shuffle(pool === 'held' ? MOCK.pool[id].map(q => q.id) : deckById(id).questions.filter(q => q.mock).map(q => q.id)).slice(0, MOCK.draw[id]))); }
   const runOf = () => { const v = mock.get('run'); return v && !v.done && Array.isArray(v.ids) ? JSON.parse(JSON.stringify(v)) : undefined; };
   const mrun = () => runOf(), mlast = () => mock.get('last');
   const putRun = r => { r.ts = Date.now(); mock.put('run', r); };

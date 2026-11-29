@@ -241,7 +241,12 @@ function compute() {
   mp.lo2 = mp.p - 2 * mp.moe; mp.hi2 = mp.p + 2 * mp.moe;                 // wrong: doubles the margin
   mp.hn = 100; mp.hmoe = 1.96 * Math.sqrt(mp.p * (1 - mp.p) / mp.hn); mp.hhalf = mp.hmoe / 2;
   mp.hn4 = mp.hn * 4; mp.hn2 = mp.hn * 2; mp.hnr2 = mp.hn * Math.SQRT2; mp.hn16 = mp.hn * 16;
-  return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss, lf, sl, dp, mx, pl, dk, cs, mk, mp, d1, d2, d3, d4, d5, d6, d7, d8 };
+  // Phase 3b additions (cn1-5, Kristen Nov 29): cost per thousand impressions for an invented display campaign.
+  const mc = { spend: 9000, imps: 1200000 };
+  mc.cpm = mc.spend / mc.imps * 1000;                                     // right: cost per thousand impressions
+  mc.cpi = mc.spend / mc.imps; mc.cph = mc.spend / mc.imps * 100; mc.cpmil = mc.spend / mc.imps * 1e6;   // wrong: per impression, per hundred, per million
+  mc.kimps = mc.imps / 1000;                                              // impressions in thousands
+  return { r, w, t, a, g, b, c, rr, qo, o, ic, dr, ss, lf, sl, dp, mx, pl, dk, cs, mk, mp, mc, d1, d2, d3, d4, d5, d6, d7, d8 };
 }
 function flat(o, pre, out) {
   out = out || {};
