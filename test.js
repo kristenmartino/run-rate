@@ -101,6 +101,9 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     await go(page, '#drills-revops', '#drill-list'); await fit(page, tag + ' drills list');
     await go(page, '#drill-rtd-1', '#drill-text'); await page.fill('#drill-text', 'Mix shifted toward small business.'); await act(page, 'drill-show'); await page.waitForSelector('#drill-rubric'); await fit(page, tag + ' drill with model answer');
     await go(page, '#craft'); await page.waitForTimeout(100); await fit(page, tag + ' craft list');
+    for (const p of BANK.craft) { await go(page, '#packet-' + p.id.toLowerCase()); await page.waitForTimeout(150); await fit(page, tag + ' packet ' + p.id); }
+    await go(page, '#stage-rt-1-1'); await page.waitForTimeout(150); await fit(page, tag + ' stage RT-1.1');
+    for (const r of BANK.roleplays) { await go(page, '#rp-' + r.id.toLowerCase()); await page.waitForTimeout(150); await fit(page, tag + ' role-play ' + r.id); }
     await go(page, '#sims'); await page.waitForTimeout(100); await fit(page, tag + ' sims list');
     await go(page, '', '.lanebtn'); await act(page, 'theme', scheme === 'dark' ? 'light' : 'dark');
     ok(await page.evaluate(() => document.documentElement.getAttribute('data-theme')) === (scheme === 'dark' ? 'light' : 'dark'), tag + ' theme switch sets data-theme');
@@ -134,8 +137,18 @@ function ok(c, m) { if (c) pass++; else { fails.push(m); console.log('FAIL', m);
     ok(/70% overall to pass/.test(await page.locator('main').textContent()) && /80%/.test(await page.locator('main').textContent()), 'the lane states both AMA pass marks');
     await go(page, '#lane-sales', '.secrow');
     await go(page, '#lane-chief-revenue-officer', '.secrow');
-    ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'chief-revenue-officer-cadence,chief-revenue-officer-forecast-call,chief-revenue-officer-plan,chief-revenue-officer-gtm,chief-revenue-officer-alignment,chief-revenue-officer-unit-economics,chief-revenue-officer-org', 'Chief Revenue Officer sections and ids');
+    ok((await page.locator('.secrow[id]').evaluateAll(r => r.map(x => x.id))).join() === 'chief-revenue-officer-cadence,chief-revenue-officer-forecast-call,chief-revenue-officer-plan,chief-revenue-officer-gtm,chief-revenue-officer-alignment,chief-revenue-officer-unit-economics,chief-revenue-officer-org,chief-revenue-officer-cases,chief-revenue-officer-role-plays', 'Chief Revenue Officer sections and ids');
     ok(await page.locator('a.itemrow[href="#run-rtn-1"]').count() === 1, 'the forecast call is listed in the Chief Revenue Officer lane');
+    // Phase 4b: Craft packets and role-plays
+    ok(BANK.craft.map(p => p.id).join() === 'RT-1,RT-2,RT-3' && BANK.roleplays.map(r => r.id).join() === 'RTL-1,RTL-2,RTL-3,RTL-4' && BANK.runs.length === 0, 'Phase 4b: packets RT-1..3 and role-plays RTL-1..4');
+    ok(await page.locator('.planrow').count() === 0, 'the Chief Revenue Officer lane has no planned topics left');
+    const rows = sec => page.locator('#chief-revenue-officer-' + sec + ' .itemrow').evaluateAll(a => a.map(x => x.getAttribute('href')).join());
+    ok(await rows('cases') === '#packet-rt-1,#packet-rt-2,#packet-rt-3', 'the lane lists RT-1..3 ' + await rows('cases'));
+    ok(await rows('role-plays') === '#rp-rtl-1,#rp-rtl-2,#rp-rtl-3,#rp-rtl-4', 'the lane lists RTL-1..4 ' + await rows('role-plays'));
+    ok(/Draft/.test(await page.locator('#chief-revenue-officer-cases').textContent()) && /VP/.test(await page.locator('#chief-revenue-officer-cases').textContent()), 'packet rows show Draft and level chips');
+    for (const p of BANK.craft) { await go(page, '#packet-' + p.id.toLowerCase()); await page.waitForTimeout(250); ok((await page.locator('main').textContent()).indexOf(p.title) !== -1, 'packet route opens ' + p.id); }
+    for (const r of BANK.roleplays) { await go(page, '#rp-' + r.id.toLowerCase()); await page.waitForTimeout(250); ok((await page.locator('main').textContent()).indexOf(r.title) !== -1, 'role-play route opens ' + r.id); }
+    await go(page, '#lane-chief-revenue-officer', '.secrow');
     // deck shapes
     for (const [id, n] of [['fc1', [6, 15, 12]], ['rc1', [5, 12, 10]], ['qf1', [6, 15, 12]], ['sm1', [5, 12, 10]], ['ss1', [5, 12, 10]], ['tq1', [6, 15, 12]], ['ic1', [5, 12, 10]], ['dv1', [5, 12, 10]], ['ld1', [4, 10, 8]], ['lf1', [5, 12, 10]], ['lr1', [4, 10, 8]], ['dm1', [5, 12, 10]], ['mt1', [4, 10, 8]], ['ts1', [5, 12, 10]], ['ap1', [4, 10, 8]], ['dd1', [5, 12, 10]], ['ob1', [5, 12, 10]], ['hs1', [5, 12, 10]], ['rn1', [5, 12, 10]], ['ch1', [5, 12, 10]], ['qb1', [4, 10, 8]], ['cv1', [5, 12, 10]], ['cc1', [4, 10, 8]], ['ms1', [5, 15, 10]], ['ge1', [5, 20, 12]], ['mi1', [6, 23, 12]], ['bm1', [6, 26, 12]], ['of1', [7, 32, 14]], ['pr1', [4, 13, 9]], ['dl1', [4, 16, 10]], ['cn1', [5, 21, 13]], ['xm1', [4, 10, 8]], ['ar1', [5, 12, 10]], ['gm1', [5, 12, 10]], ['al1', [4, 10, 8]], ['ue1', [5, 10, 10]], ['og1', [4, 10, 8]]]) { const d = BANK.decks.find(x => x.id === id); ok(d.lessons.length === n[0] && d.questions.length === n[1] && d.cards.length === n[2], 'deck ' + id + ' has the approved shape ' + n.join('/')); }
     // level filter: C-level only hides Director-only items and the sim (Director, VP)
