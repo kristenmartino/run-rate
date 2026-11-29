@@ -299,7 +299,7 @@ function compute() {
     bLeavers: 2, bH1: 4, bH3: 2, bR1: 0, bR2: 0.40, bR3: 0.80, bR4: 1, bOte: 200000, bAtt2: 0.80, bPrice: 0.05 });
   rt.bNet = rt.bEnd - rt.bStart; rt.bGrowth = rt.bNet / rt.bStart; rt.bChurnPct = rt.bChurn / rt.bStart;
   rt.bGross = rt.bNet + rt.bChurn; rt.bExp = rt.bGross * rt.bExpSh; rt.bNew = rt.bGross - rt.bExp;
-  rt.bNewWrong = rt.bNet * (1 - rt.bExpSh); rt.bNewUnder = rt.bNew - rt.bNewWrong;                               // planted: splits net new
+  rt.bNewSh = 1 - rt.bExpSh; rt.bNewWrong = rt.bNet * (1 - rt.bExpSh); rt.bNewUnder = rt.bNew - rt.bNewWrong;                               // planted: splits net new
   rt.bProd = rt.bQuota * rt.bAtt; rt.bProdQ = rt.bProd / 4;
   rt.bH1yr = (rt.bR1 + rt.bR2 + rt.bR3 + rt.bR4) / 4; rt.bH3yr = (rt.bR1 + rt.bR2) / 4;
   rt.bRamped = rt.bAes * rt.bProd; rt.bLeaveLoss = rt.bLeavers * 0.5 * rt.bProd;
@@ -337,13 +337,20 @@ function compute() {
   rt.cHCos = rt.cHPay / rt.cHBook; rt.cMCos = rt.cMPay / rt.cMBook;
   rt.cPay = rt.cHPay + rt.cMPay; rt.cBook = rt.cHBook + rt.cMBook; rt.cCos = rt.cPay / rt.cBook;
   rt.cCosDraft = (rt.cPay + rt.cKickPaid) / rt.cBook; rt.cRoom = rt.cBudget * rt.cBook - rt.cPay; rt.cOver = rt.cKickPaid - rt.cRoom;
-  rt.cHQtrTi = rt.cHTi / 4; rt.cDraw = rt.cHQtrTi * rt.cDrawPct; rt.cDrawMax = rt.cDraw * rt.cHunt;
+  rt.cHQtrTi = rt.cHTi / 4; rt.cDraw = rt.cHQtrTi * rt.cDrawPct; rt.cDrawMax = rt.cDraw * rt.cHunt; rt.cLowQ = rt.cHQtrTi * rt.cHa0;   // quarter-1 incentive at the lowest expected attainment
   // Phase 4b role-plays RTL-1..4 (Halyard Analytics, invented; inputs from .scratch/rl-numbers.md).
-  const rl = { f1plan: 2000000, f1week: 10, f1weeks: 13, f1closed: 1150000, f1commit: 500000, f1best: 600000, f1corvane: 250000, f1cfo: 1600000,
+  const rl = { f1plan: 2000000, f1week: 10, f1weeks: 13, f1closed: 1150000, f1aldine: 300000, f1kestrel: 200000, f1best: 600000, f1corvane: 250000, f1cfo: 1600000,
+    f1slipA: 200000, f1slipB: 150000,
     d2amt: 240000, d2slips: 2, d2weeks: 5, d2review: 6, d2disc: 0.25, d2band: 0.10,
     r3seats: 200, r3price: 900, r3active: 120, r3floor: 170, r3days: 60, r3comp: 0.30, r3target: 0.15,
-    l4mqls: 600, l4never: 120, l4opps: 48, l4sla: 24 };
-  rl.f1commitF = rl.f1closed + rl.f1commit; rl.f1gap = rl.f1plan - rl.f1commitF; rl.f1hi = rl.f1commitF + rl.f1corvane;
+    l4sla: 24,
+    // RTL-4 leads by source: MQLs, never contacted, opportunities. Totals are summed from these rows.
+    l4demoM: 120, l4demoN: 6, l4demoO: 24, l4webM: 240, l4webN: 54, l4webO: 6, l4contM: 180, l4contN: 50, l4contO: 12, l4evtM: 60, l4evtN: 10, l4evtO: 6 };
+  rl.f1commit = rl.f1aldine + rl.f1kestrel; rl.f1slipped = rl.f1slipA + rl.f1slipB;
+  rl.l4mqls = rl.l4demoM + rl.l4webM + rl.l4contM + rl.l4evtM; rl.l4never = rl.l4demoN + rl.l4webN + rl.l4contN + rl.l4evtN; rl.l4opps = rl.l4demoO + rl.l4webO + rl.l4contO + rl.l4evtO;
+  if (rl.l4mqls !== 600 || rl.l4never !== 120 || rl.l4opps !== 48) throw new Error('rl: RTL-4 source rows do not total 600 MQLs, 120 never contacted, 48 opportunities');
+  for (const x of ['demo', 'web', 'cont', 'evt']) rl['l4' + x + 'Rate'] = rl['l4' + x + 'O'] / (rl['l4' + x + 'M'] - rl['l4' + x + 'N']);
+  rl.f1commitF = rl.f1closed + rl.f1commit; rl.f1gap = rl.f1plan - rl.f1commitF; rl.f1hi = rl.f1commitF + rl.f1corvane; rl.f1gapHi = rl.f1plan - rl.f1hi;
   rl.d2net = rl.d2amt * (1 - rl.d2disc);
   rl.r3arr = rl.r3seats * rl.r3price; rl.r3floorArr = rl.r3floor * rl.r3price; rl.r3cut = 1 - rl.r3floor / rl.r3seats; rl.r3use = rl.r3active / rl.r3seats;
   rl.l4worked = rl.l4mqls - rl.l4never; rl.l4allRate = rl.l4opps / rl.l4mqls; rl.l4oppRate = rl.l4opps / rl.l4worked; rl.l4neverRate = rl.l4never / rl.l4mqls;

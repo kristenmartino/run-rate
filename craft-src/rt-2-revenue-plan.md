@@ -13,7 +13,7 @@ Halyard Analytics (fictional) is planning next year. The board has set an ending
 | Churn and contraction expected next year | {{rt.bChurn|$}} |
 | Expansion as a share of gross new ARR | {{rt.bExpSh|%0}} |
 
-Account managers and customer success own expansion and churn. New-logo ARR comes from the account executives.
+Expansion is held at its {{rt.bExpSh|%0}} share of gross new ARR and is owned by account managers and customer success, as is churn; both sit outside this capacity model. New-logo ARR comes from the account executives.
 
 ### The account executive team
 
@@ -27,11 +27,11 @@ Account managers and customer success own expansion and churn. New-logo ARR come
 | Hires starting on day one of quarter 3 | {{rt.bH3}} |
 | On-target earnings per account executive | {{rt.bOte|$}} |
 
-A new hire produces {{rt.bR1|%0}}, {{rt.bR2|%0}}, {{rt.bR3|%0}} and {{rt.bR4|%0}} of a ramped rep's output in their first, second, third and fourth quarter on staff.
+A ramped rep's output is quota × average attainment. Hires start on day one of their quarter. A new hire produces {{rt.bR1|%0}}, {{rt.bR2|%0}}, {{rt.bR3|%0}} and {{rt.bR4|%0}} of that ramped output in their first, second, third and fourth quarter on staff.
 
 ### Finance's first draft
 
-> New-logo target: net new ARR × {{rt.bExpSh|%0}} expansion share leaves {{rt.bNewWrong|$}} for new logo.
+> New-logo target: net new ARR {{rt.bNet|$}} × {{rt.bNewSh|%0}} new-logo share = {{rt.bNewWrong|$}}.
 >
 > Capacity: ({{rt.bAes}} reps + {{rt.bH1}} + {{rt.bH3}} hires) × {{rt.bProd|$}} = {{rt.bCapWrong|$}}. Cushion over the new-logo target: {{rt.bCushWrong|$}}.
 >

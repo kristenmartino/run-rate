@@ -11,12 +11,12 @@ Halyard Analytics (fictional) sells analytics software to mid-market companies. 
 | New-business number for the quarter | {{rt.aT|$}} |
 | Closed won so far | {{rt.aClosed|$}} |
 | Open deals the reps call Commit | {{rt.aCommit|$}} |
-| Open deals the reps call Best case | {{rt.aBest|$}} |
+| Open deals the reps call Best case, on top of Commit | {{rt.aBest|$}} |
 | Weeks left | {{rt.aLeft}} |
 
 ### Open pipeline closing this quarter, by stage
 
-The rate is the share of pipeline value in that stage at week {{rt.aWeek}} that closed won by quarter end, over the last eight quarters.
+Every open deal dated this quarter is in this table, including those in Commit and Best case. The rate is the share of pipeline value in that stage at week {{rt.aWeek}} that closed won by quarter end, over the last eight quarters.
 
 | Stage | Deals | Value | Historical rate to close this quarter |
 |---|---|---|---|
@@ -29,8 +29,8 @@ The rate is the share of pipeline value in that stage at week {{rt.aWeek}} that 
 
 - Kestrel Logistics, {{rt.aKes|$}}, Negotiation, in Commit. The close date has moved twice and is now week 12. The buyer's procurement team has not started its review.
 - Pinewood Clinics, {{rt.aPine|$}}, Proposal, in Best case. The champion left the company two weeks ago, and nobody on the buyer side has replied since.
-- Arbor Mutual, {{rt.aArb|$}}, Proposal, in Best case. The buyer will sign this quarter for {{rt.aArbDisc|%0}} off. Halyard's deal desk policy sends any discount above {{rt.aDeskMax|%0}} to the CFO and does not allow a discount offered only for signing by quarter end.
-- Sable Energy, {{rt.aSab|$}}, Proposal, and Quill Media, {{rt.aQuill|$}}, Negotiation, both planned for the first weeks of next quarter. Both buyers have budget approved for this fiscal year.
+- Arbor Mutual, {{rt.aArb|$}} before any discount, Proposal, in Best case. The buyer will sign this quarter for {{rt.aArbDisc|%0}} off. Halyard's deal desk policy sends any discount above {{rt.aDeskMax|%0}} to the CFO and does not allow a discount offered only for signing by quarter end.
+- Sable Energy, {{rt.aSab|$}}, Proposal, and Quill Media, {{rt.aQuill|$}}, Negotiation, both dated for the first weeks of next quarter. They are not in the stage table, Commit or Best case. Both buyers have budget approved for this fiscal year.
 
 ### Draft board slide from revenue operations
 
@@ -46,7 +46,7 @@ The rate is the share of pipeline value in that stage at week {{rt.aWeek}} that 
 
 Hand back four stages.
 
-1. Size the gap to the number and give a realistic landing range from the stage rates and the reps' categories.
+1. Size the gap between closed won and the number. Give a landing range from the reps' categories (closed plus Commit at the low end, plus Best case at the high end) and a most likely figure from the stage rates.
 2. Say what is wrong with the board slide's numbers and where the gap comes from.
 3. Lay out a recovery plan for the last {{rt.aLeft}} weeks: which deals to work or pull in, what you will not do, and owners.
 4. Write the two- or three-sentence note to the CEO.
@@ -60,7 +60,7 @@ Planted: a stage-weighted forecast that still counts closed-lost deals, and a co
 - Still to close: {{rt.aT|$}} − {{rt.aClosed|$}} = {{rt.aGap|$}}.
 - Stage-weighted open pipeline: {{rt.aDw|$}} + {{rt.aSw|$}} + {{rt.aPw|$}} + {{rt.aNw|$}} = {{rt.aW|$}}. Expected landing: {{rt.aClosed|$}} + {{rt.aW|$}} = {{rt.aExp|$}}, {{rt.aExpPct|%0}} of the number and {{rt.aMiss|$}} short.
 - Closed plus Commit is {{rt.aLow|$}}, {{rt.aLowShort|$}} short. Adding Best case gives {{rt.aHigh|$}}, still {{rt.aHighShort|$}} short.
-- Range: {{rt.aLow|$}} to {{rt.aHigh|$}}, most likely about {{rt.aExp|$}}.
+- Range: {{rt.aLow|$}} to {{rt.aHigh|$}}, most likely about {{rt.aExp|$}}. The range uses the reps' own categories so the CEO can see what the reps stand behind; the stage rates give the most likely figure from history. A solver who also marks down the flagged deals (Kestrel, Pinewood, Arbor) gets a lower range; that is a fair second reading if it is stated.
 
 ### Board slide
 

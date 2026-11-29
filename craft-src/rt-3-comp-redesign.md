@@ -30,12 +30,15 @@ This year {{rt.cRenewed|$}} of ARR renewed, so the renewal commission paid {{rt.
 | On-target earnings | {{rt.cHOte|$}} | {{rt.cMOte|$}} |
 | Incentive share of on-target earnings | {{rt.cHVar|%0}} | {{rt.cMVar|%0}} |
 | Quota | {{rt.cHQuota|$}} of new-logo ARR | {{rt.cMQuota|$}} of expansion ARR |
+| Incentive rate (target incentive ÷ quota) | {{rt.cHRate|%1}} | {{rt.cMRate|%1}} |
 | Accelerator above quota | {{rt.cAccel}}× the rate | {{rt.cAccel}}× the rate |
 | Renewal commission | None | {{rt.cKick|%0}} of renewed ARR in the book |
 
 Below quota the incentive is paid at the plan rate on every dollar. There is no cap.
 
-### Expected attainment next year (sales operations, from this year's results of the reps moving into each role)
+### Expected attainment next year
+
+Sales operations' estimate against the new quotas, based on this year's results of the reps moving into each role.
 
 | Role | Reps | Attainment |
 |---|---|---|
@@ -49,7 +52,7 @@ Below quota the incentive is paid at the plan rate on every dollar. There is no 
 
 ### The CFO's budget
 
-Cost of sales for these {{rt.cAes}} roles, all base and incentive divided by new-logo plus expansion ARR booked, must stay at or below {{rt.cBudget|%1}}. The account managers' books renew the same {{rt.cRenewed|$}} next year.
+Cost of sales for these {{rt.cAes}} roles must stay at or below {{rt.cBudget|%1}}: all base and incentive the sales plans pay, including any commission they pay, divided by new-logo plus expansion ARR booked. Customer success pay is in the customer success budget and is not counted here. The account managers' books renew the same {{rt.cRenewed|$}} next year.
 
 ### Task
 
@@ -94,7 +97,7 @@ Planted: a renewal commission carried into the account manager plan for renewals
 
 ### Transition
 
-A non-recoverable draw of {{rt.cDrawPct|%0}} of the quarterly target incentive, {{rt.cDraw|$}}, for each new-logo account executive in the first quarter costs at most {{rt.cDrawMax|$}}.
+A non-recoverable draw of {{rt.cDrawPct|%0}} of the quarterly target incentive, {{rt.cDraw|$}}, for each new-logo account executive could cost up to {{rt.cDrawMax|$}}, more than the {{rt.cRoom|$}} of room. Make it recoverable against commission earned in the first two quarters. At the lowest expected attainment, {{rt.cHa0|%0}}, a quarter's incentive is {{rt.cLowQ|$}}, which covers the draw, so its expected cost is close to zero. Up to {{rt.cDrawMax|$}} is advanced and owed back; a rep who leaves before repaying is the remaining cost.
 
 ## Model answer
 
@@ -117,12 +120,13 @@ A non-recoverable draw of {{rt.cDrawPct|%0}} of the quarterly target incentive, 
 
 - New-logo account executives {{rt.cHCos|%1}}, account managers {{rt.cMCos|%1}}, together {{rt.cCos|%1}} against {{rt.cBudget|%1}}: inside, with {{rt.cRoom|$}} of room.
 - The draft is {{rt.cCosDraft|%1}} because of the {{rt.cKickPaid|$}} renewal commission.
-- The room is thin. If attainment falls below the expected spread, base pay is spread over fewer bookings and cost of sales rises. The first-quarter draws (up to {{rt.cDrawMax|$}}) also need a line agreed with the CFO.
+- The room is thin. If attainment falls below the expected spread, base pay is spread over fewer bookings and cost of sales rises.
+- A non-recoverable draw of {{rt.cDraw|$}} for every new-logo account executive could cost {{rt.cDrawMax|$}}, more than the room. Make it recoverable against first- and second-quarter commission: at the lowest expected attainment a quarter's incentive is {{rt.cLowQ|$}}, so the expected cost is close to zero.
 
 ### Stage 4
 
 - "From January 1 we have two selling roles. New-logo account executives are paid on new-logo ARR; account managers are paid on expansion ARR; customer success owns renewals and is paid for retention under its own plan."
-- "Transition: each new-logo account executive gets a non-recoverable draw of {{rt.cDraw|$}} in the first quarter. An expansion deal at Proposal or later on January 1 stays credited to the account executive who opened it if it closes within {{rt.cInFlight}} days. Renewals signed before January 1 pay under this year's plan."
+- "Transition: each new-logo account executive gets a recoverable draw of {{rt.cDraw|$}} in the first quarter, repaid from commission earned in the first two quarters. An expansion deal at Proposal or later on January 1 stays credited to the account executive who opened it if it closes within {{rt.cInFlight}} days. Renewals signed before January 1 pay under this year's plan."
 - "Your manager will walk you through your plan and your accounts this month, and each of you signs the plan before January 1."
 
 ## Grading notes
@@ -130,4 +134,4 @@ A non-recoverable draw of {{rt.cDrawPct|%0}} of the quarterly target incentive, 
 - A strong hand-back finds the renewal commission and ties it to the budget breach.
 - Each role has one or two measures it controls, with mix, quota and rate stated.
 - The cost is worked at expected attainment, rep by rep, against the budget, for the draft and the fix.
-- The rollout names the draw, the crediting rule for deals in flight and the date renewals move.
+- The draw fits the budget, and the rollout names it, the crediting rule for deals in flight and the date renewals move.
