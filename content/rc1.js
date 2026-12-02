@@ -1,7 +1,7 @@
 // Revenue operating cadence (rc1), Chief Revenue Officer lane. Outline approved by Kristen Nov 28, 2026 (Phase 1
 // decisions 1, 2, 6 and 7). Covers the revenue side of the cadence only: the operating rhythm and executive S&OP stay in
-// Throughput (coo1, coo3) and are linked; board communication is Blast Radius's module, so rc1-5 stands in for the revenue
-// slides until it exists (its body then becomes a link and the id is kept). Questions are original.
+// Throughput (coo1, coo3) and are linked; board communication is Blast Radius's module (bd-1..6); rc1-5 keeps only the revenue slides and
+// links there (Dec 1, 2026; id kept). Questions are original.
 'use strict';
 const D = 'Draft', DIR = 'director', VP = 'vp', C = 'c-level';
 module.exports = {
@@ -33,12 +33,11 @@ module.exports = {
       'Salesloft lists the usual failures: presenters show their numbers in the best light, other teams claim wins sales did not feel, time goes on arguing over missing or stale data, and people go back to their routines afterward. (Read, Salesloft)',
       'Agree on one data source before the meeting, review losses without singling out individuals, and finish with a plan for the next 90 days with owners. (Read, HubSpot for losses and Salesloft for the 90-day plan; Inferred for the shared data source)'
     ] },
-    { id: 'rc1-5', title: 'Board revenue slides', status: D, levels: [VP, C], sources: ['binch', 'sacks', 'kBoard'], links: ['tp-coo1-5', 'dr-sm-13', 'dr-sm-04'], body: [
-      'Binch builds his board time around five revenue slides: a headline reel with bookings against plan, net and gross retention and cash; five quarters of results; performance by segment, region or vertical; the pipeline, with conversion rates and this quarter\'s pipeline; and sales-team health, the share of account executives at quota against the hiring plan. (Read, Binch for Battery)',
-      'Sacks gives the head of sales 30 minutes: last quarter\'s results, with major wins, losses and loss reasons; the coming quarter\'s forecast, major deals, weighted pipeline and coverage, and what must change to hit the number; rep performance; and a waterfall of what was promised against what was delivered. (Read, Sacks)',
-      'Kellogg\'s key-metrics slide opens with the ARR leaky bucket: starting ARR plus new ARR minus churned ARR equals ending ARR, shown over nine quarters. (Read, Kellogg)',
-      'The board\'s question is plain: did the quarter close where you forecast, why or why not, and can the pipeline carry next quarter? Bring a miss early, with its cause and the plan. (Read, Sacks, for the question; Inferred for the advice)',
-      'Board communication as a whole belongs to Blast Radius and is not built yet. This lesson covers only the revenue slides and stands in until that module exists. Retention formulas are in Dry Run. (Inferred)'
+    { id: 'rc1-5', title: 'Board revenue slides', status: D, levels: [VP, C], sources: ['binch', 'sacks', 'kBoard'], links: ['br-bd-1', 'br-bd-3', 'br-bd-6', 'tp-coo1-5', 'dr-sm-13', 'dr-sm-04'], body: [
+      'Board communication lives in Blast Radius\'s board module, linked below: what the board needs from you (bd-1), the quarterly board update (bd-3) and hard board questions (bd-6). This lesson keeps only the slides the revenue leader brings. (Inferred)',
+      'Binch builds his board time around five revenue slides: a headline reel with bookings against plan, net and gross retention and cash; five quarters of results; performance by segment, region or vertical; the pipeline; and sales-team health, the share of account executives at quota against the hiring plan. (Read, Binch for Battery)',
+      'Sacks asks the head of sales for a waterfall of what was promised against what was delivered. Kellogg\'s key-metrics slide opens with the ARR leaky bucket: starting ARR plus new ARR minus churned ARR equals ending ARR. (Read, Sacks and Kellogg)',
+      'Retention formulas are in Dry Run, linked below. (Inferred)'
     ] }
   ],
   questions: [

@@ -3,7 +3,7 @@
 // (main bb7e826); Dry Run card and item ids in decks/*.py and stats/stats.json (582f9a5) with routes #dk-<id> and #sx-<id>.
 // build.js refuses a lesson link whose key is not here.
 'use strict';
-const TP = 'https://claude.ai/artifact/GrsGQNfo6gq52VaAbfGViN', DR = 'https://claude.ai/artifact/1kZMmGtxwBPidFEo3Uwfea', GC = 'https://claude.ai/artifact/FA9wJXoytrZgYyirLzyhtC';
+const BR = 'https://claude.ai/artifact/QbeJDU4G7k8QAM4pEM5DJw', TP = 'https://claude.ai/artifact/GrsGQNfo6gq52VaAbfGViN', DR = 'https://claude.ai/artifact/1kZMmGtxwBPidFEo3Uwfea', GC = 'https://claude.ai/artifact/FA9wJXoytrZgYyirLzyhtC';
 module.exports = {
   'tp-coo1-1': ['Throughput: The operating rhythm (coo1-1)', TP + '#lesson-coo1-1'],
   'tp-coo1-5': ['Throughput: The operations update for the CEO and board (coo1-5)', TP + '#lesson-coo1-5'],
@@ -67,5 +67,10 @@ module.exports = {
   'dr-sm-11': ['Dry Run: Burn multiple (SM-11)', DR + '#sx-sm-11'],
   'dr-sm-12': ['Dry Run: Magic number (SM-12)', DR + '#sx-sm-12'],
   'gc-ma': ['Going Concern: Management accounting deck (budgeting and variances)', GC + '#deck-ma'],
-  'dr-sm-14': ['Dry Run: Monthly churn compounded over a year (SM-14)', DR + '#sx-sm-14']
+  'dr-sm-14': ['Dry Run: Monthly churn compounded over a year (SM-14)', DR + '#sx-sm-14'],
+  // Shared board module (Dec 1, 2026): ids Measured in blast-radius content/board.js and published-ids.json (4c71d3e),
+  // route #lesson-<id> in its index.src.html.
+  'br-bd-1': ['Blast Radius: Oversight and management: what the board needs from you (bd-1)', BR + '#lesson-bd-1'],
+  'br-bd-3': ['Blast Radius: The quarterly board update (bd-3)', BR + '#lesson-bd-3'],
+  'br-bd-6': ['Blast Radius: Hard board questions (bd-6)', BR + '#lesson-bd-6']
 };

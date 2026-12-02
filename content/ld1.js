@@ -1,7 +1,7 @@
 // The Chief Sales Officer (ld1), Sales leadership lane. Outline approved by Kristen Nov 28, 2026 (Phase 2 decisions 1 and 2).
 // Every lesson paragraph ends with its tier. Naming rule: the colliding acronym appears only in brackets after the full
 // title; "CSO" is not one of the four colliding acronyms the build checks, but full titles are used throughout.
-// Boundary: board communication is Blast Radius's (not built); rc1-5 stands in and is referred to here, not repeated.
+// Boundary: board communication is Blast Radius's (bd-1..6); rc1-5 holds the revenue slides and is referred to here.
 'use strict';
 const D = 'Draft', VP = 'vp', C = 'c-level';
 module.exports = {
@@ -19,7 +19,7 @@ module.exports = {
       'Salesforce\'s own page is not consistent: one passage says the Chief Revenue Officer oversees finance, which its comparison table contradicts. Read job descriptions, not titles. (Read, Salesforce; Inferred for the advice)'
     ] },
     { id: 'ld1-3', title: 'The sales section of the board update', status: D, levels: [C], sources: ['sacks', 'binch'], links: [], body: [
-      'The board revenue slides are covered in the operating cadence deck in the Chief Revenue Officer lane (lesson rc1-5), which stands in for Blast Radius\'s board communication module until it is built. (Inferred)',
+      'The board revenue slides are covered in the operating cadence deck in the Chief Revenue Officer lane (lesson rc1-5). Board communication as a whole is Blast Radius\'s board module, linked from that lesson. (Inferred)',
       'From the sales chair, two parts carry the most weight: rep performance, which Sacks gives its own place in the head of sales\'s board time, and a waterfall of what was promised against what was delivered. (Read, Sacks)',
       'Binch includes sales-team health among his five slides: the share of account executives at quota against the hiring plan. A board reads a falling share as a capacity problem before it shows in bookings. (Read, Binch for Battery, for the slide; Inferred for the reading)'
     ] },
