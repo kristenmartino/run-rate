@@ -2,7 +2,7 @@
 // Every lesson paragraph ends with its tier. Numbers come from math/numbers.js (group cr). The Sales leadership lane's
 // capacity deck (tq1), the RevOps lane's annual planning deck (ap1) and the capacity plan RTN-2 carry the mechanics; ar1 is
 // the Chief Revenue Officer's version: the whole number across new, expansion and renewal, and the negotiation with the
-// CEO and CFO. Board communication is Blast Radius's module; rc1-5 stands in and is referred to, not repeated.
+// CEO and CFO. Board communication is Blast Radius's module; rc1-5 keeps the revenue slides.
 'use strict';
 const D = 'Draft', VP = 'vp', C = 'c-level';
 module.exports = {
