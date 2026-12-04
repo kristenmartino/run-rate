@@ -1,7 +1,7 @@
 // Unit economics for the revenue leader (ue1), Chief Revenue Officer lane. Outline approved by Kristen Nov 29, 2026
 // (Phase 4). Every lesson paragraph ends with its tier. Formulas stay in Dry Run (decision 4A): each lesson says what a
 // metric measures and links the Dry Run card; worked numbers come from math/numbers.js (group cr), computed with Dry Run's
-// definitions. Board communication is Blast Radius's module; rc1-5 stands in and is referred to, not repeated.
+// definitions. Board communication is Blast Radius's module; rc1-5 keeps the revenue slides.
 'use strict';
 const D = 'Draft', VP = 'vp', C = 'c-level';
 module.exports = {

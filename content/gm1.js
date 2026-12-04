@@ -1,7 +1,7 @@
 // Choosing a go-to-market motion (gm1), Chief Revenue Officer lane. Phase 4a, outline approved by Kristen Nov 29, 2026.
 // Every lesson paragraph ends with its tier. No computed numbers: every figure is a source number with its source and year.
 // Boundary: Going Concern's go-to-market deck is the home for segments, positioning, channels and launch (linked once, gm1-1);
-// metric formulas live in Dry Run; board communication is Blast Radius's module (rc1-5 stands in).
+// metric formulas live in Dry Run; board communication is Blast Radius's module; rc1-5 keeps the revenue slides.
 'use strict';
 const D = 'Draft', VP = 'vp', C = 'c-level';
 module.exports = {
