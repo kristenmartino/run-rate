@@ -1,6 +1,6 @@
 // Aligning sales, marketing and customer success (al1), Chief Revenue Officer lane. Phase 4a, outline approved by
 // Kristen Nov 29, 2026. Every lesson paragraph ends with its tier. Sources opened Nov 29, 2026. No computed numbers.
-// Points to lf1, lr1, ob1 and rn1 by lesson; board communication stays with rc1-5.
+// Points to lf1, lr1, ob1 and rn1 by lesson; board communication is Blast Radius's module; rc1-5 keeps the revenue slides.
 'use strict';
 const D = 'Draft', VP = 'vp', C = 'c-level';
 module.exports = {
